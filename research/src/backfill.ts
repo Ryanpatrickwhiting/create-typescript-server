@@ -19,6 +19,13 @@ export interface SliceSpec {
 }
 
 export const SLICES: Record<string, SliceSpec> = {
+  "fed-jan": {
+    kalshiEvents: [{ series: "KXFEDDECISION", event: "KXFEDDECISION-27JAN" }],
+    polymarketSlugs: ["fed-decision-in-january-20260729233815502"],
+    yahoo: [],
+    fred: [],
+    coinbase: [],
+  },
   "fed-dec": {
     kalshiEvents: [{ series: "KXFEDDECISION", event: "KXFEDDECISION-26DEC" }],
     polymarketSlugs: ["fed-decision-in-december-20260729232808632"],

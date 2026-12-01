@@ -20,16 +20,16 @@ const doFetch = process.argv.includes("--fetch");
 // --strict: require a Kalshi candle ending within 60s AFTER the trade (i.e. Kalshi printed in that very minute),
 // so the as-of quote can never be a stale forward-fill.
 const strict = process.argv.includes("--strict");
-const SETTLE = Date.parse("2026-12-09T19:00:00Z");
+const EVENT = process.argv.includes("--event") ? process.argv[process.argv.indexOf("--event") + 1] : "KXFEDDECISION-26DEC";
 const since = Date.now() - days * 86_400_000;
 const db = getDb();
 const kFee = (p: number) => 0.07 * p * (1 - p); // per contract, before cent rounding (large orders: rounding negligible)
 const pFee = (p: number) => 0.01 * p * (1 - p); // economics markets since 2026-11-20 (conservative for earlier dates)
 
-const pairs = PAIRS.filter((p) => p.a.marketId.startsWith("KXFEDDECISION-26DEC") && p.b.venue === "polymarket");
+const pairs = PAIRS.filter((p) => p.a.marketId.startsWith(EVENT) && p.b.venue === "polymarket");
 const lines: string[] = [];
 const out = (s = "") => (lines.push(s), console.log(s));
-out(`# Trade-confirmed Kalshi ↔ Polymarket edges, Dec 2026 FOMC buckets (last ${days} days)`);
+out(`# Trade-confirmed Kalshi ↔ Polymarket edges, ${EVENT} buckets (last ${days} days)`);
 out();
 out(`Generated ${new Date().toISOString()}. Fees: Kalshi taker 0.07·p(1−p), Polymarket taker 0.01·p(1−p) per contract.`);
 out();
@@ -89,7 +89,7 @@ for (const p of pairs) {
       maxEdge = Math.max(maxEdge, edge);
       edges.push(edge);
       const capital = 1 - edge; // premium on both legs + fees = $1 payout − net edge
-      const daysLeft = (SETTLE - t.ts) / 86_400_000;
+      const daysLeft = (p.settlesAt - t.ts) / 86_400_000;
       ann.push({ r: (edge / capital) * (365 / daysLeft), w: t.size });
       hitDays.add(new Date(t.ts).toISOString().slice(0, 10));
     }
@@ -106,4 +106,4 @@ for (const p of pairs) {
 }
 out();
 out(`Caveats: Kalshi quotes are 1-minute candle closes (edge must hold at both neighbouring closes); Kalshi displayed size at the ask is not known historically, so "contracts" is capped only by the Polymarket print. Every edge here was taken by someone — it shows the dislocation was real and takeable, not that it would be available to a new entrant at that size.`);
-writeFileSync(new URL(`../reports/trade-confirmed-edges${strict ? "-strict" : ""}.md`, import.meta.url), lines.join("\n") + "\n");
+writeFileSync(new URL(`../reports/trade-confirmed-edges-${EVENT}${strict ? "-strict" : ""}.md`, import.meta.url), lines.join("\n") + "\n");
