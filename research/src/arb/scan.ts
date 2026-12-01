@@ -44,7 +44,11 @@ async function liveBook(ref: ContractRef): Promise<BinaryBook> {
   return ref.venue === "kalshi" ? kalshi.getBook(ref.marketId) : poly.getBook(ref.marketId);
 }
 
+const FEE_VENUES = new Set(["kalshi", "polymarket"]);
 function eligible(p: ContractPair): boolean {
+  // PredictIt legs are skipped: no fee model (PredictIt charges 10% of profits + 5% withdrawal, which needs a
+  // different, payoff-dependent treatment) and an $850-per-contract cap.
+  if (!FEE_VENUES.has(p.a.venue) || !FEE_VENUES.has(p.b.venue)) return false;
   return has("all") || p.resolution !== "materially_different";
 }
 

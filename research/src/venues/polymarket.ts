@@ -282,3 +282,45 @@ export async function getPriceHistory(tokenId: string, startMs: number, endMs: n
   }
   return [...byTs.values()].sort((a, b) => a.ts - b.ts);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Trades (data-api v2). No time filters exist: results are newest-first and paged with a cursor.
+// `side` is the TAKER's side for the token in `token_id` / `outcome`. A taker SELL of YES at p proves a YES bid ≥ p
+// existed at that moment; a taker BUY of YES at p proves a YES ask ≤ p. A taker BUY of NO at q is a YES sell at 1 − q.
+// ---------------------------------------------------------------------------------------------
+export const DATA_API_BASE = "https://data-api.polymarket.com/v2";
+
+export interface PolymarketTrade {
+  ts: number; // ms
+  tokenId: string;
+  outcome: string; // "Yes" | "No"
+  side: "BUY" | "SELL";
+  price: number;
+  size: number;
+  txHash: string;
+}
+
+/** Page backwards from now until trades older than `sinceMs` are reached (or `maxPages`). Newest-first output. */
+export async function getTrades(conditionId: string, sinceMs: number, maxPages = 500): Promise<PolymarketTrade[]> {
+  const out: PolymarketTrade[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < maxPages; page++) {
+    const url = `${DATA_API_BASE}/trades?conditionId=${conditionId}&limit=500${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+    const r = await fetchJson<{ data: Record<string, unknown>[]; pagination?: { has_more?: boolean; next_cursor?: string } }>(url);
+    for (const t of r.data ?? []) {
+      out.push({
+        ts: Number(t.timestamp) * 1000,
+        tokenId: String(t.token_id),
+        outcome: String(t.outcome),
+        side: String(t.side) as "BUY" | "SELL",
+        price: Number(t.price),
+        size: Number(t.size),
+        txHash: String(t.transaction_hash),
+      });
+    }
+    const oldest = out.at(-1)?.ts ?? 0;
+    if (!r.pagination?.has_more || !r.pagination.next_cursor || oldest < sinceMs) break;
+    cursor = r.pagination.next_cursor;
+  }
+  return out.filter((t) => t.ts >= sinceMs);
+}

@@ -34,6 +34,13 @@ export function getDb(file = process.env.RESEARCH_DB ?? path.join(DATA_DIR, "res
       yes_asks TEXT NOT NULL,
       PRIMARY KEY (venue, market_id, ts)
     );
+    -- Venue trade prints (Polymarket data-api). side = taker side for token_id.
+    CREATE TABLE IF NOT EXISTS trades (
+      venue TEXT NOT NULL, tx TEXT NOT NULL, token_id TEXT NOT NULL, ts INTEGER NOT NULL,
+      outcome TEXT, side TEXT, price REAL NOT NULL, size REAL NOT NULL,
+      PRIMARY KEY (venue, tx, token_id, side, price, size)
+    );
+    CREATE INDEX IF NOT EXISTS trades_token_ts ON trades (token_id, ts);
     -- Executable-arbitrage observations produced by the scanner.
     CREATE TABLE IF NOT EXISTS arb_observations (
       pair_id TEXT NOT NULL,

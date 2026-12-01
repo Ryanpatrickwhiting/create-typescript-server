@@ -1,0 +1,67 @@
+# Slice 1 — December 2026 FOMC: Kalshi × Polymarket × 2y Treasury futures
+
+*Generated 2026-12-01 from 60 days of real data (2026-10-02 → 2026-12-01). Read-only research; no orders placed.*
+Detail: [`fed-slice.md`](fed-slice.md) · [`trade-confirmed-edges-strict.md`](trade-confirmed-edges-strict.md) · [`fed-events.md`](fed-events.md) · [`pair-catalog.md`](pair-catalog.md)
+
+## Bottom line
+
+| Question | Answer | Confidence |
+|---|---|---|
+| Real cross-venue arbitrage between Kalshi and Polymarket on the Dec FOMC buckets? | **Yes, historically — small per contract, persistent, and confirmed by actual Polymarket taker fills.** ~23–28% of Polymarket prints in the three liquid buckets crossed Kalshi's quote by more than both venues' taker fees. Right now (live books, ~20 min of snapshots) it is essentially closed: one bucket shows a 0.4¢ gross edge worth ≈ $0.19 net. | Medium-high that the dislocations existed; low on how much *size* a new entrant could have taken (Kalshi historical depth is unknown). |
+| Do prediction markets lead 2y Treasury futures? | **No.** Kalshi/Polymarket → ZT Granger p = 0.1–0.8, out-of-sample forecast gain ≤ 0. | High (n ≈ 10,700 five-minute obs; several lag orders). |
+| Do Treasury futures lead prediction markets? | **Yes, ZT=F leads Kalshi's implied rate path by 5–30 min.** Survives Holm correction across 50 tests (p_Holm = 6×10⁻⁶ at 6 lags) and holds out-of-sample (OOS p = 0.002, OOS ΔR² = +0.85%). Weaker and not robust for Polymarket. | Medium-high for existence; the effect is small (ΔR² < 1%). Untested whether it's tradable after Kalshi's 1¢ tick + fees. |
+| Which prediction venue discovers price first? | **Shared, Polymarket slightly larger.** Gonzalo–Granger share for Kalshi ≈ 0.38–0.43 (95% CI ≈ 0.28–0.50 at 1 min), Hasbrouck IS bounds straddle 0.5. Around data releases, Kalshi reacted first in 5 of 6 events at 1-min resolution (median 2 min), p = 0.06 unadjusted — not significant after correction. | Medium. Gaps between the venues close slowly: half-life ≈ 3.5 hours. |
+
+## 1. Arbitrage
+
+**Method.** Contracts matched bucket-by-bucket (`pair-catalog.md` lists the resolution differences: Polymarket rounds off-grid moves *up* to 25 bp, Kalshi has no off-grid rule; a postponed meeting resolves Kalshi to "maintain" immediately but Polymarket waits; Kalshi halts at 1:59 pm ET, Polymarket keeps trading; Polymarket settles through UMA, which can take hours to days). None are rated "identical"; all five Dec buckets are "equivalent with caveats" where the caveat states have tiny probability.
+
+**Trade-confirmed historical edges** (strict mode — a Kalshi candle must exist in the same minute as the Polymarket trade, and the edge must hold against the Kalshi quote at both neighbouring minute closes; fees: Kalshi 0.07·p(1−p), Polymarket 0.01·p(1−p) per contract):
+
+| bucket | Polymarket prints | prints with net edge > 0 | contracts in those prints | Σ net edge | median edge | median annualized (hold to settlement) |
+|---|---|---|---|---|---|---|
+| Hike 25 bp | 21,557 | 28.2% | 1.85 M | $12.6k | 0.56¢ | **21%** |
+| No change | 23,318 | 23.3% | 3.10 M | $13.1k | 0.57¢ | 7% |
+| Hike 50+ bp | 17,591 | 28.1% | 2.11 M | $7.6k | 0.55¢ | 8% |
+| Cut 25 bp | 9,776 | 1.0% | 39 k | $0.1k | 0.22¢ | 3% |
+| Cut 50+ bp | 9,016 | 0% | — | — | — | — |
+
+Interpretation:
+- The ~$33k of net edge over 60 days is an **upper bound on what was available at those prints**, and it was all taken by someone. Large edges cluster around data releases: e.g. CPI on 2026-11-10 13:31 UTC, a 5.7¢ gross gap with Kalshi at 0.79/0.80 vs Polymarket printing 0.87. Long-lived 2–4¢ gaps also persisted for hours on 2026-10-08, 10-19/20 and 10-24.
+- Held to settlement, a 0.5¢ edge on about $1 of capital is a thin return. Only the Hike-25 bucket's edges typically beat T-bills on an annualized basis. The better use of the slow convergence (3.5 h half-life) is probably to **enter wide and exit both legs when the gap closes**. That pays fees twice, and I haven't tested it yet.
+- **Not modelled:**
+  - Kalshi's historical depth at the quote.
+  - Latency, and the risk of being filled on only one leg.
+  - Kalshi's per-order fee rounding: up to 1¢ per order, negligible at these sizes.
+  - Interest Kalshi may pay on balances, and Polymarket holding rewards.
+  - Transfer costs and time between venues.
+- **Access:** the Polymarket books measured here are the international exchange. Whether you can legally trade it from your jurisdiction, or whether "Polymarket US" shares this liquidity, is unverified and **must be checked before acting on any of this.**
+
+**Live scan across the 80-pair catalog** (`data/live-scan.txt`, 2026-12-01 ~23:00 UTC):
+- Most net-positive fills are worth cents to a few dollars, and most annualize below 10%.
+- The larger-looking ones are exactly the pairs where the catalog flagged a resolution difference:
+  - **BTC "dip to $50k":** Kalshi settles on a CF Benchmarks index, Polymarket on a single Binance print. The "arb" loses on both legs if Binance wicks and the index doesn't.
+  - **10Y-yield thresholds:** the two venues define the observation window differently.
+- These are basis trades, not arbitrage.
+
+## 2. Lead-lag vs traditional markets
+
+5-minute grid; x = change in the venue's implied expected rate change (probability-weighted over the five buckets, bp); y = log return of ZT=F, ES=F or ZQ=F. Futures rows with a stale quote (market closed) are dropped. Chronological 2/3 vs 1/3 split.
+
+- **Contemporaneous:** corr(ΔE[Δ], ZT return) = −0.17 (Kalshi), −0.19 (Polymarket). The sign is correct: hawkish repricing coincides with falling 2y note prices. With ES=F and ZQ=F, correlation is near zero or weak.
+- **Prediction → futures:** no significant result in any of 18 tests. Out-of-sample ΔR² is ≤ 0.
+- **Futures → prediction:** ZT=F → Kalshi E[Δ] is significant at lags 1, 3 and 6 after Holm, and out-of-sample (OOS p = 0.016, 0.037 and 0.002; OOS ΔR² = +0.41%, +0.52% and +0.85%).
+  - ZT → Polymarket is weaker: it passes Holm in only one specification (1-min grid, 5 lags) and its OOS ΔR² there is negative.
+  - ES → Polymarket passes Holm (p_Holm ≈ 0.03), but its OOS ΔR² is negative. Not a usable forecast.
+- **Event study** (6–10 releases with fresh futures quotes: CPI, NFP, PPI, PCE, claims, GDP): ZT and Kalshi reach half their move in the same minute on most releases. Polymarket is typically 1–3 min behind on the 1-minute grid.
+
+## What I'd do next (in order)
+
+1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.
+2. **Backtest the convergence trade.** Enter when the trade-confirmed gap exceeds fees plus X; exit both legs when it closes; include round-trip fees; size against collected depth.
+3. **Test "ZT leads Kalshi" as a trading rule**, net of the 1¢ tick and the 0.07·p(1−p) fee.
+4. **Extend the analysis:**
+   - the same pipeline on the Jan/Mar 2027 FOMC buckets
+   - Kalshi hourly BTC vs Coinbase spot (same 5pm ET fixing time, so lead-lag is clean even though the arb isn't)
+   - the Dec 12 shutdown "dominance" trade the catalog flagged
+5. **Confirm legal access** to each venue from your jurisdiction before anything else.

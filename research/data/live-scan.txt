@@ -1,0 +1,64 @@
+live scan of 63 pairs at 2026-12-01T22:56:03.142Z
+fed-2026dec-c26                    [equivalent_with_caveats] gross edge yesA_noB=-0.009 noA_yesB=—  no net arb
+fed-2026dec-c25                    [equivalent_with_caveats] gross edge yesA_noB=-0.009 noA_yesB=—  no net arb
+fed-2026dec-h0                     [equivalent_with_caveats] gross edge yesA_noB=-0.008 noA_yesB=-0.003  no net arb
+fed-2026dec-h25                    [equivalent_with_caveats] gross edge yesA_noB=0.000 noA_yesB=-0.011  no net arb
+fed-2026dec-h26                    [equivalent_with_caveats] gross edge yesA_noB=-0.015 noA_yesB=0.004  ARB noA_yesB 231c  vwapA=0.950 vwapB=0.046  cost=$229.63 fees=$0.87 net=$0.05 (0.02%, ann 1.0%, 8.0d)
+fed-2027jan-c26                    [equivalent_with_caveats] gross edge yesA_noB=-0.010 noA_yesB=-0.003  no net arb
+fed-2027jan-c25                    [equivalent_with_caveats] gross edge yesA_noB=-0.015 noA_yesB=0.003  ARB noA_yesB 483c  vwapA=0.970 vwapB=0.027  cost=$481.55 fees=$1.12 net=$0.33 (0.07%, ann 0.4%, 57.3d)
+fed-2027jan-h0                     [equivalent_with_caveats] gross edge yesA_noB=-0.030 noA_yesB=0.010  no net arb
+fed-2027jan-h25                    [equivalent_with_caveats] gross edge yesA_noB=-0.010 noA_yesB=-0.010  no net arb
+fed-2027jan-h26                    [equivalent_with_caveats] gross edge yesA_noB=-0.008 noA_yesB=-0.003  no net arb
+fed-2027mar-c26                    [equivalent_with_caveats] gross edge yesA_noB=-0.005 noA_yesB=-0.006  no net arb
+fed-2027mar-c25                    [equivalent_with_caveats] gross edge yesA_noB=-0.019 noA_yesB=-0.002  no net arb
+fed-2027mar-h0                     [equivalent_with_caveats] gross edge yesA_noB=-0.010 noA_yesB=-0.030  no net arb
+fed-2027mar-h25                    [equivalent_with_caveats] gross edge yesA_noB=-0.030 noA_yesB=-0.010  no net arb
+fed-2027mar-h26                    [equivalent_with_caveats] gross edge yesA_noB=-0.012 noA_yesB=—  no net arb
+fed-2027apr-c26                    [equivalent_with_caveats] gross edge yesA_noB=0.003 noA_yesB=-0.023  ARB yesA_noB 224c  vwapA=0.020 vwapB=0.977  cost=$223.40 fees=$0.36 net=$0.31 (0.14%, ann 0.3%, 148.0d)
+fed-2027apr-c25                    [equivalent_with_caveats] gross edge yesA_noB=-0.030 noA_yesB=0.010  ARB noA_yesB 20c  vwapA=0.860 vwapB=0.130  cost=$19.78 fees=$0.19 net=$0.01 (0.04%, ann 0.1%, 148.0d)
+fed-2027apr-h0                     [equivalent_with_caveats] gross edge yesA_noB=0.010 noA_yesB=-0.050  no net arb
+fed-2027apr-h25                    [equivalent_with_caveats] gross edge yesA_noB=-0.020 noA_yesB=-0.010  no net arb
+fed-2027apr-h26                    [equivalent_with_caveats] gross edge yesA_noB=-0.013 noA_yesB=-0.018  no net arb
+fed-2026dec-anyhike                [equivalent_with_caveats] gross edge yesA_noB=-0.011 noA_yesB=-0.002  no net arb
+fed-2026-endrate-ge450             [equivalent_with_caveats] gross edge yesA_noB=-0.012 noA_yesB=-0.013  no net arb
+fed-2026-cutcount-0                [equivalent_with_caveats] gross edge yesA_noB=-0.004 noA_yesB=0.001  ARB noA_yesB 1800c  vwapA=0.009 vwapB=0.990  cost=$1798.19 fees=$1.31 net=$0.49 (0.03%, ann 0.3%, 30.3d)
+fed-2026-cutcount-1                [equivalent_with_caveats] gross edge yesA_noB=-0.007 noA_yesB=0.003  ARB noA_yesB 2248c  vwapA=0.995 vwapB=0.003  cost=$2243.58 fees=$0.84 net=$3.40 (0.15%, ann 1.8%, 30.3d)
+fed-2026-cutcount-2                [equivalent_with_caveats] gross edge yesA_noB=— noA_yesB=0.000  no net arb
+fed-2026-hikecount-1               [equivalent_with_caveats] gross edge yesA_noB=-0.005 noA_yesB=-0.006  no net arb
+fed-2026-hikecount-2               [equivalent_with_caveats] gross edge yesA_noB=-0.005 noA_yesB=-0.010  no net arb
+fed-2026-hikecount-3               [equivalent_with_caveats] gross edge yesA_noB=-0.005 noA_yesB=-0.017  no net arb
+fed-2026-anycut                    [equivalent_with_caveats] gross edge yesA_noB=-0.004 noA_yesB=-0.001  no net arb
+cpi-2026nov-mom-le-m0.3            [equivalent_with_caveats] gross edge yesA_noB=-0.040 noA_yesB=-0.013  no net arb
+cpi-2026nov-mom-ge0.6              [equivalent_with_caveats] gross edge yesA_noB=-0.009 noA_yesB=—  no net arb
+cpi-2026nov-yoy-le3.3              [equivalent_with_caveats] gross edge yesA_noB=— noA_yesB=-0.003  no net arb
+cpi-2026nov-yoy-ge4.4              [equivalent_with_caveats] gross edge yesA_noB=-0.009 noA_yesB=—  no net arb
+cpi-2026nov-coremom-le0.1          [equivalent_with_caveats] gross edge yesA_noB=-0.010 noA_yesB=-0.010  no net arb
+cpi-2026nov-coremom-ge0.7          [equivalent_with_caveats] gross edge yesA_noB=-0.009 noA_yesB=—  no net arb
+cpi-2026nov-coreyoy-le2.3          [equivalent_with_caveats] gross edge yesA_noB=— noA_yesB=-0.009  no net arb
+cpi-2026nov-coreyoy-ge3.2          [equivalent_with_caveats] gross edge yesA_noB=-0.018 noA_yesB=-0.020  no net arb
+jobs-2026nov-nfp-ge150k            [equivalent_with_caveats] gross edge yesA_noB=-0.020 noA_yesB=-0.020  no net arb
+jobs-2026nov-u3-le3.8              [equivalent_with_caveats] gross edge yesA_noB=— noA_yesB=-0.001  no net arb
+jobs-2026nov-u3-ge4.6              [equivalent_with_caveats] gross edge yesA_noB=-0.009 noA_yesB=—  no net arb
+recession-2026                     [equivalent_with_caveats] gross edge yesA_noB=-0.005 noA_yesB=-0.006  no net arb
+ust10y-2026dec-below4.8            [equivalent_with_caveats] gross edge yesA_noB=0.020 noA_yesB=-0.130  ARB yesA_noB 30c  vwapA=0.190 vwapB=0.790  cost=$29.40 fees=$0.38 net=$0.22 (0.74%, ann 8.9%, 30.3d)
+ust10y-2026dec-below4.7            [equivalent_with_caveats] gross edge yesA_noB=0.080 noA_yesB=-0.160  ARB yesA_noB 137c  vwapA=0.077 vwapB=0.850  cost=$127.04 fees=$0.86 net=$9.10 (7.11%, ann 86.8%, 29.9d)
+spx-2026eoy-gt8000                 [equivalent_with_caveats] gross edge yesA_noB=-0.033 noA_yesB=-0.033  no net arb
+btc-2026dec01-1800et-gt60000       [equivalent_with_caveats] gross edge yesA_noB=-0.007 noA_yesB=—  no net arb
+btc-2026dec01-1800et-gt60400       [equivalent_with_caveats] gross edge yesA_noB=— noA_yesB=—  no net arb
+btc-2026-dip55k                    [equivalent_with_caveats] gross edge yesA_noB=-0.040 noA_yesB=0.000  no net arb
+btc-2026-dip50k                    [equivalent_with_caveats] gross edge yesA_noB=0.021 noA_yesB=-0.032  ARB yesA_noB 659c  vwapA=0.250 vwapB=0.729  cost=$645.58 fees=$9.96 net=$3.89 (0.59%, ann 7.2%, 30.3d)
+btc-2026-dip45k                    [equivalent_with_caveats] gross edge yesA_noB=-0.015 noA_yesB=0.004  no net arb
+btc-2026-dip40k                    [equivalent_with_caveats] gross edge yesA_noB=-0.006 noA_yesB=-0.005  no net arb
+btc-2026-reach100k                 [equivalent_with_caveats] gross edge yesA_noB=-0.010 noA_yesB=-0.001  no net arb
+btc-2026dec-dip55k                 [equivalent_with_caveats] gross edge yesA_noB=-0.020 noA_yesB=-0.030  no net arb
+btc-2026dec-reach65k               [equivalent_with_caveats] gross edge yesA_noB=-0.040 noA_yesB=0.020  no net arb
+btc-2026dec-reach70k               [equivalent_with_caveats] gross edge yesA_noB=-0.010 noA_yesB=-0.020  no net arb
+eth-2026-dip1500                   [equivalent_with_caveats] gross edge yesA_noB=0.030 noA_yesB=-0.042  ARB yesA_noB 5c  vwapA=0.460 vwapB=0.510  cost=$4.85 fees=$0.10 net=$0.05 (0.96%, ann 11.6%, 30.3d)
+eth-2026-dip1250                   [equivalent_with_caveats] gross edge yesA_noB=0.000 noA_yesB=-0.020  no net arb
+eth-2026-dip1000                   [equivalent_with_caveats] gross edge yesA_noB=-0.033 noA_yesB=0.005  ARB noA_yesB 808c  vwapA=0.940 vwapB=0.055  cost=$803.96 fees=$3.61 net=$0.43 (0.05%, ann 0.6%, 30.3d)
+pol-venezuela-leader-2026-maduro   [equivalent_with_caveats] gross edge yesA_noB=-0.024 noA_yesB=0.019  ARB noA_yesB 4500c  vwapA=0.076 vwapB=0.913  cost=$4448.85 fees=$25.74 net=$25.07 (0.56%, ann 6.8%, 30.3d)
+pol-venezuela-leader-2026-rodriguez [equivalent_with_caveats] gross edge yesA_noB=0.004 noA_yesB=-0.024  no net arb
+pol-france-pres-2027-lepen         [equivalent_with_caveats] gross edge yesA_noB=0.004 noA_yesB=-0.015  no net arb
+pol-france-pres-2027-lisnard       [equivalent_with_caveats] gross edge yesA_noB=0.006 noA_yesB=-0.020  no net arb
+pol-france-pres-2027-melenchon     [equivalent_with_caveats] gross edge yesA_noB=0.010 noA_yesB=-0.030  no net arb
+pol-france-pres-2027-hollande      [equivalent_with_caveats] gross edge yesA_noB=-0.023 noA_yesB=0.006  no net arb

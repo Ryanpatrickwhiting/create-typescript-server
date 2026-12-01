@@ -89,7 +89,17 @@ export async function backfillSlice(spec: SliceSpec, days: number): Promise<void
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const name = arg("slice", "fed-dec")!;
-  const spec = SLICES[name];
-  if (!spec) throw new Error(`unknown slice ${name}; known: ${Object.keys(SLICES).join(", ")}`);
+  const full = SLICES[name];
+  if (!full) throw new Error(`unknown slice ${name}; known: ${Object.keys(SLICES).join(", ")}`);
+  // --only kalshi,polymarket,yahoo,fred,coinbase restricts which sources are fetched.
+  const only = arg("only")?.split(",");
+  const pick = <K extends keyof SliceSpec>(k: K, src: string): SliceSpec[K] => (!only || only.includes(src) ? full[k] : ([] as unknown as SliceSpec[K]));
+  const spec: SliceSpec = {
+    kalshiEvents: pick("kalshiEvents", "kalshi"),
+    polymarketSlugs: pick("polymarketSlugs", "polymarket"),
+    yahoo: pick("yahoo", "yahoo"),
+    fred: pick("fred", "fred"),
+    coinbase: pick("coinbase", "coinbase"),
+  };
   await backfillSlice(spec, Number(arg("days", "60")));
 }

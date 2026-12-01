@@ -14,19 +14,23 @@
  *
  * How a data-release timestamp is derived (deriveReleaseTs, pure + unit-tested):
  *  1. Kalshi closes these markets just before the print; rules text says e.g. "The market will always close at 8:29 AM
- *     ET on the scheduled day of the data release (December 10, 2026)" (CPI/NFP/GDP/PPI/claims: 8:29, PCE core: 8:25).
- *     If the representative market's close_time is at hh:25–hh:29 ET we take the release as the next half hour,
- *     converted ET->UTC with Intl (DST-aware) — in practice 08:30 ET = 12:30Z (EDT) / 13:30Z (EST). basis="scheduled_close".
- *     The 08:30 time itself is the agencies' standard release time; Kalshi only gives us the 1-minute-earlier close.
- *  2. The scheduled time is checked against settlement_ts (when settled). Settlement within 12h after it => consistent.
- *  3. If settlement came >12h later (e.g. Oct-Nov 2025 shutdown: KXCPI-25SEP scheduled 2025-10-15, settled
- *     2025-10-24 09:20 ET), the release was delayed and the exact time is NOT in the metadata. If settlement happened
- *     between 08:30 and 14:00 ET we INFER the release was 08:30 ET on the settlement day (basis="delayed_settlement_day",
- *     inferred=true). Otherwise (e.g. settled 21:06 ET, as for a cancelled release) the event is SKIPPED, with the
- *     reason recorded in the cache file's `skipped` list.
- *  4. If the market closed at an unusual time (manual early close) the scheduled date comes from the rules text,
- *     else the ticker date, else expected_expiration_time (basis="rules_or_ticker_date", inferred=true); if it settled
- *     BEFORE that scheduled time, we infer 08:30 ET on the settlement day (basis="early_settlement_day", inferred=true).
+ *     ET on the scheduled day of the data release (December 10, 2026)" (CPI/NFP/GDP/PPI/claims: 8:29, PCE core: 8:25;
+ *     2025 claims markets closed at 08:30:00 exactly). If the representative market's close_time is at 08:25-08:30 ET we
+ *     take the release as 08:30 ET on that day, converted ET->UTC with Intl (DST-aware): 12:30Z under EDT, 13:30Z under
+ *     EST. basis="scheduled_close", inferred=false. (08:30 is the agencies' standard release time; Kalshi's metadata
+ *     gives the 1-5 minute-earlier close, which pins the day and confirms the time.)
+ *  2. For series Kalshi settles promptly (all but claims) the scheduled time is checked against settlement_ts:
+ *     settlement on the same ET day => consistent.
+ *  3. Settlement on a LATER day (e.g. Oct-Nov 2025 shutdown: KXCPI-25SEP scheduled 2025-10-15, settled 2025-10-24
+ *     09:20 ET) means the release was delayed and the exact time is NOT in the metadata. If settlement happened between
+ *     08:30 and 14:00 ET we INFER the release was 08:30 ET on the settlement day (basis="delayed_settlement_day",
+ *     inferred=true). Otherwise (e.g. settled 21:06 ET, as for the cancelled Oct-2025 CPI) the event is SKIPPED, with
+ *     the reason recorded in the cache file's `skipped` list.
+ *  4. If the close_time is not a pre-release close (manual early/late close), the scheduled date comes from the rules
+ *     text, else the ticker date, else expected_expiration_time (basis="rules_or_ticker_date", inferred=true), then
+ *     steps 2-3 apply; settlement BEFORE the scheduled time => 08:30 ET on the settlement day ("early_settlement_day").
+ *  5. Weekly claims settle irregularly (often days late), so settlement is not used to move their dates; a claims
+ *     event settled >12h after schedule keeps its scheduled time but is flagged inferred=true.
  * Note: Kalshi's occurrence_datetime is NOT the release time (values like 12:51:45Z or 14:00Z for 08:30 ET prints)
  * and is ignored. Events settled before Kalshi's historical cutoff have no nested markets on /events; their markets
  * are fetched from /historical/markets?event_ticker=.
@@ -69,16 +73,17 @@ export interface SkippedEvent {
   type: MacroEventType;
   kalshiEventTicker: string;
   reason: string;
+  scheduledTs?: number;
 }
 
-export const MACRO_SERIES: { type: MacroEventType; series: string[] }[] = [
-  { type: "FOMC", series: ["KXFEDDECISION", "KXFED"] },
-  { type: "CPI", series: ["KXCPI", "KXCPIYOY"] },
-  { type: "NFP", series: ["KXPAYROLLS", "KXU3"] },
-  { type: "PCE", series: ["KXPCECORE", "KXPCEHEAD"] },
-  { type: "GDP", series: ["KXGDP"] },
-  { type: "PPI", series: ["KXUSPPI"] },
-  { type: "CLAIMS", series: ["KXJOBLESSCLAIMS"] },
+export const MACRO_SERIES: { type: MacroEventType; series: string[]; promptSettlement: boolean }[] = [
+  { type: "FOMC", series: ["KXFEDDECISION", "KXFED"], promptSettlement: true },
+  { type: "CPI", series: ["KXCPI", "KXCPIYOY"], promptSettlement: true },
+  { type: "NFP", series: ["KXPAYROLLS", "KXU3"], promptSettlement: true },
+  { type: "PCE", series: ["KXPCECORE", "KXPCEHEAD"], promptSettlement: true },
+  { type: "GDP", series: ["KXGDP"], promptSettlement: true },
+  { type: "PPI", series: ["KXUSPPI"], promptSettlement: true },
+  { type: "CLAIMS", series: ["KXJOBLESSCLAIMS"], promptSettlement: false },
 ];
 
 // ---------- Kalshi API shapes (subset) ----------
@@ -128,27 +133,40 @@ export type ReleaseDerivation =
   | { ok: true; ts: number; basis: MacroTsBasis; inferred: boolean; note?: string; scheduledTs: number; settledTs?: number }
   | { ok: false; reason: string; scheduledTs?: number; settledTs?: number };
 
-const HALF_DAY = 12 * 3600_000;
+export interface DeriveOpts {
+  /** Agency's standard release time, ET (default 08:30). */
+  releaseEt?: [number, number];
+  /**
+   * True for series Kalshi normally settles within hours of the print (CPI, NFP, PCE, GDP, PPI): a settlement on a
+   * LATER day than scheduled is then evidence of a delayed release. False for weekly claims, whose settlement lag is
+   * irregular (often days, e.g. KXJOBLESSCLAIMS-25JUL03 settled Mon 2025-07-07) and says nothing about the print time.
+   */
+  promptSettlement?: boolean;
+}
+
+const hm = (h: number, m: number) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 
 /**
  * Derive the release instant of a scheduled data print from one of its Kalshi markets. Pure.
- * `releaseEt` is the agency's standard release time used when the date has to be inferred (default 08:30 ET).
  */
-export function deriveReleaseTs(m: KalshiMarketMeta, eventTicker: string, releaseEt: [number, number] = [8, 30]): ReleaseDerivation {
+export function deriveReleaseTs(m: KalshiMarketMeta, eventTicker: string, opts: DeriveOpts = {}): ReleaseDerivation {
+  const [rh, rm] = opts.releaseEt ?? [8, 30];
+  const prompt = opts.promptSettlement ?? true;
   const closeTs = m.close_time ? Date.parse(m.close_time) : NaN;
   const settledTs = m.settlement_ts ? Date.parse(m.settlement_ts) : undefined;
-  const [rh, rm] = releaseEt;
   const at = (y: number, mo: number, d: number) => zonedTimeToUtc(ET, y, mo, d, rh, rm);
-  let scheduledTs: number;
+  let scheduledTs: number | undefined;
   let basis: MacroTsBasis = "scheduled_close";
   const notes: string[] = [];
   const cp = Number.isFinite(closeTs) ? zonedParts(closeTs, ET) : undefined;
-  if (cp && cp.second === 0 && cp.minute % 30 >= 25) {
-    // close at hh:25..hh:29 or hh:55..hh:59 ET -> release at the next half hour
-    const up = cp.minute >= 30 ? { h: cp.hour + 1, mi: 0 } : { h: cp.hour, mi: 30 };
-    scheduledTs = zonedTimeToUtc(ET, cp.year, cp.month, cp.day, up.h, up.mi);
-    if (up.h !== rh || up.mi !== rm) notes.push(`close_time implies release at ${String(up.h).padStart(2, "0")}:${String(up.mi).padStart(2, "0")} ET, not the usual ${rh}:${String(rm).padStart(2, "0")}`);
-  } else {
+  if (cp && cp.second === 0) {
+    // Pre-release close at hh:25..hh:29 ET (release at the next half hour), or a close exactly at the release time
+    // (older claims markets closed at 08:30:00 ET). Only accepted if it lands on the standard release time.
+    const mm = cp.minute % 30;
+    const up = mm === 0 ? { h: cp.hour, mi: cp.minute } : mm >= 25 ? (cp.minute >= 30 ? { h: cp.hour + 1, mi: 0 } : { h: cp.hour, mi: 30 }) : undefined;
+    if (up && up.h === rh && up.mi === rm) scheduledTs = zonedTimeToUtc(ET, cp.year, cp.month, cp.day, up.h, up.mi);
+  }
+  if (scheduledTs == null) {
     const rd = parseRulesDate(m.rules_secondary) ?? parseRulesDate(m.rules_primary);
     const td = parseTickerDate(eventTicker);
     const ee = m.expected_expiration_time ? zonedParts(Date.parse(m.expected_expiration_time), ET) : undefined;
@@ -157,32 +175,39 @@ export function deriveReleaseTs(m: KalshiMarketMeta, eventTicker: string, releas
     scheduledTs = at(d.year, d.month, d.day);
     basis = "rules_or_ticker_date";
     notes.push(
-      `close_time ${m.close_time ?? "missing"} is not a pre-release close (hh:25-29 ET); scheduled date ${d.year}-${d.month}-${d.day} taken from ${rd ? "rules text" : td?.day ? "ticker" : "expected_expiration_time"}, time ${rh}:${String(rm).padStart(2, "0")} ET assumed`,
+      `close_time ${m.close_time ?? "missing"} is not a pre-release close at ${hm(rh, rm)} ET; scheduled date ${d.year}-${d.month}-${d.day} taken from ${rd ? "rules text" : td?.day ? "ticker" : "expected_expiration_time"}, time ${hm(rh, rm)} ET assumed`,
     );
   }
 
+  let inferred = basis !== "scheduled_close";
   if (settledTs != null && Number.isFinite(settledTs)) {
     const sp = zonedParts(settledTs, ET);
+    const sched = zonedParts(scheduledTs, ET);
+    const sameDay = sp.year === sched.year && sp.month === sched.month && sp.day === sched.day;
     const sMin = sp.hour * 60 + sp.minute;
-    const plausibleSameDay = sMin >= rh * 60 + rm && sMin < 14 * 60;
+    const plausibleReleaseDay = sMin >= rh * 60 + rm && sMin < 14 * 60;
     const settleDesc = `settled ${formatZoned(settledTs, ET)}`;
-    if (settledTs < scheduledTs - 5 * 60_000) {
-      if (!plausibleSameDay) return { ok: false, reason: `${settleDesc}, before scheduled ${formatZoned(scheduledTs, ET)} and outside ${rh}:${rm}-14:00 ET`, scheduledTs, settledTs };
+    if (!prompt) {
+      if (settledTs > scheduledTs + 12 * 3600_000) {
+        inferred = true;
+        notes.push(`${settleDesc}, long after the scheduled time; this series settles irregularly so a delayed release cannot be ruled out — scheduled time kept`);
+      }
+    } else if (settledTs < scheduledTs - 5 * 60_000) {
+      if (!plausibleReleaseDay) return { ok: false, reason: `${settleDesc}, before scheduled ${formatZoned(scheduledTs, ET)} and outside ${hm(rh, rm)}-14:00 ET`, scheduledTs, settledTs };
       return {
         ok: true,
         ts: at(sp.year, sp.month, sp.day),
         basis: "early_settlement_day",
         inferred: true,
-        note: [...notes, `${settleDesc}, before the scheduled ${formatZoned(scheduledTs, ET)}: release assumed at ${rh}:${String(rm).padStart(2, "0")} ET on the settlement day (UNVERIFIED)`].join("; "),
+        note: [...notes, `${settleDesc}, before the scheduled ${formatZoned(scheduledTs, ET)}: release assumed at ${hm(rh, rm)} ET on the settlement day (UNVERIFIED)`].join("; "),
         scheduledTs,
         settledTs,
       };
-    }
-    if (settledTs > scheduledTs + HALF_DAY) {
-      if (!plausibleSameDay)
+    } else if (!sameDay) {
+      if (!plausibleReleaseDay)
         return {
           ok: false,
-          reason: `${settleDesc}, >12h after scheduled ${formatZoned(scheduledTs, ET)} and outside ${rh}:${String(rm).padStart(2, "0")}-14:00 ET: release delayed/cancelled, time not inferable from metadata`,
+          reason: `${settleDesc}, on a later day than scheduled ${formatZoned(scheduledTs, ET)} and outside ${hm(rh, rm)}-14:00 ET: release delayed or cancelled, time not inferable from metadata`,
           scheduledTs,
           settledTs,
         };
@@ -191,13 +216,13 @@ export function deriveReleaseTs(m: KalshiMarketMeta, eventTicker: string, releas
         ts: at(sp.year, sp.month, sp.day),
         basis: "delayed_settlement_day",
         inferred: true,
-        note: [...notes, `release delayed: scheduled ${formatZoned(scheduledTs, ET)} but ${settleDesc}; release assumed at ${rh}:${String(rm).padStart(2, "0")} ET on the settlement day`].join("; "),
+        note: [...notes, `release delayed: scheduled ${formatZoned(scheduledTs, ET)} but ${settleDesc}; release assumed at ${hm(rh, rm)} ET on the settlement day`].join("; "),
         scheduledTs,
         settledTs,
       };
     }
   }
-  return { ok: true, ts: scheduledTs, basis, inferred: basis !== "scheduled_close", note: notes.length ? notes.join("; ") : undefined, scheduledTs, settledTs };
+  return { ok: true, ts: scheduledTs, basis, inferred, note: notes.length ? notes.join("; ") : undefined, scheduledTs, settledTs };
 }
 
 /** FOMC statement time from a Kalshi Fed event. Pure. */
@@ -276,7 +301,7 @@ function etDateKey(ts: number): string {
 export async function buildMacroEvents(fromMs: number, toMs: number, types?: MacroEventType[]): Promise<{ events: MacroEvent[]; skipped: SkippedEvent[] }> {
   const events: MacroEvent[] = [];
   const skipped: SkippedEvent[] = [];
-  for (const { type, series } of MACRO_SERIES) {
+  for (const { type, series, promptSettlement } of MACRO_SERIES) {
     if (types && !types.includes(type)) continue;
     const byDay = new Map<string, MacroEvent>();
     for (let si = 0; si < series.length; si++) {
@@ -307,10 +332,10 @@ export async function buildMacroEvents(fromMs: number, toMs: number, types?: Mac
             if (primary) skipped.push({ type, kalshiEventTicker: e.event_ticker, reason: "no markets (live or historical)" });
             continue;
           }
-          d = deriveReleaseTs(m, e.event_ticker);
+          d = deriveReleaseTs(m, e.event_ticker, { promptSettlement });
         }
         if (!d.ok) {
-          if (primary) skipped.push({ type, kalshiEventTicker: e.event_ticker, reason: d.reason });
+          if (primary) skipped.push({ type, kalshiEventTicker: e.event_ticker, reason: d.reason, scheduledTs: d.scheduledTs });
           continue;
         }
         const ev: MacroEvent = {
@@ -348,7 +373,10 @@ export async function buildMacroEvents(fromMs: number, toMs: number, types?: Mac
     events.push(...byDay.values());
   }
   events.sort((a, b) => a.ts - b.ts || a.type.localeCompare(b.type));
-  return { events: events.filter((e) => e.ts >= fromMs && e.ts <= toMs), skipped };
+  return {
+    events: events.filter((e) => e.ts >= fromMs && e.ts <= toMs),
+    skipped: skipped.filter((x) => x.scheduledTs == null || (x.scheduledTs >= fromMs && x.scheduledTs <= toMs)),
+  };
 }
 
 // ---------- cache + public API ----------
