@@ -1,7 +1,7 @@
 # Slice 1 — December 2026 FOMC: Kalshi × Polymarket × 2y Treasury futures
 
 *Generated 2026-12-01 from 60 days of real data (2026-10-02 → 2026-12-01). Read-only research; no orders placed.*
-Detail: [`fed-slice.md`](fed-slice.md) · [`trade-confirmed-edges-strict.md`](trade-confirmed-edges-strict.md) · [`fed-events.md`](fed-events.md) · [`pair-catalog.md`](pair-catalog.md)
+Detail: [`fed-slice.md`](fed-slice.md) · [`trade-confirmed-edges-KXFEDDECISION-26DEC-strict.md`](trade-confirmed-edges-KXFEDDECISION-26DEC-strict.md) · [`fed-events.md`](fed-events.md) · [`pair-catalog.md`](pair-catalog.md)
 
 ## Bottom line
 
@@ -54,6 +54,30 @@ Interpretation:
   - ZT → Polymarket is weaker: it passes Holm in only one specification (1-min grid, 5 lags) and its OOS ΔR² there is negative.
   - ES → Polymarket passes Holm (p_Holm ≈ 0.03), but its OOS ΔR² is negative. Not a usable forecast.
 - **Event study** (6–10 releases with fresh futures quotes: CPI, NFP, PPI, PCE, claims, GDP): ZT and Kalshi reach half their move in the same minute on most releases. Polymarket is typically 1–3 min behind on the 1-minute grid.
+
+## Round 2 (same day): convergence trade, tradability of the ZT lead, January meeting
+
+**Convergence backtest** (`convergence-KXFEDDECISION-26DEC-open*.md`, `src/arb/convergence.ts`):
+- **Fill rule:** entries and exits happen only at prices a real Polymarket taker print or a Kalshi minute-close quote proves existed. The Kalshi side always gets the worse of the two neighbouring minute closes. Each print's size is shared between closing existing positions and opening a new one.
+- **With unlimited concurrent positions** (each entry capped at 1,000 contracts):
+
+| bucket | Σ P&L over 60 days | annualized on capital, hold to settlement | annualized, exit early once both legs lock in ≥ ½ the entry edge |
+|---|---|---|---|
+| Hike 25 bp | ≈ $3.6–3.7k | 17% | 24% |
+| Hike 50+ bp | ≈ $2.1–2.2k | 13% | 22% |
+| No change | ≈ $2.5–2.8k | 10% | 11% |
+
+- **With few positions** (1–20 concurrent): returns per dollar are much higher, about 100% annualized on Hike 25 bp, because capital comes back in roughly 2–4 days. Total dollars are small, though: $50–380.
+- **Takeaway:** the edge is real and repeatable but **capacity-limited**. On this one meeting it is roughly $3–9k per 60 days across the three liquid buckets, at taker-print size, competing with whoever actually took those prints.
+
+**Is "ZT leads Kalshi" tradable?** No (`zt-signal.md`). After large ZT moves (2–4σ over 5 min, σ from the trailing 5 days), the Kalshi contract does drift the predicted way: +0.3 to +0.7¢ gross over 30–60 min at 3–4σ. But a Kalshi round trip costs about 3.3¢ (1¢ minimum spread plus 2 × 0.07·p(1−p) in fees). The best variant still loses 2.2¢ per contract, consistently in both halves of the window.
+
+**January 2027 FOMC** (`trade-confirmed-edges-KXFEDDECISION-27JAN-strict.md`, `convergence-KXFEDDECISION-27JAN-open100000.md`):
+- Only 4–11% of Polymarket prints crossed Kalshi net of fees, but the median edge was larger (1.1–1.3¢ on No change and Hike 25).
+- About $2k of edge in total over 60 days across the five buckets.
+- Held to settlement (about 57 days out) it annualizes to about 9%. Early exit lifts Hike 25 to 44% annualized, on about $300 of P&L.
+
+**Collector:** now uses Kalshi's batch order-book endpoint. A full cycle (77 Kalshi + 74 Polymarket books) takes about 0.3 s instead of about 9 s, so cross-venue snapshots are within about 0.6 s of each other.
 
 ## What I'd do next (in order)
 

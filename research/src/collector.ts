@@ -55,14 +55,29 @@ async function snapshotOnce(kTickers: string[], pTokens: string[], depth: number
   const t0 = Date.now();
   let kalshiMs = 0;
   let polyMs = 0;
-  const kalshiP = Promise.all(
-    kTickers.map((t) =>
-      kalshi.getBook(t, depth).catch((e: unknown) => {
-        errors.push(`kalshi:${t} ${e instanceof Error ? e.message.slice(0, 120) : String(e)}`);
-        return undefined;
-      }),
-    ),
-  ).then((r) => ((kalshiMs = Date.now() - t0), r));
+  // Kalshi batch endpoint (one request per 50 books) keeps all Kalshi books within ~1 s of each other and of the
+  // Polymarket batch; fall back to single-book requests if the batch fails. --depth only applies to the fallback.
+  const kalshiP = (async () => {
+    if (!kTickers.length) return [];
+    try {
+      const books = await kalshi.getBooks(kTickers);
+      const got = new Set(books.map((b) => b.marketId));
+      for (const t of kTickers) if (!got.has(t)) errors.push(`kalshi:${t} missing from batch orderbooks`);
+      return books;
+    } catch (e) {
+      errors.push(`kalshi batch failed: ${e instanceof Error ? e.message.slice(0, 120) : String(e)}; falling back`);
+      return Promise.all(
+        kTickers.map((t) =>
+          kalshi.getBook(t, depth).catch((err: unknown) => {
+            errors.push(`kalshi:${t} ${err instanceof Error ? err.message.slice(0, 120) : String(err)}`);
+            return undefined;
+          }),
+        ),
+      );
+    } finally {
+      kalshiMs = Date.now() - t0;
+    }
+  })();
   const polyP = (async () => {
     if (!pTokens.length) return [];
     try {

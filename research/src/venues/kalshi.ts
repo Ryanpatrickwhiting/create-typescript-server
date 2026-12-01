@@ -318,3 +318,20 @@ export async function getHistoricalCutoff(): Promise<{ marketSettledTs?: number;
   const r = await fetchJson<Record<string, string>>(`${KALSHI_BASE}/historical/cutoff`);
   return { marketSettledTs: ms(r.market_settled_ts), tradesCreatedTs: ms(r.trades_created_ts) };
 }
+
+/**
+ * Batch order books: GET /markets/orderbooks?tickers=A&tickers=B (repeated param; ≥ 99 per request verified, 100 rejected
+ * in testing, so chunks of 50). One request per chunk ⇒ all books in a chunk share a snapshot time, which matters for
+ * cross-venue comparisons (sequential single-book fetches spread a 77-book cycle over ~9 s).
+ */
+export async function getBooks(tickers: string[], chunk = 50): Promise<BinaryBook[]> {
+  const out: BinaryBook[] = [];
+  for (let i = 0; i < tickers.length; i += chunk) {
+    const part = tickers.slice(i, i + chunk);
+    const q = part.map((t) => `tickers=${encodeURIComponent(t)}`).join("&");
+    const r = await fetchJson<{ orderbooks: ({ ticker: string } & KalshiOrderbookResponse)[] }>(`${KALSHI_BASE}/markets/orderbooks?${q}`);
+    const ts = Date.now();
+    for (const ob of r.orderbooks ?? []) out.push(normalizeKalshiBook(ob.ticker, ob, ts));
+  }
+  return out;
+}
