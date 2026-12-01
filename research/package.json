@@ -1,0 +1,23 @@
+{
+  "name": "kalshi-research",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only research: cross-venue prediction-market arbitrage and lead-lag vs traditional markets",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test 'src/**/*.test.ts'",
+    "collect": "tsx src/collector.ts",
+    "backfill": "tsx src/backfill.ts",
+    "arb": "tsx src/arb/scan.ts",
+    "leadlag": "tsx src/leadlag/run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "jstat": "^1.9.6"
+  }
+}
