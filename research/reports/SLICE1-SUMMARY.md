@@ -115,6 +115,17 @@ The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every
 
 *Update at ~12.7 h (to 12-02 11:11 UTC): Dec **Hike 25** (now ≈ 94% likely) opened a gap of up to $48.46 net, 10:23–11:xx UTC. It needed 91k contracts and $90.6k of capital (Kalshi YES at 0.94 + Polymarket NO at 0.055), so the return was only 0.05%, or ≈ 2.6% annualized — below T-bills. Deep books near certainty make the dollar figure look large while the return on capital stays negligible.*
 
+*Update at ~14.7 h (to 12-02 ~13:10 UTC; the US morning session brought the largest gaps so far):*
+
+| pair | peak net fill | capital | return | annualized |
+|---|---|---|---|---|
+| Dec Hike 50+ (11:35 UTC) | **$66.53** on 13.8k contracts | $13.7k | 0.48% | **23.5%** |
+| Dec Hike 25 (13:06 UTC) | $73.76 on 41.8k | $41.5k | 0.18% | 8.7% |
+| Jan cut 50+ (13:09 UTC) | $62.67 on 9.8k | $9.7k | 0.65% | 4.2% (≈ 57 days out) |
+| BTC reaches $65k in Dec (13:05 UTC) | $24.88 on 1.5k | $1.5k | 1.7% | 20.5% |
+
+*The Dec Hike 50+ fill is the best risk-free-style trade seen so far: Kalshi NO at 0.95 plus Polymarket YES at ≈ 0.041, held 7 days to the Dec 9 decision. The BTC trade buys Kalshi NO plus Polymarket YES. Polymarket triggers on any Binance 1-minute wick, while Kalshi uses the spike-resistant BRTI index, so the losing state (Kalshi YES, Polymarket NO) should be rare and the opposite state pays $2. That makes it near-dominance rather than arbitrage, and it depends on Kalshi's ambiguous trimmed-mean rule (see `pair-catalog.md`).*
+
 What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
 
 ## What I'd do next (in order)
