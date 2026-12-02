@@ -98,6 +98,21 @@ How much of a 1-minute Coinbase move shows up in the implied BTC price:
 - **The one hint of a lead** is Kalshi hourly → spot (one-minute correlation 0.064). It does not survive the Holm correction across 42 tests, and the likeliest cause is that Kalshi settles on BRTI, a multi-exchange index that ticks a few seconds before Coinbase's 1-minute close.
 - **Tradable edge:** none in the "prediction market predicts spot" direction. The reverse lag (prediction markets about 1 minute stale after a spot move) is real but small next to Kalshi's 1¢ tick and fees. I have not tested it as a trading rule.
 
+## Executable arbitrage from synchronized order books (2026-12-01 22:37 → 12-02 03:17 UTC)
+
+The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every 20 s, with both venues within ~0.5 s of each other. `scan.ts --db --skew 3000` walks both full ladders at each snapshot, applying taker fees on both legs (`data/db-scan.txt`, 61 pairs, ~600–830 snapshots each). Materially-different pairs are excluded.
+
+| pair | % of snapshots net > 0 | best single fill (net) | notes |
+|---|---|---|---|
+| Dec FOMC Hike 50+ (`fed-2026dec-h26`) | 73% | **$42.70** on 18.1k contracts ($18.0k capital, 0.24%, ≈ 11% annualized) | Kalshi NO at 0.95 + Polymarket YES at ≈ 0.044. Open for hours 23:00–02:03 UTC, then closed. |
+| Venezuela leader – Maduro | 100% | $22.17 | standing gap ≈ 1.6¢ gross all session |
+| ETH dip to $1,000 | 70% | $6.69 | |
+| 10Y < 4.7% (Dec) | 77% | $6.27 | 5¢ gross, but rated *equivalent with caveats* on the observation window — likely basis, not arb |
+| Jan FOMC cut 25 / cut 50+ | 100% / 55% | $5.79 / $4.73 | |
+| everything else | — | < $4 | |
+
+What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
+
 ## What I'd do next (in order)
 
 1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.
