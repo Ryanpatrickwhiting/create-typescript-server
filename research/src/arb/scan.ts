@@ -30,7 +30,8 @@ export async function feeModelFor(ref: ContractRef): Promise<FeeModel> {
     const series = ref.groupId ?? (await kalshi.getMarket(ref.marketId)).eventTicker.split("-")[0];
     model = kalshiFeeModel(await kalshi.getSeries(series));
   } else if (ref.venue === "polymarket") {
-    const rows = await fetchJson<Record<string, unknown>[]>(`${poly.GAMMA_BASE}/markets?clob_token_ids=${ref.marketId}`);
+    let rows = await fetchJson<Record<string, unknown>[]>(`${poly.GAMMA_BASE}/markets?clob_token_ids=${ref.marketId}`);
+    if (!rows[0]) rows = await fetchJson<Record<string, unknown>[]>(`${poly.GAMMA_BASE}/markets?clob_token_ids=${ref.marketId}&closed=true`);
     if (!rows[0]) throw new Error(`no polymarket market for token ${ref.marketId}`);
     model = polymarketFeeModel(poly.parseMarket(rows[0]));
   } else {
@@ -107,7 +108,14 @@ export async function scanDb(maxSkewMs: number, pairs = PAIRS.filter(eligible)):
   for (const p of pairs) {
     const A = loadBooks(p.a.venue, p.a.marketId);
     const B = loadBooks(p.b.venue, p.b.marketId);
-    const [fa, fb] = await Promise.all([feeModelFor(p.a), feeModelFor(p.b)]);
+    if (!A.length || !B.length) continue;
+    let fa: FeeModel, fb: FeeModel;
+    try {
+      [fa, fb] = await Promise.all([feeModelFor(p.a), feeModelFor(p.b)]);
+    } catch (e) {
+      console.error(`${p.id}: skipped (${(e as Error).message})`);
+      continue;
+    }
     const gross: number[] = [];
     let netPos = 0;
     let run = 0;
