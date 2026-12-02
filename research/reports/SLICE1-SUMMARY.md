@@ -98,7 +98,7 @@ How much of a 1-minute Coinbase move shows up in the implied BTC price:
 - **The one hint of a lead** is Kalshi hourly → spot (one-minute correlation 0.064). It does not survive the Holm correction across 42 tests, and the likeliest cause is that Kalshi settles on BRTI, a multi-exchange index that ticks a few seconds before Coinbase's 1-minute close.
 - **Tradable edge:** none in the "prediction market predicts spot" direction. The reverse lag (prediction markets about 1 minute stale after a spot move) is real but small next to Kalshi's 1¢ tick and fees. I have not tested it as a trading rule.
 
-## Executable arbitrage from synchronized order books (2026-12-01 22:37 → 12-02 03:17 UTC)
+## Executable arbitrage from synchronized order books (2026-12-01 22:37 → 12-02 ~05:20 UTC)
 
 The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every 20 s, with both venues within ~0.5 s of each other. `scan.ts --db --skew 3000` walks both full ladders at each snapshot, applying taker fees on both legs (`data/db-scan.txt`, 61 pairs, ~600–830 snapshots each). Materially-different pairs are excluded.
 
@@ -110,6 +110,8 @@ The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every
 | 10Y < 4.7% (Dec) | 77% | $6.27 | 5¢ gross, but rated *equivalent with caveats* on the observation window — likely basis, not arb |
 | Jan FOMC cut 25 / cut 50+ | 100% / 55% | $5.79 / $4.73 | |
 | everything else | — | < $4 | |
+
+*Update after a further 2 h of overnight (US) snapshots: ~1,000 snapshots per pair. The same pairs lead and no new maximum appeared. The Dec Hike 50+ gap re-opened in 3 more short episodes (net > 0 in 59% of snapshots overall) but never above the $42.70 peak.*
 
 What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
 
