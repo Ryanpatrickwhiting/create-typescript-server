@@ -16,6 +16,7 @@ export function getDb(file = process.env.RESEARCH_DB ?? path.join(DATA_DIR, "res
   db = new DatabaseSync(file);
   db.exec(`
     PRAGMA journal_mode = WAL;
+    PRAGMA busy_timeout = 30000;
     -- Bars for any series. series_id examples: "kalshi:KXFEDDECISION-26DEC-H25", "polymarket:<tokenId>", "yahoo:ZT=F", "coinbase:BTC-USD", "fred:DGS2"
     CREATE TABLE IF NOT EXISTS bars (
       series_id TEXT NOT NULL,
