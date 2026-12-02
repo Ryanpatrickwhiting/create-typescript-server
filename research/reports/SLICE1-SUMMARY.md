@@ -113,6 +113,8 @@ The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every
 
 *Update after a further 2 h of overnight (US) snapshots: ~1,000 snapshots per pair. The same pairs lead and no new maximum appeared. The Dec Hike 50+ gap re-opened in 3 more short episodes (net > 0 in 59% of snapshots overall) but never above the $42.70 peak.*
 
+*Update at ~12.7 h (to 12-02 11:11 UTC): Dec **Hike 25** (now ≈ 94% likely) opened a gap of up to $48.46 net, 10:23–11:xx UTC. It needed 91k contracts and $90.6k of capital (Kalshi YES at 0.94 + Polymarket NO at 0.055), so the return was only 0.05%, or ≈ 2.6% annualized — below T-bills. Deep books near certainty make the dollar figure look large while the return on capital stays negligible.*
+
 What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
 
 ## What I'd do next (in order)
