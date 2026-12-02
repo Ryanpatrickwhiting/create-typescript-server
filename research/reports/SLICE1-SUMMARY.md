@@ -126,6 +126,11 @@ The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every
 
 *The Dec Hike 50+ fill is the best risk-free-style trade seen so far: Kalshi NO at 0.95 plus Polymarket YES at ≈ 0.041, held 7 days to the Dec 9 decision. The BTC trade buys Kalshi NO plus Polymarket YES. Polymarket triggers on any Binance 1-minute wick, while Kalshi uses the spike-resistant BRTI index, so the losing state (Kalshi YES, Polymarket NO) should be rare and the opposite state pays $2. That makes it near-dominance rather than arbitrage, and it depends on Kalshi's ambiguous trimmed-mean rule (see `pair-catalog.md`).*
 
+*Update at ~16.7 h (to 12-02 ~15:10 UTC):*
+
+- *Venezuela leader (Maduro), 14:59 UTC: $171.47 net on 20.9k contracts ($20.6k capital, 0.83%, ≈ 10% annualized to Dec 31). The trade is Kalshi NO at 0.06 plus Polymarket YES at 0.927. The two venues use different tests for who "officially" leads, and Maduro is in US custody: Kalshi counts directory listings, while Polymarket defers to the UN-recognized government and has a "No Head of State" outcome. The losing state (Kalshi YES, Polymarket NO) is therefore plausible. Treat it as basis risk, not arbitrage.*
+- *Dec Hike 25 peaked at $93.31 on 61.8k contracts, but only 7.4% annualized. Jan cut 50+ reached $75.92 (5.2%). BTC $65k reached $37.51 (24.5%, near-dominance caveat as above). Dec Hike 50+ is unchanged at $66.53, 23.5%.*
+
 What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
 
 ## What I'd do next (in order)
