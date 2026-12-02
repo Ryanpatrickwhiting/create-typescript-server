@@ -79,6 +79,25 @@ Interpretation:
 
 **Collector:** now uses Kalshi's batch order-book endpoint. A full cycle (77 Kalshi + 74 Polymarket books) takes about 0.3 s instead of about 9 s, so cross-venue snapshots are within about 0.6 s of each other.
 
+## Slice 2: BTC (Kalshi and Polymarket price ladders vs Coinbase spot, 30 days)
+
+Full detail is in [`btc-slice.md`](btc-slice.md). **Prediction markets lag spot; they do not lead it.**
+
+- **Spot → Kalshi** is significant at lags 1, 5 and 15, in both halves of the data. Spot also forecasts Kalshi out of sample (+3.8–5.0% of variance).
+- **Kalshi → spot** is not significant (p = 0.25–0.60) and has no out-of-sample value.
+
+How much of a 1-minute Coinbase move shows up in the implied BTC price:
+
+| signal | same minute | after 1 min | after 5 min |
+|---|---|---|---|
+| Kalshi daily ladders | 83% | 93% | 97% |
+| Kalshi hourly ladders | 94% | 95% | 95% |
+| Polymarket noon ladders | 13–78% | ≥ 88% | ≈ 100% |
+
+- **Polymarket's range is wide** because its price history is sampled about 17 seconds into each minute, so timing finer than a minute can't be resolved.
+- **The one hint of a lead** is Kalshi hourly → spot (one-minute correlation 0.064). It does not survive the Holm correction across 42 tests, and the likeliest cause is that Kalshi settles on BRTI, a multi-exchange index that ticks a few seconds before Coinbase's 1-minute close.
+- **Tradable edge:** none in the "prediction market predicts spot" direction. The reverse lag (prediction markets about 1 minute stale after a spot move) is real but small next to Kalshi's 1¢ tick and fees. I have not tested it as a trading rule.
+
 ## What I'd do next (in order)
 
 1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.
