@@ -36,7 +36,16 @@
  *   is UNVERIFIED (we round half-up). Whether the fee is taken in shares (buys) or USDC (sells) is UNVERIFIED; we
  *   express it in USD. Taker/maker rebates (tiered, volume ≥ $200k/30d) are ignored (conservative).
  *   Markets with feesEnabled=false (e.g. all 2025 Fed markets) charge 0.
- *   Note: Polymarket US (CFTC-regulated app) has a separate fee schedule; this models Polymarket.com (DeFi/CLOB).
+ *   Note: Polymarket US (CFTC-regulated app) has a separate fee schedule; polymarketFeeModel models Polymarket.com
+ *   (DeFi/CLOB) only.
+ *
+ * POLYMARKET US (reports/access.md, from the exchange's published fee schedule, read 2026-12-02):
+ *   taker fee = Θ × C × p × (1−p); makers pay 0.
+ *   Θ = 0.0695 for every order placed through the API. App/web orders pay by trailing 30-day taker volume:
+ *   0.11 (< $10k), 0.10, 0.09, 0.0695 ($250k+). From 2026-11-21 through 2026-12-31 API taker fees earn a 70%
+ *   rebate (effective Θ ≈ 0.02085); whether it continues after that date is unknown, and a rebate is a later
+ *   credit, not a lower charge at the fill. Rounding of the fee is UNVERIFIED, so no rounding is applied.
+ *   The default scenario is therefore the full API coefficient with no rebate (the conservative choice).
  *
  * DEPOSITS / WITHDRAWALS / SETTLEMENT (secondary sources unless noted; not modelled in FeeModel):
  *   Kalshi: ACH deposits/withdrawals free; debit-card deposits ~2% fee; some sources cite a $2 withdrawal fee for
@@ -103,6 +112,29 @@ export function kalshiFeeModel(series: Pick<KalshiSeries, "feeType" | "feeMultip
       "Rounded per order of C contracts (Kalshi's per-order accumulator can make realized fees up to $0.01 lower). " +
       (known ? "" : `UNKNOWN fee_type '${feeType}': modelled as quadratic. `) +
       "fee_multiplier semantics from secondary sources.",
+  };
+}
+
+export type PolymarketUsFeeScenario = "api" | "api-rebate" | "app-tier1";
+
+/** Taker coefficient Θ for each Polymarket US fee scenario. */
+export const POLYMARKET_US_TAKER_COEF: Record<PolymarketUsFeeScenario, number> = {
+  api: 0.0695,
+  "api-rebate": 0.0695 * 0.3, // 70% API taker rebate, 2026-11-21 to 2026-12-31
+  "app-tier1": 0.11, // app/web, under $10k trailing 30-day taker volume
+};
+
+/** Fee model for Polymarket US. Default scenario: full API taker coefficient, no rebate. Makers pay 0. */
+export function polymarketUsFeeModel(scenario: PolymarketUsFeeScenario = "api"): FeeModel {
+  const coef = POLYMARKET_US_TAKER_COEF[scenario];
+  if (coef === undefined) throw new Error(`unknown Polymarket US fee scenario '${scenario}'`);
+  return {
+    venue: "polymarket_us",
+    fee(price, contracts, role) {
+      if (contracts <= 0 || role === "maker") return 0;
+      return coef * contracts * price * (1 - price);
+    },
+    notes: `Polymarket US taker fee = ${coef} × C × p × (1−p) (scenario '${scenario}'); makers pay 0. Fee rounding UNVERIFIED (none applied).`,
   };
 }
 

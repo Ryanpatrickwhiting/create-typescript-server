@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { candleToBar, normalizeKalshiBook, parseMarket as parseKalshiMarket } from "./kalshi.js";
 import { normalizePolymarketBook, parseMarket as parsePolyMarket } from "./polymarket.js";
-import { ceilCents, kalshiFeeModel, polymarketFeeModel } from "./fees.js";
+import { ceilCents, kalshiFeeModel, polymarketFeeModel, polymarketUsFeeModel } from "./fees.js";
+import { normalizePolymarketUsBook } from "./polymarketUs.js";
 
 // Fixtures are shaped like real responses captured 2026-12-01 (trimmed); they test parsing logic only.
 
@@ -126,4 +127,41 @@ test("polymarket fees: C × rate × p × (1−p); makers free; disabled markets 
   assert.equal(econ.fee(0.937, 100, "taker"), 0.05903);
   assert.equal(econ.fee(0.9999, 1, "taker"), 0); // < 0.000005 rounds to 0 at 5 decimals
   assert.equal(polymarketFeeModel({ feesEnabled: false, feeSchedule: undefined }).fee(0.5, 100, "taker"), 0);
+});
+
+test("polymarket US book: bids/offers quote the YES side; sorted, zero and out-of-range levels dropped", () => {
+  // Trimmed from a real response for rdc-usfed-fomc-2026-12-09-hike25 recorded 2026-12-03 (two rows added to test filtering).
+  const r = {
+    marketData: {
+      marketSlug: "rdc-usfed-fomc-2026-12-09-hike25",
+      bids: [
+        { px: { value: "0.9300", currency: "USD" }, qty: "16993.0100" },
+        { px: { value: "0.9400", currency: "USD" }, qty: "53062.3300" },
+        { px: { value: "0.9200", currency: "USD" }, qty: "0.0000" },
+      ],
+      offers: [
+        { px: { value: "0.9600", currency: "USD" }, qty: "9046.0000" },
+        { px: { value: "0.9500", currency: "USD" }, qty: "329.9100" },
+        { px: { value: "1.0000", currency: "USD" }, qty: "5.0000" },
+      ],
+      state: "MARKET_STATE_OPEN",
+    },
+  };
+  const b = normalizePolymarketUsBook("rdc-usfed-fomc-2026-12-09-hike25", r, 42);
+  assert.equal(b.venue, "polymarket_us");
+  assert.equal(b.marketId, "rdc-usfed-fomc-2026-12-09-hike25");
+  assert.equal(b.ts, 42);
+  assert.deepEqual(b.yesBids, [{ price: 0.94, size: 53062.33 }, { price: 0.93, size: 16993.01 }]);
+  assert.deepEqual(b.yesAsks, [{ price: 0.95, size: 329.91 }, { price: 0.96, size: 9046 }]);
+  assert.equal(b.state, "MARKET_STATE_OPEN");
+  assert.throws(() => normalizePolymarketUsBook("x", {}, 1), /no marketData/);
+});
+
+test("polymarket US fees: Θ × C × p × (1−p) per scenario; makers free", () => {
+  const api = polymarketUsFeeModel();
+  assert.ok(Math.abs(api.fee(0.5, 100, "taker") - 1.7375) < 1e-12); // published example: $1.74 max per 100 contracts
+  assert.equal(api.fee(0.5, 100, "maker"), 0);
+  assert.equal(api.fee(0.5, 0, "taker"), 0);
+  assert.ok(Math.abs(polymarketUsFeeModel("api-rebate").fee(0.5, 100, "taker") - 0.52125) < 1e-12);
+  assert.ok(Math.abs(polymarketUsFeeModel("app-tier1").fee(0.94, 1000, "taker") - 0.11 * 1000 * 0.94 * 0.06) < 1e-9);
 });

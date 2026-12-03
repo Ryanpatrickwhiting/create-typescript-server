@@ -5,6 +5,7 @@ const DEFAULT_MIN_INTERVAL_MS: Record<string, number> = {
   "api.elections.kalshi.com": 120,
   "gamma-api.polymarket.com": 100,
   "clob.polymarket.com": 100,
+  "gateway.polymarket.us": 80,
   "query1.finance.yahoo.com": 300,
   "query2.finance.yahoo.com": 300,
   "api.exchange.coinbase.com": 150,

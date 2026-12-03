@@ -1,6 +1,7 @@
 /** Shared types. All timestamps are UTC epoch milliseconds. All prices are probabilities/dollars in [0,1] for binaries. */
 
-export type Venue = "kalshi" | "polymarket" | "predictit";
+/** "polymarket" is the international exchange (Polygon CLOB); "polymarket_us" is the separate CFTC-regulated US exchange. */
+export type Venue = "kalshi" | "polymarket" | "polymarket_us" | "predictit";
 
 /** One price level: price in dollars (0..1 for binaries) and size in contracts/shares. */
 export interface Level {
@@ -15,7 +16,7 @@ export interface Level {
  */
 export interface BinaryBook {
   venue: Venue;
-  marketId: string; // Kalshi ticker, Polymarket YES token id, PredictIt contract id
+  marketId: string; // Kalshi ticker, Polymarket YES token id, Polymarket US market slug, PredictIt contract id
   ts: number;
   yesBids: Level[];
   yesAsks: Level[];
@@ -42,9 +43,9 @@ export interface Bar {
 /** Reference to a binary contract on a venue. */
 export interface ContractRef {
   venue: Venue;
-  /** Kalshi market ticker | Polymarket YES clob token id | PredictIt contract id */
+  /** Kalshi market ticker | Polymarket YES clob token id | Polymarket US market slug | PredictIt contract id */
   marketId: string;
-  /** Kalshi series ticker (needed for candlesticks) | Polymarket condition id | PredictIt market id */
+  /** Kalshi series ticker (needed for candlesticks) | Polymarket condition id | Polymarket US event slug | PredictIt market id */
   groupId?: string;
   label: string;
   /** If true, the YES of this contract corresponds to the NO of the paired contract. */

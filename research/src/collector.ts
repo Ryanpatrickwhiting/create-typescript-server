@@ -4,8 +4,9 @@
  *   npx tsx src/collector.ts --interval 30 --duration 3600 [--extra kalshi:TICKER,polymarket:TOKENID] [--depth N]
  *                            [--log-dir data/logs] [--log-keep-days 30] [--min-free-gb 5]
  *
- * Every --interval seconds, snapshots the books of every ContractRef in PAIRS (sides a and b) plus --extra refs and
- * stores them via insertBook. Kalshi and Polymarket are fetched in parallel; Polymarket uses the batched POST /books.
+ * Every --interval seconds, snapshots the books of every ContractRef in ALL_PAIRS (sides a and b) plus --extra refs
+ * and stores them via insertBook. The venues are fetched in parallel; Kalshi and international Polymarket use batch
+ * endpoints, Polymarket US needs one request per market (so its books trail the others by up to a few seconds).
  * Each book is stamped with its own local receive time (Kalshi responses carry no timestamp; Polymarket's
  * `timestamp` is the book's last-change time, not the observation time). Individual fetch errors are logged and
  * skipped. --duration 0 runs until interrupted. Set RESEARCH_DB to write to a different SQLite file.
@@ -20,10 +21,11 @@ import { parseArgs } from "node:util";
 import path from "node:path";
 import { dbFile, insertBook } from "./lib/db.js";
 import { acquireLock, freeBytes, teeConsoleToDailyLog } from "./lib/durable.js";
-import { PAIRS } from "./pairs/catalog.js";
+import { ALL_PAIRS } from "./pairs/all.js";
 import type { BinaryBook, ContractRef } from "./types.js";
 import * as kalshi from "./venues/kalshi.js";
 import * as polymarket from "./venues/polymarket.js";
+import * as polymarketUs from "./venues/polymarketUs.js";
 
 function parseExtra(s: string | undefined): ContractRef[] {
   if (!s) return [];
@@ -35,21 +37,24 @@ function parseExtra(s: string | undefined): ContractRef[] {
       const i = x.indexOf(":");
       const venue = x.slice(0, i);
       const marketId = x.slice(i + 1);
-      if (i < 0 || !marketId || (venue !== "kalshi" && venue !== "polymarket")) throw new Error(`bad --extra entry '${x}' (want kalshi:TICKER or polymarket:TOKENID)`);
+      if (i < 0 || !marketId || (venue !== "kalshi" && venue !== "polymarket" && venue !== "polymarket_us"))
+        throw new Error(`bad --extra entry '${x}' (want kalshi:TICKER, polymarket:TOKENID or polymarket_us:SLUG)`);
       return { venue, marketId, label: `extra ${x}` } as ContractRef;
     });
 }
 
-export function collectRefs(extra: ContractRef[]): { kalshi: string[]; polymarket: string[]; skipped: ContractRef[] } {
+export function collectRefs(extra: ContractRef[]): { kalshi: string[]; polymarket: string[]; polymarketUs: string[]; skipped: ContractRef[] } {
   const k = new Set<string>();
   const p = new Set<string>();
+  const u = new Set<string>();
   const skipped: ContractRef[] = [];
-  for (const ref of [...PAIRS.flatMap((pr) => [pr.a, pr.b]), ...extra]) {
+  for (const ref of [...ALL_PAIRS.flatMap((pr) => [pr.a, pr.b]), ...extra]) {
     if (ref.venue === "kalshi") k.add(ref.marketId);
     else if (ref.venue === "polymarket") p.add(ref.marketId);
+    else if (ref.venue === "polymarket_us") u.add(ref.marketId);
     else skipped.push(ref);
   }
-  return { kalshi: [...k], polymarket: [...p], skipped };
+  return { kalshi: [...k], polymarket: [...p], polymarketUs: [...u], skipped };
 }
 
 interface CycleResult {
@@ -57,13 +62,15 @@ interface CycleResult {
   errors: string[];
   kalshiMs: number;
   polyMs: number;
+  usMs: number;
 }
 
-async function snapshotOnce(kTickers: string[], pTokens: string[], depth: number | undefined): Promise<CycleResult> {
+async function snapshotOnce(kTickers: string[], pTokens: string[], uSlugs: string[], depth: number | undefined): Promise<CycleResult> {
   const errors: string[] = [];
   const t0 = Date.now();
   let kalshiMs = 0;
   let polyMs = 0;
+  let usMs = 0;
   // Kalshi batch endpoint (one request per 50 books) keeps all Kalshi books within ~1 s of each other and of the
   // Polymarket batch; fall back to single-book requests if the batch fails. --depth only applies to the fallback.
   const kalshiP = (async () => {
@@ -109,9 +116,19 @@ async function snapshotOnce(kTickers: string[], pTokens: string[], depth: number
       polyMs = Date.now() - t0;
     }
   })();
-  const [kb, pb] = await Promise.all([kalshiP, polyP]);
-  const books = [...kb, ...pb].filter((b): b is NonNullable<typeof b> => !!b);
-  return { books, errors, kalshiMs, polyMs };
+  const usP = (async () => {
+    if (!uSlugs.length) return [];
+    try {
+      const r = await polymarketUs.getBooks(uSlugs);
+      for (const e of r.errors) errors.push(`polymarket_us:${e.slug} ${e.message}`);
+      return r.books;
+    } finally {
+      usMs = Date.now() - t0;
+    }
+  })();
+  const [kb, pb, ub] = await Promise.all([kalshiP, polyP, usP]);
+  const books = [...kb, ...pb, ...ub].filter((b): b is NonNullable<typeof b> => !!b);
+  return { books, errors, kalshiMs, polyMs, usMs };
 }
 
 async function main() {
@@ -155,11 +172,11 @@ async function main() {
     }
   }
   refs.kalshi = validKalshi;
-  if (!refs.kalshi.length && !refs.polymarket.length) {
-    console.error("nothing to collect: PAIRS is empty and no --extra given");
+  if (!refs.kalshi.length && !refs.polymarket.length && !refs.polymarketUs.length) {
+    console.error("nothing to collect: the pair catalogs are empty and no --extra given");
     process.exit(1);
   }
-  console.log(`collecting ${refs.kalshi.length} kalshi + ${refs.polymarket.length} polymarket books every ${intervalMs / 1000}s for ${durationMs ? durationMs / 1000 + "s" : "ever"}; db=${db}`);
+  console.log(`collecting ${refs.kalshi.length} kalshi + ${refs.polymarket.length} polymarket + ${refs.polymarketUs.length} polymarket_us books every ${intervalMs / 1000}s for ${durationMs ? durationMs / 1000 + "s" : "ever"}; db=${db}`);
 
   let stop = false;
   process.on("SIGINT", () => {
@@ -180,7 +197,7 @@ async function main() {
         break;
       }
     }
-    const { books, errors, kalshiMs, polyMs } = await snapshotOnce(refs.kalshi, refs.polymarket, depth);
+    const { books, errors, kalshiMs, polyMs, usMs } = await snapshotOnce(refs.kalshi, refs.polymarket, refs.polymarketUs, depth);
     let stored = 0;
     for (const b of books) {
       try {
@@ -193,11 +210,12 @@ async function main() {
     }
     totalRows += stored;
     const kCount = books.filter((b) => b.venue === "kalshi").length;
-    const pCount = books.length - kCount;
+    const pCount = books.filter((b) => b.venue === "polymarket").length;
+    const uCount = books.filter((b) => b.venue === "polymarket_us").length;
     const tsSpread = books.length ? Math.max(...books.map((b) => b.ts)) - Math.min(...books.map((b) => b.ts)) : 0;
     console.log(
       `${new Date(cycleStart).toISOString()} cycle=${cycle} kalshi=${kCount}/${refs.kalshi.length} (${kalshiMs}ms) ` +
-        `polymarket=${pCount}/${refs.polymarket.length} (${polyMs}ms) stored=${stored} total=${totalRows} ts_spread=${tsSpread}ms errors=${errors.length}`,
+        `polymarket=${pCount}/${refs.polymarket.length} (${polyMs}ms) polymarket_us=${uCount}/${refs.polymarketUs.length} (${usMs}ms) stored=${stored} total=${totalRows} ts_spread=${tsSpread}ms errors=${errors.length}`,
     );
     for (const e of errors.slice(0, 5)) console.log(`  ! ${e}`);
     if (durationMs > 0 && Date.now() - start + intervalMs > durationMs) break;
