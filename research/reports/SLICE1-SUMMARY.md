@@ -133,6 +133,11 @@ The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every
 
 *Update at ~27 h of snapshots (to 12-03 ~02:20 UTC; about 1–2 h lost to a container restart): the best clean trade by return on capital is now Dec Hike 25 at 22:09 UTC on 12-02. It made $33.00 net on 5.7k contracts, ≈ 30% annualized over the 7 days to the decision. The Dec Hike 50+ peak is unchanged ($66.53, 23.5%). Jan cut 25 reached $89.98 on $10.5k, but that is only 5.6% annualized given 57 days to settle. Maduro (basis risk) reached $229. The pattern holds: the high-return Dec gaps are a few thousand to ~14k contracts deep and open for minutes to hours, mostly during US hours.*
 
+*Update at ~33 h (to 12-03 ~08:20 UTC): BTC's year-low ladder dislocated around 05:50–07:30 UTC, when Kalshi priced a 2026 dip below $50k at 0.40. Direction decides whether each gap is tradable:*
+- *Dip to $50k: $132.93 net on 6.9k contracts (≈ 25–39% annualized). The trade is Kalshi YES + Polymarket NO, the **wick-exposed** direction. A Binance-only wick below $50k that BRTI doesn't confirm makes **both legs lose**. This is not arbitrage.*
+- *Dip to $45k ($83.71, 15.8%) and $40k ($68.37, 17.6%): Kalshi NO + Polymarket YES, the **near-dominance** direction. It loses only if BRTI crosses while no Binance 1-minute low does, and pays $2 in the opposite case. Same caveat as before: Kalshi's trimmed-mean rule is ambiguous.*
+- *Fed pairs are unchanged. The best clean returns are still Dec Hike 25 (≈ 30% annualized, $33) and Dec Hike 50+ (23.5%, $66.53).*
+
 What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
 
 ## What I'd do next (in order)
