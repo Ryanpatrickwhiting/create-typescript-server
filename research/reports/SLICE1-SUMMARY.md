@@ -144,6 +144,8 @@ The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every
 
 *Fix: `ContractPair.unsafeDirections` now marks these directions on all 11 BTC/ETH barrier pairs, and `findArb` skips them unless `--all` is passed (tested). `scan --db` also clears a pair's old `arb_observations` before rewriting. With the fix, the barrier pairs' net-positive fills are near-dominance trades only: BTC dip $45k $83.71, dip $40k $68.37, Dec reach $65k $56.90, dip $50k $30.82. The gross-edge quantiles in `db-scan.txt` still include both directions.*
 
+*Update at ~39 h (to 12-03 ~14:20 UTC). No pair beat its earlier peak. Two new fills, both small: French presidential (Lisnard), $39.42 on $6.3k (Kalshi NO 0.73 + Polymarket YES 0.24), only 1.3% annualized over ~6 months with UMA oracle risk; and 10y below 4.8% at Dec close, $9.77 on 125 contracts (8.5%, ~108% annualized, but capacity of about $114).*
+
 What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
 
 ## What I'd do next (in order)
