@@ -204,6 +204,24 @@ meeting); odd-sized moves (a 30bp hike is Kalshi "Hike >25", international "50+"
 nearest-option rounding); payrolls of exactly 150k; and Kalshi closing before each release while Polymarket US
 trades until 11:59 PM ET.
 
+## Update: universe-wide scan, and the Polymarket US quote cache (2026-12-03, evening UTC)
+
+Full write-up: [`structural-scan.md`](structural-scan.md).
+
+- **No arbitrage above the alert thresholds in any structure tested across every open event on the three venues**
+  (Kalshi 19,483 events, Polymarket US 4,361, international Polymarket 16,739): single-venue YES/NO sets and strike
+  ladders, Kalshi vs Polymarket US game winners (839 matched contests) and multi-candidate events (196 matched
+  events; largest live fill $12.00), Kalshi vs international Polymarket multi-candidate events (219 matched events;
+  largest $127.84 at 2.62%, under 15% annualized).
+- **Polymarket US serves its public order book through a 30-second cache.** Kalshi and Polymarket US list identical
+  crypto strike contracts (715 matched pairs), and they looked crossed for $20-85 a fill. Read at the moment the
+  cache refreshes they crossed in 2 of 1,003 samples for $0.06 in total; the same pairs read 15 seconds later from
+  the cache "crossed" in 46 of 971 samples for $193.36. It was the age of the quote, not a gap.
+- **Data consequence.** Polymarket US snapshots stored before 2026-12-03 18:51:53 UTC carry the receive time, so
+  their quotes are up to 30 seconds older than the stamp. From then on the collector stores the time of the quote.
+  The "nothing tradable" result for Kalshi vs Polymarket US above stands; a Polymarket US gap seen within seconds
+  of a release before the cut-over is unconfirmed.
+
 ## What I'd do next (in order)
 
 1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.

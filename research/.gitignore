@@ -5,3 +5,7 @@ data/raw/
 data/*.log
 data/logs/
 data/*.lock
+data/universe/
+data/universe-pm/
+data/crypto-cross/
+data/crypto-fresh/

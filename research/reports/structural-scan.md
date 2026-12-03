@@ -1,0 +1,136 @@
+# Universe-wide scan for arbitrage, and the Polymarket US quote cache (2026-12-03)
+
+Read-only research on public market data. Nothing was traded and no trading API was authenticated.
+
+## Result
+
+1. **No arbitrage above the alert thresholds (net ≥ $20 and ≥ 15% annualized) exists in any structure I could
+   test across all three venues.** Every open event on Kalshi, Polymarket US and international Polymarket was
+   screened; the details and counts are below.
+2. **The one large finding of the day was false, and the reason matters for the whole project.** Kalshi and
+   Polymarket US list the same crypto contracts (715 matched strike pairs), and their order books appeared to cross
+   repeatedly for $20-85 per fill. Polymarket US serves its public order book through a **30-second cache**. Read at
+   the moment the cache refreshes, the same pairs crossed in 2 of 1,003 samples for a total of $0.06. Read 15
+   seconds later from the cache, they "crossed" in 46 of 971 samples for $193.36. The gap is the age of the quote.
+3. **Every Polymarket US order book this project stored before 2026-12-03 18:51:53 UTC shows quotes up to 30
+   seconds older than its timestamp.** The collector and the macro recorder now store the time of the quote
+   instead. Earlier conclusions about Polymarket US ("nothing tradable") stand, because stale quotes create false
+   gaps rather than hide real ones of any size, but any Polymarket US gap seen in the seconds after a data release
+   before the cut-over is unconfirmed.
+
+## The Polymarket US cache
+
+`GET https://gateway.polymarket.us/v1/markets/{slug}/book` (and `/bbo`, and the event lists) answer with
+`cache-control: public, max-age=30` and `cf-cache-status: HIT`.
+
+- [`scripts/book-freshness.mjs`](../scripts/book-freshness.mjs) polled one BTC pair every 300 ms for 75 seconds
+  (18:32-18:33 UTC, 27 minutes before its fixing): Kalshi's top of book changed 232 times, the Polymarket US book
+  changed twice, 30.2 seconds apart. In the last 12 seconds of that window Kalshi moved from 0.41 to 0.58 while
+  Polymarket US still showed 0.32 / 0.39.
+- The `last-modified` header is the second the cache stored the copy, and the payload changes exactly when that
+  stamp changes. The `age` header runs a few seconds ahead of it and is missing in the first second, so
+  `date - last-modified` is the measure used ([`cacheInfo`](../src/venues/polymarketUs.ts), tested).
+- Kalshi's book (`x-cache: Miss from cloudfront`) is live. International Polymarket's CLOB book is not cached.
+
+### Matched comparison
+
+[`scripts/cross-crypto.ts --record`](../scripts/cross-crypto.ts) reads each watched pair once per cache lifetime,
+timed to just after the Polymarket US copy expires, with Kalshi's book requested in the same instant (median 9 ms
+between the two receive times). About 15 seconds later it reads the same pair again from the cache on purpose, as
+a control. Fills are the engine's depth-walked, fee-aware two-leg fills, capped at 1,000 contracts.
+
+Recording 2026-12-03 18:44:44-18:53:29 UTC, 64 pairs (hourly, daily and weekly "above" strikes on BTC, ETH, SOL,
+XRP; the 19:00 UTC hourly fixing was 6-15 minutes away). The recorder is still running; these figures will be
+replaced when it finishes.
+
+| Polymarket US book | samples | with a net-positive fill | net ≥ $20 | sum of net over samples |
+|---|---|---|---|---|
+| fresh (cache age ≤ 1 s), `api` fee | 1,003 | 2 (0.20%) | 0 | $0.06 |
+| same pairs ~15 s later from the cache, `api` fee | 971 | 46 (4.74%) | 2 | $193.36 |
+| fresh, `api-rebate` fee | 1,003 | 2 (0.20%) | 0 | $0.29 |
+| same pairs ~15 s later, `api-rebate` fee | 971 | 58 (5.97%) | 4 | $302.06 |
+
+All samples by cache age (`api` fee): 0-1 s 0.2% of samples with a fill, 2-10 s 3.6% (28 samples), 11-20 s 4.7%,
+21-31 s 12.9% (31 samples). The hit rate rises with the age of the quote, which a real gap would not do.
+
+The two fresh fills were 10 contracts each ($0.01 and $0.05): Kalshi 0.34 / 0.35 against Polymarket US 0.25 / 0.30
+with 2 contracts offered at 0.30, and Kalshi 0.45 / 0.48 against 0.33 / 0.41 with 10 offered. So Polymarket US
+makers do trail Kalshi by a few cents near a fixing even on fresh quotes, but they leave about ten contracts at the
+trailing price. In the fresh samples the exchange's own `transactTime` was a median 2.9 s (90th percentile 14 s)
+before the read: the book itself updates every few seconds, against roughly three times a second on Kalshi.
+
+Volume is also small. Polymarket US `sharesTraded` rose by 466 shares in total across the 64 pairs in those nine
+minutes.
+
+**My first recording is withdrawn.** Before finding the cache I polled every 10 seconds and measured 170 of 2,386
+samples (7.1%) with a fill and $399.84 over 120 episodes in 13 minutes, six of them at or above $20. That was the
+cache, and the file was also written by two copies of the recorder at once after a restart left the old process
+alive. I reported the crypto ladders as a likely opportunity in progress notes on that basis; it is not one.
+
+### What could still be real there
+
+Whether a taker with Polymarket US's real-time feed could hit resting size in the one to three seconds before its
+makers reprice cannot be measured from public data. It needs the authenticated feed, which the ground rules of
+this project exclude, and it is a speed race against the venue's own market makers, not arbitrage.
+
+### Contract equivalence (for the record)
+
+Polymarket US "at or above K at time T" and range contracts on BTC, ETH, SOL and XRP settle on the simple average
+of the 60 CF Benchmarks real-time index prices in the last minute before T, the same as Kalshi's KXBTCD/KXBTC,
+KXETHD/KXETH, KXSOLD/KXSOLE and KXXRPD/KXXRP. One residual difference: Polymarket US rounds the average to two
+decimals, and Kalshi's text compares against K minus one price step without stating a rounding. The matcher and
+both rule texts are in [`src/arb/cryptoMatch.ts`](../src/arb/cryptoMatch.ts) (5 tests, including the XRP case where
+comparing strikes in cents once paired 0.84 with 0.85).
+
+## What was screened
+
+Universe downloaded 2026-12-03 18:08-18:20 UTC with [`scripts/universe.mjs`](../scripts/universe.mjs): Kalshi
+19,483 open events with 165,865 markets, Polymarket US 4,361 events with 22,228 markets, international Polymarket
+16,739 events with 264,619 markets. Screens run on listed best quotes; every hit worth reading was then re-priced
+on order-book depth with the fee-aware engine. Polymarket US listed quotes are often 0.01-0.99 contracts, so a
+listed-quote edge there means little until it is re-priced.
+
+| structure | scope | screen hits | after reading rules and re-pricing |
+|---|---|---|---|
+| Buy every YES in an exhaustive set for under $1, or every NO in a mutually exclusive set for under k−1, one venue ([`structural-screen.mjs`](../scripts/structural-screen.mjs), edge ≥ 0.5¢) | Kalshi: 11,405 mutually exclusive events. Polymarket US: 408 single-winner events. Polymarket: 4,322 | 115 / 23 / 5 | None. The Kalshi and Polymarket hits are sets that are exclusive but not exhaustive ("What will be the 51st state?"), or have unpriced legs. Polymarket US: TIME Person of the Year is not exclusive (every member of a group pictured on the cover counts); NFL season-series YES sets were real but worth $0.07 and $0.23 at displayed size. |
+| A higher strike priced above a lower one, one venue | Kalshi: 7,289 events with strike metadata | 8 | None. The surviving hit (KXSTARSHIPSPACE-26) is "exactly N" markets mislabelled as thresholds. |
+| The same, crypto ladders on both US venues ([`crypto-ladder.ts`](../scripts/crypto-ladder.ts)) | 1,338 Kalshi and 604 Polymarket US "above" markets | 0 | No pair where the higher strike's bid exceeds the lower strike's ask. |
+| Kalshi vs Polymarket US, game winners ([`cross-games.mjs`](../scripts/cross-games.mjs)) | 839 contests matched of 1,441 Kalshi and 2,352 Polymarket US two-way markets | 4 | None before a game starts. The four were in-play quote noise or an expired Polymarket US market. Kalshi three-way (draw) events were excluded as a different product. |
+| Kalshi vs Polymarket US, multi-candidate events ([`cross-futures.mjs`](../scripts/cross-futures.mjs), [`verify-hits.ts`](../scripts/verify-hits.ts)) | 196 events and 3,428 candidates matched by label, title and price agreement | 55 with a listed edge ≥ 1¢ | 32 net-positive fills on live books, the largest $12.00 (1.49% over about 705 days). None reaches $20. Best annualized: $3.10 at 2.99% over 29 days (Pedro Sánchez leaving office by year end). |
+| Kalshi vs international Polymarket, multi-candidate events (same scripts, `--other pm`) | 219 events and 2,502 candidates | 54 | 49 net-positive fills at up to 5,000 contracts. Two reach $20: $127.84 at 2.62% (Oscar Best Director long shot: Kalshi YES at 1¢ against Polymarket NO; under 10% annualized if it settles at a mid-March 2027 ceremony, a date I did not check) and $54.08 at 1.09% over about 705 days. None reaches 15% annualized. International Polymarket is not open to US persons. |
+| Kalshi vs Polymarket US, crypto strike ladders | 715 pairs | see above | A stale-quote artifact. |
+
+Two matcher errors were found by reading the top hits and are fixed: candidates are now paired on identical labels
+first, and the candidate with the fewest possible partners chooses first. Before that, "Paris FC" was paired with
+Paris Saint-Germain and Kalshi's "Milan" with Inter Milan, which printed two false fills of $158 and $195, and
+Donald Trump was confused with Donald Trump Jr.
+
+Not screened: sets that mix venues leg by leg beyond the NO set in `cross-futures.mjs`; Polymarket US weather, gas
+and Treasury-yield families, whose rules differ from Kalshi's (data source, "any date" highs); monthly crypto
+one-touch markets, which share the index method but list at different times.
+
+## What changed in the code and the collectors
+
+- [`src/venues/polymarketUs.ts`](../src/venues/polymarketUs.ts): `getBook` now returns `ts` = the time the cache
+  stored the copy (the time of the quotes) and `receivedTs` = receive time. Skew limits in the engine, the watcher
+  and the database replay therefore compare real quote times. `getBookWithCacheInfo` returns the cache age for
+  callers that time their own reads.
+- The order-book collector was restarted on that code. Its first cycle ran at **2026-12-03 18:51:53 UTC**. From
+  then on a `polymarket_us` row has a whole-second `ts` (`ts % 1000 = 0`), and two reads of the same cached copy
+  are one row. Earlier rows keep receive-time stamps.
+- The macro raw recorder ([`scripts/raw-book-recorder.mjs`](../scripts/raw-book-recorder.mjs)) stores
+  `lastModified` and `cache` with every response since its restart at 18:52:24 UTC (first snapshot 18:53:00), and
+  [`scripts/import-raw-snapshots.ts`](../scripts/import-raw-snapshots.ts) uses it. This is in place before the
+  November jobs report on Dec 4 at 13:30 UTC.
+- `scan.ts` (live) now says when a pair's books are too far apart in time to compare instead of printing "no fill".
+
+## Limitations
+
+- The matched comparison above covers nine minutes; the recorder runs until about 22:45 UTC and the table will be
+  updated from the full file with `node scripts/cross-crypto-report.mjs data/crypto-fresh`.
+- "Fresh" means the cache fetched the copy for that request. How current the origin's answer is at that moment is
+  not observable; the `transactTime` field only says when the book last changed.
+- Cross-venue label matching can still pair two different questions with the same candidates. Title similarity
+  and price agreement are required, and every fill listed here was read, but the matched counts include events I
+  did not read.
+- Screens use one download of listed quotes. A gap that opens and closes between downloads is not seen.
