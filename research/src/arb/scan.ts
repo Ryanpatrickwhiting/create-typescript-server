@@ -2,14 +2,18 @@
  * Cross-venue arbitrage scanner.
  *   npx tsx src/arb/scan.ts --live                 # fetch books now for every pair in PAIRS
  *   npx tsx src/arb/scan.ts --db [--skew 5000]     # replay collected book snapshots
- * Only pairs with resolution "identical" or "equivalent_with_caveats" are scanned unless --all is given;
+ * The ordinary pair section scans "identical" or "equivalent_with_caveats" pairs unless --all is given;
  * materially_different pairs are never reported as arbitrage, and neither are a pair's unsafeDirections
  * (directions where a resolution difference can make both legs lose) unless --all is given.
  */
 import { pathToFileURL } from "node:url";
-import { PAIRS } from "../pairs/catalog.js";
+import { PAIRS, PAIR_GROUPS, pairById } from "../pairs/catalog.js";
 import type { BinaryBook, ContractPair, ContractRef, FeeModel } from "../types.js";
 import { findArb, topOfBookEdges, type ArbFill } from "./engine.js";
+import {
+  assumeListedWinner, bucketSetStructure, dominanceStructure, evaluateStructure, guaranteedPayoff,
+  NO_LISTED_BUCKET, settlementStates, type Quote, type Structure, type StructureFill,
+} from "./dominance.js";
 import * as kalshi from "../venues/kalshi.js";
 import * as poly from "../venues/polymarket.js";
 import { kalshiFeeModel, polymarketFeeModel } from "../venues/fees.js";
@@ -181,15 +185,160 @@ export async function scanDb(maxSkewMs: number, pairs = PAIRS.filter(eligible)):
   return out;
 }
 
+interface ScanStructure {
+  id: string;
+  refs: ContractRef[];
+  build(quotes: Quote[]): Structure;
+}
+
+function structureSections(): [string, ScanStructure[]][] {
+  const dominance: ScanStructure[] = PAIRS.filter((p) => p.dominance).map((p) => ({
+    id: p.id, refs: [p.a, p.b], build: ([a, b]) => dominanceStructure(p, a, b),
+  }));
+  const buckets: ScanStructure[] = PAIR_GROUPS.map((group) => {
+    const pairs = group.pairIds.map((id) => {
+      const pair = pairById(id);
+      if (!pair) throw new Error(`Unknown bucket ${id} in ${group.name}`);
+      return pair;
+    });
+    return {
+      id: group.name, refs: pairs.flatMap((p) => [p.a, p.b]),
+      build: (quotes) => bucketSetStructure(group, pairs.map((pair, i) => ({ pair, a: quotes[2 * i], b: quotes[2 * i + 1] }))),
+    };
+  });
+  return [["DOMINANCE", dominance], ["BUCKET SET", buckets]];
+}
+
+function describeStructure(fill: StructureFill | null): string {
+  if (!fill) return "no positive fill";
+  const quantity = Number(fill.contracts.toFixed(6));
+  return `${quantity} contracts, premium=$${fmt(fill.premium, 4)} fees=$${fmt(fill.fees, 4)} net=$${fmt(fill.netProfit, 4)} return=${fmt(100 * fill.netReturn, 2)}%`;
+}
+
+export function printDominance(structure: Structure): void {
+  const fill = evaluateStructure(structure);
+  const rows = settlementStates(structure, new Set());
+  console.log(`  guaranteed floor=$${guaranteedPayoff(rows)}/unit; ${describeStructure(fill)}`);
+  for (const [i, row] of rows.entries()) {
+    const state = fill?.states[i];
+    const status = row.excludedReason ? `excluded (${row.excludedReason})` : "possible";
+    console.log(`  ${row.name}: $${row.payoffPerUnit}/unit${state ? `, payoff=$${fmt(state.payoff, 4)} net=$${fmt(state.netProfit, 4)}` : ""}; ${status}`);
+  }
+}
+
+function printBucket(structure: Structure): void {
+  console.log(`  guaranteed: ${describeStructure(evaluateStructure(structure))}`);
+  const gap = structure.states.find((s) => s.name === NO_LISTED_BUCKET);
+  if (!gap) return;
+  const when = gap.possibleIfVenueUsed ? ` when the fill uses ${gap.possibleIfVenueUsed.join(" or ")}` : "";
+  console.log(`  "${gap.name}" is possible${when} (floor=$0/unit).`);
+  const conditional = evaluateStructure(assumeListedWinner(structure));
+  const loss = conditional?.states.find((row) => row.name === gap.name)?.netProfit;
+  console.log(`  conditional, excluding "${gap.name}": ${describeStructure(conditional)}${loss === undefined ? "" : `, net if all lose=-$${fmt(-loss, 4)}`}`);
+}
+
+async function scanStructuresLive(): Promise<void> {
+  for (const [section, jobs] of structureSections()) {
+    console.log(`\n${section}`);
+    for (const job of jobs) {
+      console.log(job.id);
+      try {
+        const quotes = await Promise.all(job.refs.map(async (ref) => {
+          const [book, fee] = await Promise.all([liveBook(ref), feeModelFor(ref)]);
+          return { book, fee };
+        }));
+        const times = quotes.map(({ book }) => book.ts);
+        if (Math.max(...times) - Math.min(...times) > 15_000) {
+          console.log("  skipped (book timestamps span more than 15000 ms)");
+          continue;
+        }
+        const structure = job.build(quotes);
+        if (section === "DOMINANCE") printDominance(structure);
+        else printBucket(structure);
+      } catch (e) {
+        console.log(`  skipped (${(e as Error).message})`);
+      }
+    }
+  }
+}
+
+// Fetch depth in bounded pages. Some groups need ten histories from a multi-GB database.
+function* bookHistory(ref: ContractRef): Generator<BinaryBook> {
+  const times = getDb().prepare("SELECT ts FROM book_snapshots WHERE venue=? AND market_id=? ORDER BY ts")
+    .all(ref.venue, ref.marketId) as { ts: number }[];
+  const page = 256;
+  for (let i = 0; i < times.length; i += page) {
+    yield* loadBooks(ref.venue, ref.marketId, times[i].ts, times[Math.min(i + page, times.length) - 1].ts);
+  }
+}
+
+/** Match complete tuples without reusing a snapshot. An oldest book outside the span can never match later books. */
+export function* synchronizedBooks(histories: Iterable<BinaryBook>[], skew: number): Generator<BinaryBook[]> {
+  if (!histories.length) return;
+  const cursors = histories.map((books) => books[Symbol.iterator]());
+  const heads = cursors.map((cursor) => cursor.next());
+  while (!heads.some((head) => head.done)) {
+    const books = heads.map((head) => head.value as BinaryBook);
+    const times = books.map((book) => book.ts);
+    const cutoff = Math.max(...times) - skew;
+    const matched = Math.min(...times) >= cutoff;
+    if (matched) yield books;
+    for (let i = 0; i < heads.length; i++) {
+      if (matched || times[i] < cutoff) heads[i] = cursors[i].next();
+    }
+  }
+}
+
+async function scanStructuresDb(skew: number): Promise<void> {
+  for (const [section, jobs] of structureSections()) {
+    console.log(`\n${section}`);
+    for (const job of jobs) {
+      try {
+        let matched = 0, positive = 0, maxNet = 0, conditionalPositive = 0, conditionalMax = 0;
+        let coverageGap = false;
+        let fees: FeeModel[] | undefined;
+        for (const books of synchronizedBooks(job.refs.map(bookHistory), skew)) {
+          fees ??= await Promise.all(job.refs.map(feeModelFor));
+          const structure = job.build(books.map((book, i) => ({ book, fee: fees![i] })));
+          matched++;
+          const fill = evaluateStructure(structure);
+          if (fill) {
+            positive++;
+            maxNet = Math.max(maxNet, fill.netProfit);
+          }
+          if (structure.states.some((s) => s.name === NO_LISTED_BUCKET)) {
+            coverageGap = true;
+            const conditional = evaluateStructure(assumeListedWinner(structure));
+            if (conditional) {
+              conditionalPositive++;
+              conditionalMax = Math.max(conditionalMax, conditional.netProfit);
+            }
+          }
+        }
+        const condition = coverageGap ? `; conditional excluding "${NO_LISTED_BUCKET}": positive=${conditionalPositive} maxNet=$${fmt(conditionalMax, 4)}` : "";
+        console.log(`${job.id} matched=${matched} guaranteedPositive=${positive} maxNet=$${fmt(maxNet, 4)}${condition}${matched ? "" : " (no complete snapshot within skew)"}`);
+      } catch (e) {
+        console.log(`${job.id}: skipped (${(e as Error).message})`);
+      }
+    }
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (has("live")) await scanLive();
+  if (has("live")) {
+    await scanLive();
+    await scanStructuresLive();
+  }
   if (has("db")) {
-    const res = await scanDb(Number(arg("skew", "5000")));
+    const skew = Number(arg("skew", "5000"));
+    if (!Number.isFinite(skew) || skew < 0) throw new Error("--skew must be a nonnegative number of milliseconds");
+    const res = await scanDb(skew);
     for (const r of res) {
       console.log(
         `${r.pairId.padEnd(34)} n=${r.matchedSnapshots} gross>0=${(r.pctGrossPositive * 100).toFixed(1)}% net>0=${(r.pctNetPositive * 100).toFixed(1)}% episodes=${r.episodes} longest=${r.longestRun} maxNet=$${r.maxNetProfit.toFixed(2)} grossEdge p50=${fmt(r.grossEdgeQuantiles?.p50)} p99=${fmt(r.grossEdgeQuantiles?.p99)} max=${fmt(r.grossEdgeQuantiles?.max)}`,
       );
     }
+    await scanStructuresDb(skew);
   }
   if (!has("live") && !has("db")) console.log("usage: scan.ts --live | --db [--skew ms] [--all]");
 }

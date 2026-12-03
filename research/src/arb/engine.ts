@@ -63,10 +63,10 @@ export function buyLadder(book: BinaryBook, side: "YES" | "NO"): Level[] {
     .sort((x, y) => x.price - y.price);
 }
 
-const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
+export const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
 /** Incrementally consumes a ladder and tracks cost. */
-class LadderWalker {
+export class LadderWalker {
   private i = 0;
   private usedAtLevel = 0;
   filled = 0;
@@ -102,7 +102,7 @@ class LadderWalker {
   }
 }
 
-function sidesFor(direction: Direction, bInverted: boolean): { a: "YES" | "NO"; b: "YES" | "NO" } {
+export function sidesFor(direction: Direction, bInverted: boolean): { a: "YES" | "NO"; b: "YES" | "NO" } {
   const a: "YES" | "NO" = direction === "yesA_noB" ? "YES" : "NO";
   // We need leg B to pay when leg A does NOT. Non-inverted: opposite side. Inverted: same side.
   const opposite: "YES" | "NO" = a === "YES" ? "NO" : "YES";

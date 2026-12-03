@@ -67,6 +67,8 @@ export interface ContractPair {
   /** Why these are a match and every known way they could resolve differently. */
   rationale: string;
   resolutionDifferences: string[];
+  /** Implication between the venues' native YES outcomes and the reason for excluding its counterexample. */
+  dominance?: { implies: "a_implies_b" | "b_implies_a"; excludedState: string };
   /**
    * Directions that are NOT arbitrage because a plausible resolution difference makes BOTH legs lose
    * (e.g. barrier markets where Polymarket triggers on a single Binance 1-minute wick but Kalshi uses the
