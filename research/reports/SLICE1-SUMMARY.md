@@ -157,7 +157,7 @@ cannot use international Polymarket, and Polymarket US has its own books). `data
 runs through Dec 31, 2026.
 
 **Kalshi vs Polymarket US: nothing tradable so far.** 27 pairs with matched books: December FOMC since Dec 2 21:23
-UTC (~4,960 snapshots per bucket), November CPI, payrolls and unemployment since Dec 3 00:25 UTC (~950), BTC
+UTC (~4,960 snapshots per bucket), November CPI, payrolls and unemployment since Dec 3 00:06 UTC (~950), BTC
 year-end ranges and politics for the first 11 minutes only (32).
 - The FOMC buckets quote the same 1¢ grid on both venues and never crossed: the best gross edge was 0.000.
 - Payrolls and unemployment sat 1-4¢ apart the wrong way (median gross edge −1¢ to −4¢).
