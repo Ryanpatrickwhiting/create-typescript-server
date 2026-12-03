@@ -3,7 +3,8 @@
  *   npx tsx src/arb/scan.ts --live                 # fetch books now for every pair in PAIRS
  *   npx tsx src/arb/scan.ts --db [--skew 5000]     # replay collected book snapshots
  * Only pairs with resolution "identical" or "equivalent_with_caveats" are scanned unless --all is given;
- * materially_different pairs are never reported as arbitrage.
+ * materially_different pairs are never reported as arbitrage, and neither are a pair's unsafeDirections
+ * (directions where a resolution difference can make both legs lose) unless --all is given.
  */
 import { PAIRS } from "../pairs/catalog.js";
 import type { BinaryBook, ContractPair, ContractRef, FeeModel } from "../types.js";
@@ -66,7 +67,7 @@ async function scanLive(): Promise<void> {
     try {
       const [ba, bb, fa, fb] = await Promise.all([liveBook(p.a), liveBook(p.b), feeModelFor(p.a), feeModelFor(p.b)]);
       const edges = topOfBookEdges(p, ba, bb);
-      const fills = findArb(p, ba, bb, fa, fb, { maxSkewMs: 15_000 });
+      const fills = findArb(p, ba, bb, fa, fb, { maxSkewMs: 15_000, includeUnsafe: has("all") });
       console.log(`${p.id.padEnd(34)} [${p.resolution}] gross edge yesA_noB=${fmt(edges.yesA_noB)} noA_yesB=${fmt(edges.noA_yesB)}  ${fills.length ? "ARB " + fills.map(describe).join(" | ") : "no net arb"}`);
     } catch (e) {
       console.log(`${p.id}: error ${(e as Error).message}`);
@@ -104,6 +105,7 @@ export async function scanDb(maxSkewMs: number, pairs = PAIRS.filter(eligible)):
   const ins = db.prepare(
     `INSERT OR REPLACE INTO arb_observations (pair_id, ts, direction, contracts, cost, fees, net_profit, net_return, annualized_return, detail) VALUES (?,?,?,?,?,?,?,?,?,?)`,
   );
+  const clear = db.prepare(`DELETE FROM arb_observations WHERE pair_id = ?`);
   const out: DbScanSummary[] = [];
   for (const p of pairs) {
     const A = loadBooks(p.a.venue, p.a.marketId);
@@ -116,6 +118,9 @@ export async function scanDb(maxSkewMs: number, pairs = PAIRS.filter(eligible)):
       console.error(`${p.id}: skipped (${(e as Error).message})`);
       continue;
     }
+    // Each --db scan recomputes the pair from all snapshots, so drop its previous rows (which may include
+    // directions now excluded as unsafe).
+    clear.run(p.id);
     const gross: number[] = [];
     let netPos = 0;
     let run = 0;
@@ -137,7 +142,7 @@ export async function scanDb(maxSkewMs: number, pairs = PAIRS.filter(eligible)):
       const e = topOfBookEdges(p, a, b);
       const g = Math.max(e.yesA_noB ?? -1, e.noA_yesB ?? -1);
       if (g > -1) gross.push(g);
-      const fills = findArb(p, a, b, fa, fb, { maxSkewMs });
+      const fills = findArb(p, a, b, fa, fb, { maxSkewMs, includeUnsafe: has("all") });
       const best = fills.sort((x, y) => y.netProfit - x.netProfit)[0];
       if (best) {
         netPos++;

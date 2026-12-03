@@ -50,6 +50,8 @@ export interface ArbOptions {
   maxSkewMs?: number;
   /** Evaluation time (for days to settlement). Default: max(book timestamps). */
   now?: number;
+  /** Also evaluate directions listed in pair.unsafeDirections (basis trades, not arbitrage). Default false. */
+  includeUnsafe?: boolean;
 }
 
 /** Price ladder for BUYING one side of a binary: YES uses yesAsks; NO uses yesBids mapped to 1 − bid. Best first. */
@@ -184,6 +186,7 @@ export function findArb(
   if (Math.abs(bookA.ts - bookB.ts) > maxSkew) return [];
   const out: ArbFill[] = [];
   for (const d of ["yesA_noB", "noA_yesB"] as const) {
+    if (!opts.includeUnsafe && pair.unsafeDirections?.includes(d)) continue;
     const f = evaluateDirection(d, pair, bookA, bookB, feeA, feeB, opts);
     if (f) out.push(f);
   }

@@ -138,6 +138,12 @@ The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every
 - *Dip to $45k ($83.71, 15.8%) and $40k ($68.37, 17.6%): Kalshi NO + Polymarket YES, the **near-dominance** direction. It loses only if BRTI crosses while no Binance 1-minute low does, and pays $2 in the opposite case. Same caveat as before: Kalshi's trimmed-mean rule is ambiguous.*
 - *Fed pairs are unchanged. The best clean returns are still Dec Hike 25 (≈ 30% annualized, $33) and Dec Hike 50+ (23.5%, $66.53).*
 
+*Update at ~37 h (to 12-03 ~12:20 UTC). **BTC fell about 12% this morning**: Coinbase went from about $59.2k at 04:10 UTC to a $52.0k low at 09:55 UTC. The raw scan then showed huge BTC year-low "arbs": $3,050 net on the dip-to-$50k pair, with gross edges up to 32¢, and $684 on dip-to-$55k. **All of it was the wick-exposed direction** (Kalshi YES + Polymarket NO), which is the two venues pricing their different rules, not mispricing:*
+- *Dip to $55k: Polymarket YES traded at about 0.999, since Binance had clearly gone through $55k, while Kalshi YES sat at 0.90–0.99. Buying Kalshi YES at 0.94 is a bet that Kalshi's trimmed-mean BRTI rule confirms the dip. Polymarket NO at 0.001 is worthless, so it is not a hedge.*
+- *Dip to $50k, with spot 4% above the barrier: Polymarket YES should exceed Kalshi YES because it triggers on any Binance wick. Holding Kalshi YES + Polymarket NO loses both legs in exactly the state that just became plausible.*
+
+*Fix: `ContractPair.unsafeDirections` now marks these directions on all 11 BTC/ETH barrier pairs, and `findArb` skips them unless `--all` is passed (tested). `scan --db` also clears a pair's old `arb_observations` before rewriting. With the fix, the barrier pairs' net-positive fills are near-dominance trades only: BTC dip $45k $83.71, dip $40k $68.37, Dec reach $65k $56.90, dip $50k $30.82. The gross-edge quantiles in `db-scan.txt` still include both directions.*
+
 What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
 
 ## What I'd do next (in order)

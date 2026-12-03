@@ -79,3 +79,13 @@ test("bucket set picks cheapest venue per bucket", () => {
   assert.equal(r.contracts, 7);
   assert.equal(r.choice[0].venue, "polymarket");
 });
+
+test("unsafe directions are skipped unless includeUnsafe", () => {
+  const a = book("kalshi", [[0.45, 50]], [[0.5, 10]]);
+  const b = book("polymarket", [[0.6, 10]], [[0.7, 50]]);
+  const p = { ...pair(), unsafeDirections: ["yesA_noB" as const] };
+  assert.equal(findArb(p, a, b, zeroFee, zeroFee).length, 0);
+  const fills = findArb(p, a, b, zeroFee, zeroFee, { includeUnsafe: true });
+  assert.equal(fills.length, 1);
+  assert.equal(fills[0].direction, "yesA_noB");
+});

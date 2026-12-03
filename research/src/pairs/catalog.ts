@@ -928,6 +928,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "115462087336983275104521488923966022755348986822352694745153736621832003960847", groupId: "0x752fa61c93f16c4b15e85b0bd438d9c684176b0ea7b319a84c8aca34616e8a8c", label: "Will Bitcoin dip to $55,000 by December 31, 2026?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will BTC trade down to $55,000 before the end of 2026? These are among the most liquid crypto pairs: millions of dollars traded on each venue.",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on ANY Binance BTC/USDT 1-minute candle Low <= strike (a single wick on one exchange, quoted in USDT). Kalshi uses the CF Benchmarks BRTI (USD composite) with a 20%/20% trimmed-mean calculation designed to ignore spikes. A Binance-only flash wick through the strike resolves Polymarket YES while Kalshi stays NO. Barrier probabilities are therefore not equal, and Polymarket's touch probability should be systematically at or above Kalshi's.",
@@ -944,6 +945,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "13887983551129862992605123088744175927084435631400400451585519366058907542147", groupId: "0xce3c54c3e773e8b3bf73e4c12af93205b21195d03b9c386e22f274b9acfc2c56", label: "Will Bitcoin dip to $50,000 by December 31, 2026?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will BTC trade down to $50,000 before the end of 2026? These are among the most liquid crypto pairs: millions of dollars traded on each venue.",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on ANY Binance BTC/USDT 1-minute candle Low <= strike (a single wick on one exchange, quoted in USDT). Kalshi uses the CF Benchmarks BRTI (USD composite) with a 20%/20% trimmed-mean calculation designed to ignore spikes. A Binance-only flash wick through the strike resolves Polymarket YES while Kalshi stays NO. Barrier probabilities are therefore not equal, and Polymarket's touch probability should be systematically at or above Kalshi's.",
@@ -960,6 +962,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "9894510651052373088408067031031513212801618531203062911959630395716258202132", groupId: "0x024b68f77bfc019341ee3db8f57c103334e4b9430bba4746d8c94aafd8b36fee", label: "Will Bitcoin dip to $45,000 by December 31, 2026?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will BTC trade down to $45,000 before the end of 2026? These are among the most liquid crypto pairs: millions of dollars traded on each venue.",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on ANY Binance BTC/USDT 1-minute candle Low <= strike (a single wick on one exchange, quoted in USDT). Kalshi uses the CF Benchmarks BRTI (USD composite) with a 20%/20% trimmed-mean calculation designed to ignore spikes. A Binance-only flash wick through the strike resolves Polymarket YES while Kalshi stays NO. Barrier probabilities are therefore not equal, and Polymarket's touch probability should be systematically at or above Kalshi's.",
@@ -976,6 +979,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "4255890554350661695724949176183233033027635903850796430457642328613772591960", groupId: "0x1e5564c1a2a6839cc2780a889437c63786a2c2ec5e95569b710ee659a3e8baa2", label: "Will Bitcoin dip to $40,000 by December 31, 2026?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will BTC trade down to $40,000 before the end of 2026? These are among the most liquid crypto pairs: millions of dollars traded on each venue.",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on ANY Binance BTC/USDT 1-minute candle Low <= strike (a single wick on one exchange, quoted in USDT). Kalshi uses the CF Benchmarks BRTI (USD composite) with a 20%/20% trimmed-mean calculation designed to ignore spikes. A Binance-only flash wick through the strike resolves Polymarket YES while Kalshi stays NO. Barrier probabilities are therefore not equal, and Polymarket's touch probability should be systematically at or above Kalshi's.",
@@ -992,6 +996,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "56078938060096976448086754249497300447360333783952000147427828224794011030104", groupId: "0xdaa4866bae18be58c5a79d2aeeffd035ec78f1bb49dbd88f72993997778a990f", label: "Will Bitcoin reach $100,000 by December 31, 2026?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will BTC reach $100,000 before the end of 2026?",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on ANY Binance BTC/USDT 1-minute candle High >= strike (a single wick on one exchange, quoted in USDT). Kalshi uses the CF Benchmarks BRTI (USD composite) with a 20%/20% trimmed-mean calculation designed to ignore spikes. A Binance-only flash wick through the strike resolves Polymarket YES while Kalshi stays NO. Barrier probabilities are therefore not equal, and Polymarket's touch probability should be systematically at or above Kalshi's.",
@@ -1008,6 +1013,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "730617716873812282689819685902034696188848616293935537611752698176606306304", groupId: "0x019d83d54ad3dffd8d64ae96e29c2226c5000000000000000000000000000000", label: "Will Bitcoin dip to $55,000 in December?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will BTC dip to $55,000 during December 2026?",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on ANY Binance BTC/USDT 1-minute candle Low <= strike (a single wick on one exchange, quoted in USDT). Kalshi uses the CF Benchmarks BRTI (USD composite) with a 20%/20% trimmed-mean calculation designed to ignore spikes. A Binance-only flash wick through the strike resolves Polymarket YES while Kalshi stays NO. Barrier probabilities are therefore not equal, and Polymarket's touch probability should be systematically at or above Kalshi's.",
@@ -1024,6 +1030,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "526296780063401261365478533379393769923666313880247924764908331195145650176", groupId: "0x0129df9889779f1e5aa5ae86d3eb160e9a000000000000000000000000000000", label: "Will Bitcoin reach $65,000 in December?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will BTC reach $65,000 during December 2026?",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on ANY Binance BTC/USDT 1-minute candle High >= strike (a single wick on one exchange, quoted in USDT). Kalshi uses the CF Benchmarks BRTI (USD composite) with a 20%/20% trimmed-mean calculation designed to ignore spikes. A Binance-only flash wick through the strike resolves Polymarket YES while Kalshi stays NO. Barrier probabilities are therefore not equal, and Polymarket's touch probability should be systematically at or above Kalshi's.",
@@ -1040,6 +1047,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "804333567434568117901185024691928631558150782381849335060711262470096814080", groupId: "0x01c73c9627c37b3a4a59e75e98a3573908000000000000000000000000000000", label: "Will Bitcoin reach $70,000 in December?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will BTC reach $70,000 during December 2026?",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on ANY Binance BTC/USDT 1-minute candle High >= strike (a single wick on one exchange, quoted in USDT). Kalshi uses the CF Benchmarks BRTI (USD composite) with a 20%/20% trimmed-mean calculation designed to ignore spikes. A Binance-only flash wick through the strike resolves Polymarket YES while Kalshi stays NO. Barrier probabilities are therefore not equal, and Polymarket's touch probability should be systematically at or above Kalshi's.",
@@ -1056,6 +1064,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "101639751789549589765350117072740510018809594718571111931328241076831078702528", groupId: "0xcf25ccc8360f3952139fb5e3f14cb9bb0636cb53d0e30e947321ceccab7e9780", label: "Will Ethereum dip to $1,500 by December 31, 2026?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will ETH trade down to $1,500 before the end of 2026?",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on any Binance ETH/USDT 1-minute candle Low <= strike, while Kalshi uses the CF Ether Real-Time Index (USD) with a 20%/20% trimmed mean. A Binance-only wick resolves Polymarket YES and Kalshi NO.",
@@ -1071,6 +1080,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "27649489444549776237545541977549844348288139387147015807064757325433660937185", groupId: "0x766996108017c3b6452c23db79ab1c714d8d9d9da846a4c316f5e047754a229d", label: "Will Ethereum dip to $1,250 by December 31, 2026?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will ETH trade down to $1,250 before the end of 2026?",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on any Binance ETH/USDT 1-minute candle Low <= strike, while Kalshi uses the CF Ether Real-Time Index (USD) with a 20%/20% trimmed mean. A Binance-only wick resolves Polymarket YES and Kalshi NO.",
@@ -1086,6 +1096,7 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "111461019317477869113562870983413193129710955692959493083133606404494525367686", groupId: "0xacb33346b59a2a3770e2391b7d1b0e77d8dcdcf840a66f5fa01d28db43c4e369", label: "Will Ethereum dip to $1,000 by December 31, 2026?" },
     settlesAt: 1798779600000, // 2027-01-01T05:00:00Z
     resolution: "equivalent_with_caveats",
+    unsafeDirections: ["yesA_noB"], // Kalshi YES + Polymarket NO loses both legs on a Binance-only wick
     rationale: "Will ETH trade down to $1,000 before the end of 2026?",
     resolutionDifferences: [
       "Different barrier observable: Polymarket triggers on any Binance ETH/USDT 1-minute candle Low <= strike, while Kalshi uses the CF Ether Real-Time Index (USD) with a 20%/20% trimmed mean. A Binance-only wick resolves Polymarket YES and Kalshi NO.",

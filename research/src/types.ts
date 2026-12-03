@@ -66,6 +66,13 @@ export interface ContractPair {
   /** Why these are a match and every known way they could resolve differently. */
   rationale: string;
   resolutionDifferences: string[];
+  /**
+   * Directions that are NOT arbitrage because a plausible resolution difference makes BOTH legs lose
+   * (e.g. barrier markets where Polymarket triggers on a single Binance 1-minute wick but Kalshi uses the
+   * spike-resistant BRTI index: holding Kalshi YES + Polymarket NO loses both legs on a Binance-only wick).
+   * findArb skips these unless ArbOptions.includeUnsafe is set.
+   */
+  unsafeDirections?: ("yesA_noB" | "noA_yesB")[];
 }
 
 /** Fee model: fee in dollars for filling `contracts` at `price` as taker or maker. */
