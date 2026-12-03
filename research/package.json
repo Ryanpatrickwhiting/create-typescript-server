@@ -6,11 +6,11 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 node --import tsx --test 'src/**/*.test.ts'",
-    "collect": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/collector.ts",
-    "backfill": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/backfill.ts",
-    "arb": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/arb/scan.ts",
-    "leadlag": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/leadlag/run.ts"
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "collect": "tsx src/collector.ts",
+    "backfill": "tsx src/backfill.ts",
+    "arb": "tsx src/arb/scan.ts",
+    "leadlag": "tsx src/leadlag/run.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
