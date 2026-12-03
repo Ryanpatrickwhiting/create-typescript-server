@@ -9,9 +9,11 @@ Read-only research on public market data. Nothing was traded and no trading API 
    screened; the details and counts are below.
 2. **The one large finding of the day was false, and the reason matters for the whole project.** Kalshi and
    Polymarket US list the same crypto contracts (715 matched strike pairs), and their order books appeared to cross
-   repeatedly for $20-85 per fill. Polymarket US serves its public order book through a **30-second cache**. Read at
-   the moment the cache refreshes, the same pairs crossed in 2 of 1,003 samples for a total of $0.06. Read 15
-   seconds later from the cache, they "crossed" in 46 of 971 samples for $193.36. The gap is the age of the quote.
+   repeatedly for $20-85 per fill. Polymarket US serves its public order book through a **30-second cache**. Over
+   four hours, read at the moment the cache refreshes, the same pairs crossed in 81 of 25,383 samples for $386.49.
+   Read 15 seconds later from the cache, they "crossed" in 761 of 25,147 samples for $5,652.14. Most of the gap is
+   the age of the quote. What is left on fresh quotes is eight fills of $20-56 in four hours, each about one second
+   behind a price jump and gone by the next sample: a speed race, described below.
 3. **Every Polymarket US order book this project stored before 2026-12-03 18:51:53 UTC shows quotes up to 30
    seconds older than its timestamp.** The collector and the macro recorder now store the time of the quote
    instead. Earlier conclusions about Polymarket US ("nothing tradable") stand, because stale quotes create false
@@ -43,28 +45,57 @@ timed to just after the Polymarket US copy expires, with Kalshi's book requested
 between the two receive times). About 15 seconds later it reads the same pair again from the cache on purpose, as
 a control. Fills are the engine's depth-walked, fee-aware two-leg fills, capped at 1,000 contracts.
 
-Recording 2026-12-03 18:44:44-18:53:29 UTC, 64 pairs (hourly, daily and weekly "above" strikes on BTC, ETH, SOL,
-XRP; the 19:00 UTC hourly fixing was 6-15 minutes away). The recorder is still running; these figures will be
-replaced when it finishes.
+Recording 2026-12-03 18:44:44-22:44:41 UTC (four hours, four hourly fixings), 277 distinct pairs, 60 watched at a
+time (hourly, daily and weekly "above" strikes on BTC, ETH, SOL, XRP).
 
 | Polymarket US book | samples | with a net-positive fill | net ≥ $20 | sum of net over samples |
 |---|---|---|---|---|
-| fresh (cache age ≤ 1 s), `api` fee | 1,003 | 2 (0.20%) | 0 | $0.06 |
-| same pairs ~15 s later from the cache, `api` fee | 971 | 46 (4.74%) | 2 | $193.36 |
-| fresh, `api-rebate` fee | 1,003 | 2 (0.20%) | 0 | $0.29 |
-| same pairs ~15 s later, `api-rebate` fee | 971 | 58 (5.97%) | 4 | $302.06 |
+| fresh (cache age ≤ 1 s), `api` fee | 25,383 | 81 (0.32%) | 8 | $386.49 |
+| same pairs ~15 s later from the cache, `api` fee | 25,147 | 761 (3.03%) | 86 | $5,652.14 |
+| fresh, `api-rebate` fee | 25,383 | 120 (0.47%) | 8 | $538.11 |
+| same pairs ~15 s later, `api-rebate` fee | 25,147 | 1,085 (4.31%) | 113 | $7,856.19 |
 
-All samples by cache age (`api` fee): 0-1 s 0.2% of samples with a fill, 2-10 s 3.6% (28 samples), 11-20 s 4.7%,
-21-31 s 12.9% (31 samples). The hit rate rises with the age of the quote, which a real gap would not do.
+All samples by cache age (`api` fee): 0-1 s 0.3% of samples with a fill, 2-10 s 3.0% (427 samples), 11-20 s 3.0%,
+21-31 s 8.3% (240 samples). Reading a quote 15 seconds old multiplies the apparent fills by about ten and the
+apparent dollars by about fifteen.
 
-The two fresh fills were 10 contracts each ($0.01 and $0.05): Kalshi 0.34 / 0.35 against Polymarket US 0.25 / 0.30
-with 2 contracts offered at 0.30, and Kalshi 0.45 / 0.48 against 0.33 / 0.41 with 10 offered. So Polymarket US
-makers do trail Kalshi by a few cents near a fixing even on fresh quotes, but they leave about ten contracts at the
-trailing price. In the fresh samples the exchange's own `transactTime` was a median 2.9 s (90th percentile 14 s)
-before the read: the book itself updates every few seconds, against roughly three times a second on Kalshi.
+On fresh quotes the fills form 80 episodes worth $394.84 at first sight (median $0.25). Two lasted to the next
+sample 30 seconds later, where $0.77 was left. 51 of the 80 began within 30 minutes of a fixing. In the fresh
+samples the exchange's own `transactTime` was a median 2.9 s (90th percentile 37.5 s) before the read: the
+Polymarket US book changes every few seconds, against roughly three times a second on Kalshi.
 
-Volume in these strike ladders is also small. Polymarket US `sharesTraded` rose by 466 shares in total across the
-64 pairs in those nine minutes. (Polymarket US's crypto volume is in the "up or down" contracts, covered below.)
+### The eight fresh-quote fills of $20 or more
+
+These pass the project's alert thresholds in form (net ≥ $20; the horizon is minutes, so any return annualizes far
+above 15%). All eight are the same event: BTC or ETH jumps, Kalshi reprices at once, and the Polymarket US book
+read at that instant had last changed 3 to 25 seconds earlier.
+
+| read (UTC) | Kalshi market | Kalshi bid / ask | Polymarket US bid / ask | its book last changed | engine fill |
+|---|---|---|---|---|---|
+| 18:55:49.650 | KXBTCD-26DEC0314-T51799.99 | 0.30 / 0.31 | 0.50 / 0.55 | 3.0 s before | 258 contracts, $40.51 |
+| 20:46:24.995 | KXBTCD-26DEC0316-T51799.99 | 0.65 / 0.66 | 0.44 / 0.53 | 4.2 s | 473, $26.97 |
+| 20:46:25.261 | KXBTCD-26DEC0316-T52299.99 | 0.22 / 0.24 | 0.06 / 0.12 | 4.5 s | 1,000, $56.15 |
+| 20:46:25.592 | KXBTCD-26DEC0316-T52099.99 | 0.38 / 0.41 | 0.18 / 0.23 | 3.3 s | 462.75, $40.35 |
+| 20:46:27.052 | KXETHD-26DEC0316-T1599.99 | 0.66 / 0.67 | 0.45 / 0.52 | 5.3 s | 510, $31.68 |
+| 20:54:27.701 | KXBTCD-26DEC0316-T52299.99 | 0.53 / 0.54 | 0.36 / 0.43 | 4.4 s | 510, $22.74 |
+| 20:55:39.297 | KXBTCD-26DEC0316-T52499.99 | 0.37 / 0.39 | 0.20 / 0.28 | 7.1 s | 1,000, $33.69 |
+| 21:20:11.870 | KXBTCD-26DEC0317-T53499.99 | 0.45 / 0.46 | 0.26 / 0.33 | 24.9 s | 514, $29.56 |
+
+Kalshi's public trades for the 52,300 strike show how short the window is. It traded at 0.09 at 20:46:22, then 27
+trades in the single second 20:46:24 took it from 0.13 to 0.24; my read came at 20:46:25.261. By 20:46:31 Kalshi
+was back at 0.18 and by 20:46:35 at 0.16-0.17. So the Polymarket US quote was about one second behind a spike
+that half reversed within ten seconds, and the Kalshi leg of the fill (selling at 0.22) was itself gone in six
+seconds. None of the eight was there 30 seconds later.
+
+What this is: Polymarket US makers in the strike ladders reprice a second or more after Kalshi during a jump, and
+they leave real size (250 to 1,000 contracts) while they do. What it is not: a gap that waits. Catching it means
+seeing the jump, hitting the Polymarket US quote and hedging on Kalshi inside roughly a second, against the
+makers' own repricing and anyone else doing the same, with a hedge leg that moves as fast as the spike. Whether
+those quotes were ever taken shows up in Polymarket US's trade tape for this date (published about 23:35 UTC); that
+check is the next step.
+
+Volume in these strike ladders is also small: 138,103 shares traded on Polymarket US across the watched pairs in
+the four hours. (Polymarket US's crypto volume is in the "up or down" contracts, covered below.)
 
 **My first recording is withdrawn.** Before finding the cache I polled every 10 seconds and measured 170 of 2,386
 samples (7.1%) with a fill and $399.84 over 120 episodes in 13 minutes, six of them at or above $20. That was the
@@ -73,9 +104,10 @@ alive. I reported the crypto ladders as a likely opportunity in progress notes o
 
 ### What could still be real there
 
-Whether a taker with Polymarket US's real-time feed could hit resting size in the one to three seconds before its
-makers reprice cannot be measured from public data. It needs the authenticated feed, which the ground rules of
-this project exclude, and it is a speed race against the venue's own market makers, not arbitrage.
+Whether a taker with Polymarket US's real-time feed could hit resting size in the second or so before its makers
+reprice cannot be measured from the public order book. It needs the authenticated feed, which the ground rules of
+this project exclude, and it is a speed race against the venue's own market makers, not arbitrage. The trade tape
+can show after the fact whether anyone did.
 
 ### Contract equivalence (for the record)
 
@@ -204,8 +236,10 @@ one-touch markets, which share the index method but list at different times.
 
 ## Limitations
 
-- The matched comparison above covers nine minutes; the recorder runs until about 22:45 UTC and the table will be
-  updated from the full file with `node scripts/cross-crypto-report.mjs data/crypto-fresh`.
+- The matched comparison covers four hours of one afternoon in which BTC moved sharply several times. Reproduce it
+  with `node scripts/cross-crypto-report.mjs data/crypto-fresh` (the recording itself is not in git).
+- A pair is sampled once per 30 seconds on fresh quotes, so how long each of the eight fills lasted is known only
+  as "less than 30 seconds", and shorter ones between samples are not seen.
 - "Fresh" means the cache fetched the copy for that request. How current the origin's answer is at that moment is
   not observable; the `transactTime` field only says when the book last changed.
 - Cross-venue label matching can still pair two different questions with the same candidates. Title similarity

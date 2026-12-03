@@ -214,9 +214,16 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
   events; largest live fill $12.00), Kalshi vs international Polymarket multi-candidate events (219 matched events;
   largest $127.84 at 2.62%, under 15% annualized).
 - **Polymarket US serves its public order book through a 30-second cache.** Kalshi and Polymarket US list identical
-  crypto strike contracts (715 matched pairs), and they looked crossed for $20-85 a fill. Read at the moment the
-  cache refreshes they crossed in 2 of 1,003 samples for $0.06 in total; the same pairs read 15 seconds later from
-  the cache "crossed" in 46 of 971 samples for $193.36. It was the age of the quote, not a gap.
+  crypto strike contracts (715 matched pairs), and they looked crossed for $20-85 a fill. Over four hours, read at
+  the moment the cache refreshes, they crossed in 81 of 25,383 samples for $386.49; the same pairs read 15 seconds
+  later from the cache "crossed" in 761 of 25,147 samples for $5,652.14. Most of it was the age of the quote.
+- **What remains on fresh quotes is a one-second speed race.** Eight fills of $20-56 in four hours, each with the
+  Polymarket US book about a second behind a BTC or ETH jump that Kalshi had already priced, 250-1,000 contracts
+  resting, and none left at the next sample 30 seconds later. Not a gap that waits.
+- **The identical 15-minute "up or down" contracts trade inside the fees.** Compared on both venues' public trade
+  tapes (24 BTC and 12 ETH windows of Dec 2): BTC had no one-second bucket crossed after fees, ETH 3 worth $0.18,
+  and neither venue leads. Over 30 days (2,840 markets each) no price band of Kalshi's BTC or ETH contract pays a
+  taker after fees.
 - **Data consequence.** Polymarket US snapshots stored before 2026-12-03 18:51:53 UTC carry the receive time, so
   their quotes are up to 30 seconds older than the stamp. From then on the collector stores the time of the quote.
   The "nothing tradable" result for Kalshi vs Polymarket US above stands; a Polymarket US gap seen within seconds
