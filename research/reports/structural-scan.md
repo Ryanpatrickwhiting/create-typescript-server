@@ -144,6 +144,20 @@ with 1-14 minutes left". Per price band and time left, net profit per contract a
 
 The candles carry prices only, so none of this measures size.
 
+### ETH, the thinner contract
+
+The same two tests on `KXETH15M` against `cpceth-eth-updown-15m-*`:
+
+- Tapes, 12 windows of the same trade date (Polymarket US 177,913 contracts and $78,304; Kalshi 3,783,068
+  contracts), one-second buckets: 3 of 3,344 buckets crossed under the `api` fee for $0.18 on 95 contracts, and
+  the same trades one second later lost $1.50. Under `api-rebate`: 19 buckets, $1.21, and −$3.08 one second later.
+  The gap is wider than in BTC (median 0.91¢, 99th percentile 4.49¢) and there is still no lead: correlation 0.625
+  in the same second, 0.200 and 0.198 one second apart.
+- Calibration, 2,840 markets over the same 30 days (71,119 observations; YES won 48.3%): no band qualifies, 30 of
+  36 cells are negative, range −4.9¢ to +2.5¢ a contract.
+- NO did not beat YES across the board here (YES was better in four of nine bands), which is one more reason to
+  read the BTC "Down beats Up" pattern as the month's trend and not a standing premium.
+
 ## What was screened
 
 Universe downloaded 2026-12-03 18:08-18:20 UTC with [`scripts/universe.mjs`](../scripts/universe.mjs): Kalshi
