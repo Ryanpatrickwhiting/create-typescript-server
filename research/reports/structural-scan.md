@@ -17,6 +17,10 @@ Read-only research on public market data. Nothing was traded and no trading API 
    instead. Earlier conclusions about Polymarket US ("nothing tradable") stand, because stale quotes create false
    gaps rather than hide real ones of any size, but any Polymarket US gap seen in the seconds after a data release
    before the cut-over is unconfirmed.
+4. **The one identical contract with heavy volume on both US venues, the 15-minute "BTC up or down", trades inside
+   the fees.** Compared on the two venues' public trade tapes for 24 windows of Dec 2, no one-second bucket
+   crossed after fees, and neither venue leads the other. Over 30 days and 2,840 markets, no price band of
+   Kalshi's contract pays a taker after fees.
 
 ## The Polymarket US cache
 
@@ -59,8 +63,8 @@ makers do trail Kalshi by a few cents near a fixing even on fresh quotes, but th
 trailing price. In the fresh samples the exchange's own `transactTime` was a median 2.9 s (90th percentile 14 s)
 before the read: the book itself updates every few seconds, against roughly three times a second on Kalshi.
 
-Volume is also small. Polymarket US `sharesTraded` rose by 466 shares in total across the 64 pairs in those nine
-minutes.
+Volume in these strike ladders is also small. Polymarket US `sharesTraded` rose by 466 shares in total across the
+64 pairs in those nine minutes. (Polymarket US's crypto volume is in the "up or down" contracts, covered below.)
 
 **My first recording is withdrawn.** Before finding the cache I polled every 10 seconds and measured 170 of 2,386
 samples (7.1%) with a fill and $399.84 over 120 episodes in 13 minutes, six of them at or above $20. That was the
@@ -81,6 +85,64 @@ KXETHD/KXETH, KXSOLD/KXSOLE and KXXRPD/KXXRP. One residual difference: Polymarke
 decimals, and Kalshi's text compares against K minus one price step without stating a rounding. The matcher and
 both rule texts are in [`src/arb/cryptoMatch.ts`](../src/arb/cryptoMatch.ts) (5 tests, including the XRP case where
 comparing strikes in cents once paired 0.84 with 0.85).
+
+## The 15-minute "up or down" contracts: the same contract, heavily traded, compared on trade tapes
+
+Polymarket US's crypto volume is not in the strike ladders above. Its public time-and-sales file for trade date
+2026-12-02 (17:00 ET Dec 1 to 17:00 ET Dec 2; 7,210,822 executions across all products) shows $36.2M of BTC
+contracts, of which $35.25M is "BTC up or down" in 5- and 15-minute windows (3,423,586 executions in 384 markets),
+$0.80M hourly up/down, and only $0.135M hourly "above" strikes. ETH up/down traded $1.29M.
+
+Kalshi lists the 15-minute contract too. `cpc-btc-updown-15m-2026-12-03-1900z` and `KXBTC15M-26DEC031415-15` both
+pay YES/Up if the 60-second average of CF Benchmarks' BRTI before 19:15 UTC is at least the average before 19:00,
+rounded to two decimals, and both showed the same target price (51,794.02). Kalshi has no 5-minute contract.
+
+Both venues publish every trade: Polymarket US in the daily file (nanosecond times, price, quantity, no aggressor
+side), Kalshi through `GET /markets/trades` (microsecond times, price, count, taker side). So this pair can be
+compared on executions instead of cached quotes. [`scripts/pmus-tape.mjs`](../scripts/pmus-tape.mjs) streams the
+file and keeps the crypto rows; [`scripts/updown-tape.ts`](../scripts/updown-tape.ts) pairs the windows and
+compares the tapes per time bucket. A bucket counts as crossed only if every print in it was on the far side: the
+lowest Polymarket US print above the highest Kalshi ask lifted (or the lowest Kalshi bid hit above the highest
+Polymarket US print), after both fees and 1¢ for the unknown aggressor side.
+
+24 windows spread evenly over the trade date (every fourth window; Polymarket US 3,700,985 contracts and $1.63M,
+Kalshi 123,885,954 contracts):
+
+| bucket | buckets where both traded | crossed, `api` fee | crossed, `api-rebate` fee | same trade one bucket later, at that bucket's worst prices |
+|---|---|---|---|---|
+| 1 s | 15,093 | 0 | 13, $0.70 on 1,048 contracts | −$10.16 (rebate) |
+| 250 ms | 29,803 | 8, $0.17 on 339 contracts | 63, $3.58 on 4,258 contracts | −$1.85 (`api`), −$5.97 (rebate) |
+
+- The two venues' volume-weighted trade prices in the same second differ by a median 0.66¢, 1.68¢ at the 90th
+  percentile and 3.03¢ at the 99th (largest 8.87¢). In the last minute of a window: median 0.9¢, 99th percentile
+  5.27¢. The two taker fees at a price of 0.50 add up to 3.49¢ (1.75¢ Kalshi, 1.74¢ Polymarket US `api`).
+- Neither venue leads. The correlation of one-second price changes is 0.755 in the same second, 0.174 with Kalshi
+  one second ahead and 0.196 with Polymarket US one second ahead (0.50, 0.20 and 0.21 at 250 ms).
+- So on the one identical contract with real volume on both venues, prices stay inside the fees, and the few
+  crossings are a few cents on a few hundred contracts that lose money to anyone one bucket late.
+
+### Are Kalshi's 15-minute prices calibrated?
+
+[`scripts/updown-calibration.ts`](../scripts/updown-calibration.ts) reads the public one-minute candles (YES bid
+and ask at the end of each minute) and the result of every settled `KXBTC15M` market in the last 30 days: 2,840
+markets from 2026-11-03 19:45 to 2026-12-03 19:30 UTC, 71,968 observations of "a taker buys one side at the quote
+with 1-14 minutes left". Per price band and time left, net profit per contract after Kalshi's fee:
+
+- No band qualifies as mispriced (rule: the 95% lower bound of the win rate, counting each market once, above
+  break-even, and a positive result in both halves of the sample). Of the 36 cells, 30 are negative; the net
+  result runs from −5.5¢ to +1.5¢ a contract, leaving out the one cell discussed below.
+- At even money the taker loses a little less than the 1.75¢ fee: at 0.45-0.55 with 10-14 minutes left the side
+  bought won 50.1% at an average price of 0.497, net −1.30¢ (s.e. 0.31¢).
+- Near-certain contracts are fairly priced: 0.95-0.995 with 2-4 minutes left won 97.8% at an average 0.979
+  (−0.27¢, s.e. 0.38¢); with one minute left 98.5% at 0.981 (+0.30¢, s.e. 0.57¢). One cell looks good and is not:
+  0.95-0.995 with 10-14 minutes left won 78 of 78 observations in 57 markets (+3.60¢), which fair pricing at 0.961
+  produces about one time in ten.
+- Buying NO did better than buying YES in every band below 0.95, by 0.3¢ to 3.7¢ a contract. BTC fell through the
+  sample and YES won 47.5% of markets; the market already leaned that way (mean YES mid 0.4906 one minute in).
+  One falling month cannot separate a standing "Up" premium from the trend. It is worth re-running after a rising
+  month and is not a finding now.
+
+The candles carry prices only, so none of this measures size.
 
 ## What was screened
 

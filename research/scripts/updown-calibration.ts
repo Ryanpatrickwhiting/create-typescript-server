@@ -105,6 +105,7 @@ for (const r of use) {
       const band = `${BANDS[bi].toFixed(2)}-${BANDS[bi + 1].toFixed(BANDS[bi + 1] === 0.995 ? 3 : 2)}`;
       obs++;
       for (const part of ["all", r.close < half ? "early" : "late"]) add(`${part}|${phase}|${band}`, r.ticker, p, won);
+      add(`side|${p === ask ? "YES" : "NO"}|${band}`, r.ticker, p, won);
     }
   }
 }
@@ -115,7 +116,11 @@ const stat = (c: Cell | undefined) => {
   let ss = 0;
   for (const [n, net] of c.perMarket.values()) ss += (net - mean * n) ** 2;
   const se = Math.sqrt(ss) / c.n;
-  return { n: c.n, markets: c.perMarket.size, price: c.cost / c.n, win: c.wins / c.n, mean, se, t: mean / se };
+  // Wilson 95% lower bound of the win rate, counting each market once (observations of one market share an outcome).
+  // The clustered s.e. is zero when every observation won, so a band needs this bound above break-even to count.
+  const k = c.perMarket.size, w = c.wins / c.n, z = 1.96;
+  const lower = (w + (z * z) / (2 * k) - z * Math.sqrt((w * (1 - w)) / k + (z * z) / (4 * k * k))) / (1 + (z * z) / k);
+  return { n: c.n, markets: k, price: c.cost / c.n, win: w, mean, se, t: mean / se, lower, breakEven: w - mean };
 };
 console.log("\nprice band    | time left      |     n | mkts | avg price |  won  | net per contract after fee (clustered s.e.) |   t   | early half | late half");
 const findings: string[] = [];
@@ -127,8 +132,16 @@ for (const [phase] of PHASES) {
     const h = (s: ReturnType<typeof stat>) => (s ? `${s.mean >= 0 ? "+" : ""}${(s.mean * 100).toFixed(2)}c (t ${s.t.toFixed(1)})` : "n<30");
     console.log(`${band.padEnd(13)} | ${phase.padEnd(14)} | ${String(a.n).padStart(5)} | ${String(a.markets).padStart(4)} |   ${a.price.toFixed(3)}   | ${(a.win * 100).toFixed(1).padStart(5)}% | ${(a.mean >= 0 ? "+" : "") + (a.mean * 100).toFixed(2)}c (${(a.se * 100).toFixed(2)}c)`.padEnd(104) +
       ` | ${a.t.toFixed(1).padStart(5)} | ${h(e).padEnd(16)} | ${h(l)}`);
-    if (a.mean > 0 && a.t >= 2 && e && l && e.mean > 0 && l.mean > 0) findings.push(`${band} with ${phase}: +${(a.mean * 100).toFixed(2)}c per contract (t ${a.t.toFixed(1)}; early ${h(e)}, late ${h(l)}; ${a.n} observations in ${a.markets} markets)`);
+    if (a.mean > 0 && a.lower > a.breakEven && e && l && e.mean > 0 && l.mean > 0) findings.push(`${band} with ${phase}: +${(a.mean * 100).toFixed(2)}c per contract (t ${a.t.toFixed(1)}; early ${h(e)}, late ${h(l)}; ${a.n} observations in ${a.markets} markets)`);
   }
 }
-console.log(`\nbands with a positive net result at t >= 2 overall AND positive in both halves: ${findings.length}`);
+console.log(`\nbands where the 95% lower bound of the win rate (one count per market) is above break-even AND the net result is positive in both halves: ${findings.length}`);
 for (const f of findings) console.log("  " + f);
+
+console.log("\nby side bought, all times pooled (is 'Up' priced differently from 'Down'?):");
+for (let i = 0; i < BANDS.length - 1; i++) {
+  const band = `${BANDS[i].toFixed(2)}-${BANDS[i + 1].toFixed(BANDS[i + 1] === 0.995 ? 3 : 2)}`;
+  const y = stat(cells.get(`side|YES|${band}`)), n = stat(cells.get(`side|NO|${band}`));
+  const h = (x: ReturnType<typeof stat>) => (x ? `${String(x.n).padStart(5)} obs, won ${(x.win * 100).toFixed(1)}% at avg ${x.price.toFixed(3)}, net ${x.mean >= 0 ? "+" : ""}${(x.mean * 100).toFixed(2)}c (s.e. ${(x.se * 100).toFixed(2)}c)` : "n<30");
+  console.log(`  ${band.padEnd(11)} YES: ${h(y)} | NO: ${h(n)}`);
+}
