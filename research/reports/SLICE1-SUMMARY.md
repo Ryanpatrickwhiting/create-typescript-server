@@ -179,12 +179,12 @@ year-end ranges and politics for the first 11 minutes only (32).
 - The BTC year-end ranges 60-65k and 65-70k showed a standing gross edge of 1.3¢ and 0.8¢, but the fills net
   less than one cent at the displayed size. Too little history to say more.
 
-**Kalshi vs international Polymarket (not reachable from the US), fills at or above $20 net and 15% annualized:**
+**Kalshi vs international Polymarket (not reachable from the US), fills at or above $20 net and 15% annualized** (the first two rows are from the re-run after the per-level fee fix of 2026-12-03, which moved replay figures by cents; the other rows were not recomputed)**:**
 
 | pair | best fill | when (UTC) | note |
 |---|---|---|---|
-| BTC dips to $45k in 2026 | $501.67 on 11.8k contracts, $11.3k capital, 4.45% (57% annualized to Jan 1) | Dec 3 14:21; above the thresholds 14:20-15:33 | Kalshi NO 0.68 + Polymarket YES 0.26, during the BTC sell-off. Near-dominance, not arbitrage: it loses both legs if Kalshi's index rule triggers without a Binance one-minute low at or below $45k, and Kalshi's trimmed-mean rule is ambiguous. |
-| BTC dips to $40k in 2026 | $250.85 on 16.9k contracts, $16.5k capital, 1.51% (19%) | Dec 3 14:44 | same structure and caveat |
+| BTC dips to $45k in 2026 | $501.68 on 11.8k contracts, $11.3k capital, 4.45% (57% annualized to Jan 1) | Dec 3 14:21; above the thresholds 14:20-15:33 | Kalshi NO 0.68 + Polymarket YES 0.26, during the BTC sell-off. Near-dominance, not arbitrage: it loses both legs if Kalshi's index rule triggers without a Binance one-minute low at or below $45k, and Kalshi's trimmed-mean rule is ambiguous. |
+| BTC dips to $40k in 2026 | $250.99 on 16.9k contracts, $16.5k capital, 1.51% (19%) | Dec 3 14:44 | same structure and caveat |
 | Dec FOMC Hike 25 | $74.85 on 14.2k contracts, $14.2k capital (27%) | Dec 2 21:26; above the thresholds 21:22-22:09 | Kalshi YES 0.94 + Polymarket NO. The cloud collector was down at that minute; these books come from the local raw recorder. |
 | Dec FOMC Hike 50+ | $66.53 (23.5%) | Dec 2 11:35 | unchanged |
 

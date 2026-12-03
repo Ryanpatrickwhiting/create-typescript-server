@@ -463,3 +463,11 @@ Convergence backtest (`src/arb/convergence.ts`), December FOMC, Hike 25 bp, exit
 at a time 95% → 8% annualized ($50 → $4); twenty positions 98% → 9% ($359 → $35); unlimited positions 24% → 20%
 ($3,632 → $3,118). The other buckets and January moved less; the corrected tables are in the regenerated
 `convergence-*.md` reports.
+
+### Effect of the per-level fee on the order-book replay (finding 5)
+
+`scan.ts --db --skew 5000` re-run on the same database copy (snapshots to 2026-12-03 16:34 UTC) before and after the
+change: 11 of the output's lines changed, each by cents. The largest moves are BTC dip to $40k, $250.85 → $250.99, and
+the conditional France 2027 basket, $2,561.25 → $2,561.48. No count of profitable snapshots changed, and no pair
+crossed the alert thresholds in either direction. The finding is correct, and immaterial for everything reported from
+the order-book snapshots so far.
