@@ -13,7 +13,9 @@ Read-only research on public market data. Nothing was traded and no trading API 
    four hours, read at the moment the cache refreshes, the same pairs crossed in 81 of 25,383 samples for $386.49.
    Read 15 seconds later from the cache, they "crossed" in 761 of 25,147 samples for $5,652.14. Most of the gap is
    the age of the quote. What is left on fresh quotes is eight fills of $20-56 in four hours, each about one second
-   behind a price jump and gone by the next sample: a speed race, described below.
+   behind a price jump and gone by the next sample. The venue's trade tape then shows that in the three largest a
+   trade had already printed through the quote before I read it: the public book lags the exchange by a second or
+   two even when the cache is fresh.
 3. **Every Polymarket US order book this project stored before 2026-12-03 18:51:53 UTC shows quotes up to 30
    seconds older than its timestamp.** The collector and the macro recorder now store the time of the quote
    instead. Earlier conclusions about Polymarket US ("nothing tradable") stand, because stale quotes create false
@@ -90,9 +92,33 @@ seconds. None of the eight was there 30 seconds later.
 What this is: Polymarket US makers in the strike ladders reprice a second or more after Kalshi during a jump, and
 they leave real size (250 to 1,000 contracts) while they do. What it is not: a gap that waits. Catching it means
 seeing the jump, hitting the Polymarket US quote and hedging on Kalshi inside roughly a second, against the
-makers' own repricing and anyone else doing the same, with a hedge leg that moves as fast as the spike. Whether
-those quotes were ever taken shows up in Polymarket US's trade tape for this date (published about 23:35 UTC); that
-check is the next step.
+makers' own repricing and anyone else doing the same, with a hedge leg that moves as fast as the spike.
+
+### The trade tape says most of those quotes were already gone when I read them
+
+Polymarket US's time-and-sales file for this trade date (7,087,044 executions; published 23:30 UTC) settles what
+the order book could not. [`scripts/stale-quote-tape.mjs`](../scripts/stale-quote-tape.mjs) lines up, second by
+second, the Polymarket US executions and Kalshi's public trades around each of the eight reads.
+
+- **In three of the eight, including the three largest of the 20:46 cluster, a trade had already printed through
+  the quote before my read.** 52,300 strike: 250 contracts traded at 0.16 at 20:46:24.475; the book I received at
+  20:46:25.261 still offered 266 at 0.12 and said it had last changed at 20:46:20.721. 52,100 strike: 250 traded
+  at 0.33 at 20:46:24.663; the book read at 20:46:25.592 still offered 0.23. ETH 1,600: trades at 0.64, 0.64 and
+  0.68 between 20:46:25.195 and 20:46:26.018; the book read at 20:46:27.052 still offered 0.52. A trade cannot
+  print above a resting ask, so **the public order book, even on a copy the cache fetched that instant, was one to
+  two seconds behind the exchange.** Those three "fills" ($56.15, $40.35, $31.68) did not exist when I saw them.
+- **Almost nothing traded at the stale prices.** Across the eight windows, after Kalshi's jump, 7.1 contracts
+  printed on Polymarket US on the stale side of the recorded quote (3 at 0.50 against a 0.53 ask, 2 at 0.12 and
+  2.1 at 0.20-0.23), all within 0.5 s of the jump. In four windows no trade printed at or through the quote at
+  all. (A further 55.7 contracts printed at 0.30 nine seconds before the 21:20 read, when Kalshi was itself at
+  0.33-0.34, so that quote was not stale then.)
+- **Polymarket US repriced inside the same second as Kalshi.** In the 20:46:24 jump Kalshi's 52,300 strike went
+  from 0.09 to 0.24 within that second; Polymarket US traded 2 contracts at 0.12 at 24.167 and 250 at 0.16 at
+  24.475. Whoever bought those 250 and sold on Kalshi at 0.22 a second later made about $10 after fees, and
+  Kalshi was at 0.18 six seconds on. That is the real size of the prize per jump per strike, and the time allowed.
+
+So the eight fresh-quote fills are not evidence of an executable gap. The quote lag that produced the stale-cache
+artifact exists in a smaller form even without the cache.
 
 Volume in these strike ladders is also small: 138,103 shares traded on Polymarket US across the watched pairs in
 the four hours. (Polymarket US's crypto volume is in the "up or down" contracts, covered below.)
@@ -240,8 +266,9 @@ one-touch markets, which share the index method but list at different times.
   with `node scripts/cross-crypto-report.mjs data/crypto-fresh` (the recording itself is not in git).
 - A pair is sampled once per 30 seconds on fresh quotes, so how long each of the eight fills lasted is known only
   as "less than 30 seconds", and shorter ones between samples are not seen.
-- "Fresh" means the cache fetched the copy for that request. How current the origin's answer is at that moment is
-  not observable; the `transactTime` field only says when the book last changed.
+- "Fresh" means the cache fetched the copy for that request. The trade tape shows the origin's answer was itself
+  one to two seconds behind the exchange in the three cases where that could be tested, so no reading of the
+  public Polymarket US book is a real-time quote.
 - Cross-venue label matching can still pair two different questions with the same candidates. Title similarity
   and price agreement are required, and every fill listed here was read, but the matched counts include events I
   did not read.

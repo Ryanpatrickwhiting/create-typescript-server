@@ -219,7 +219,10 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
   later from the cache "crossed" in 761 of 25,147 samples for $5,652.14. Most of it was the age of the quote.
 - **What remains on fresh quotes is a one-second speed race.** Eight fills of $20-56 in four hours, each with the
   Polymarket US book about a second behind a BTC or ETH jump that Kalshi had already priced, 250-1,000 contracts
-  resting, and none left at the next sample 30 seconds later. Not a gap that waits.
+  resting, and none left at the next sample 30 seconds later. Not a gap that waits. The venue's trade tape for the
+  day shows that in the three largest a trade had already printed through the quote before the read (the public
+  book is one to two seconds behind the exchange even on a fresh copy), and that only about 7 contracts traded at
+  the stale prices across all eight.
 - **The identical 15-minute "up or down" contracts trade inside the fees.** Compared on both venues' public trade
   tapes (24 BTC and 12 ETH windows of Dec 2): BTC had no one-second bucket crossed after fees, ETH 3 worth $0.18,
   and neither venue leads. Over 30 days (2,840 markets each) no price band of Kalshi's BTC or ETH contract pays a
