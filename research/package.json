@@ -10,6 +10,7 @@
     "collect": "tsx src/collector.ts",
     "backfill": "tsx src/backfill.ts",
     "arb": "tsx src/arb/scan.ts",
+    "watch": "tsx src/arb/watch.ts",
     "leadlag": "tsx src/leadlag/run.ts"
   },
   "devDependencies": {
