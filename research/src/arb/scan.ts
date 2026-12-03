@@ -1,6 +1,7 @@
 /**
  * Cross-venue arbitrage scanner.
- *   npx tsx src/arb/scan.ts --live                 # fetch books now for every pair in PAIRS
+ *   npx tsx src/arb/scan.ts --live                 # fetch books now for every pair in ALL_PAIRS
+ *   Polymarket US legs use the fee scenario in PMUS_FEE_SCENARIO (api | api-rebate | app-tier1; default api).
  *   npx tsx src/arb/scan.ts --db [--skew 5000]     # replay collected book snapshots
  * The ordinary pair section scans "identical" or "equivalent_with_caveats" pairs unless --all is given;
  * materially_different pairs are never reported as arbitrage, and neither are a pair's unsafeDirections
@@ -8,6 +9,7 @@
  */
 import { pathToFileURL } from "node:url";
 import { PAIRS, PAIR_GROUPS, pairById } from "../pairs/catalog.js";
+import { ALL_PAIRS } from "../pairs/all.js";
 import type { BinaryBook, ContractPair, ContractRef, FeeModel } from "../types.js";
 import { findArb, topOfBookEdges, type ArbFill } from "./engine.js";
 import {
@@ -16,7 +18,8 @@ import {
 } from "./dominance.js";
 import * as kalshi from "../venues/kalshi.js";
 import * as poly from "../venues/polymarket.js";
-import { kalshiFeeModel, polymarketFeeModel } from "../venues/fees.js";
+import * as polyUs from "../venues/polymarketUs.js";
+import { kalshiFeeModel, polymarketFeeModel, polymarketUsFeeModel, POLYMARKET_US_TAKER_COEF, type PolymarketUsFeeScenario } from "../venues/fees.js";
 import { fetchJson } from "../lib/http.js";
 import { getDb, loadBooks } from "../lib/db.js";
 
@@ -40,6 +43,8 @@ export async function feeModelFor(ref: ContractRef): Promise<FeeModel> {
     if (!rows[0]) rows = await fetchJson<Record<string, unknown>[]>(`${poly.GAMMA_BASE}/markets?clob_token_ids=${ref.marketId}&closed=true`);
     if (!rows[0]) throw new Error(`no polymarket market for token ${ref.marketId}`);
     model = polymarketFeeModel(poly.parseMarket(rows[0]));
+  } else if (ref.venue === "polymarket_us") {
+    model = polymarketUsFeeModel(polymarketUsScenario());
   } else {
     throw new Error(`no fee model for venue ${ref.venue}`);
   }
@@ -47,11 +52,23 @@ export async function feeModelFor(ref: ContractRef): Promise<FeeModel> {
   return model;
 }
 
-async function liveBook(ref: ContractRef): Promise<BinaryBook> {
-  return ref.venue === "kalshi" ? kalshi.getBook(ref.marketId) : poly.getBook(ref.marketId);
+/**
+ * Polymarket US fee scenario, from PMUS_FEE_SCENARIO: "api" (default; full API taker coefficient, no rebate),
+ * "api-rebate" (70% API taker rebate, 2026-11-21 to 2026-12-31) or "app-tier1" (app/web, lowest volume tier).
+ */
+export function polymarketUsScenario(): PolymarketUsFeeScenario {
+  const s = process.env.PMUS_FEE_SCENARIO ?? "api";
+  if (!(s in POLYMARKET_US_TAKER_COEF)) throw new Error(`PMUS_FEE_SCENARIO must be one of ${Object.keys(POLYMARKET_US_TAKER_COEF).join(", ")}`);
+  return s as PolymarketUsFeeScenario;
 }
 
-const FEE_VENUES = new Set(["kalshi", "polymarket"]);
+async function liveBook(ref: ContractRef): Promise<BinaryBook> {
+  if (ref.venue === "kalshi") return kalshi.getBook(ref.marketId);
+  if (ref.venue === "polymarket_us") return polyUs.getBook(ref.marketId);
+  return poly.getBook(ref.marketId);
+}
+
+const FEE_VENUES = new Set(["kalshi", "polymarket", "polymarket_us"]);
 function eligible(p: ContractPair): boolean {
   // PredictIt legs are skipped: no fee model (PredictIt charges 10% of profits + 5% withdrawal, which needs a
   // different, payoff-dependent treatment) and an $850-per-contract cap.
@@ -66,7 +83,7 @@ function describe(f: ArbFill): string {
 }
 
 async function scanLive(): Promise<void> {
-  const pairs = PAIRS.filter(eligible);
+  const pairs = ALL_PAIRS.filter(eligible);
   console.log(`live scan of ${pairs.length} pairs at ${new Date().toISOString()}`);
   for (const p of pairs) {
     try {
@@ -105,7 +122,7 @@ function quantiles(xs: number[]): Record<string, number> {
   return { p01: q(0.01), p10: q(0.1), p50: q(0.5), p90: q(0.9), p99: q(0.99), max: s[s.length - 1] };
 }
 
-export async function scanDb(maxSkewMs: number, pairs = PAIRS.filter(eligible)): Promise<DbScanSummary[]> {
+export async function scanDb(maxSkewMs: number, pairs = ALL_PAIRS.filter(eligible)): Promise<DbScanSummary[]> {
   const db = getDb();
   const ins = db.prepare(
     `INSERT OR REPLACE INTO arb_observations (pair_id, ts, direction, contracts, cost, fees, net_profit, net_return, annualized_return, detail) VALUES (?,?,?,?,?,?,?,?,?,?)`,
@@ -189,6 +206,24 @@ interface ScanStructure {
   id: string;
   refs: ContractRef[];
   build(quotes: Quote[]): Structure;
+  /** Bucket sets only: the same basket restricted to venues with an exhaustive bucket set (null if impossible). */
+  buildExhaustive?(quotes: Quote[]): Structure | null;
+}
+
+/**
+ * Best guaranteed fill for a structure: the mixed-venue walk, or (for bucket sets) the walk restricted to
+ * exhaustive venues, whichever nets more. The mixed walk alone reports nothing whenever a non-exhaustive venue
+ * is cheapest on some leg, even if the exhaustive venue's own asks still sum below $1.
+ */
+function bestGuaranteed(job: ScanStructure, quotes: Quote[]): { structure: Structure; fill: StructureFill | null } {
+  const structure = job.build(quotes);
+  let fill = evaluateStructure(structure);
+  const restricted = job.buildExhaustive?.(quotes);
+  if (restricted) {
+    const alt = evaluateStructure(restricted);
+    if (alt && (!fill || alt.netProfit > fill.netProfit)) fill = alt;
+  }
+  return { structure, fill };
 }
 
 function structureSections(): [string, ScanStructure[]][] {
@@ -201,9 +236,12 @@ function structureSections(): [string, ScanStructure[]][] {
       if (!pair) throw new Error(`Unknown bucket ${id} in ${group.name}`);
       return pair;
     });
+    const bucketQuotes = (quotes: Quote[]) => pairs.map((pair, i) => ({ pair, a: quotes[2 * i], b: quotes[2 * i + 1] }));
     return {
       id: group.name, refs: pairs.flatMap((p) => [p.a, p.b]),
-      build: (quotes) => bucketSetStructure(group, pairs.map((pair, i) => ({ pair, a: quotes[2 * i], b: quotes[2 * i + 1] }))),
+      build: (quotes) => bucketSetStructure(group, bucketQuotes(quotes)),
+      // Only meaningful when every listed bucket is paired; otherwise "no listed bucket" stays possible anyway.
+      buildExhaustive: group.allBucketsIncluded ? (quotes) => bucketSetStructure(group, bucketQuotes(quotes), { onlyExhaustive: true }) : undefined,
     };
   });
   return [["DOMINANCE", dominance], ["BUCKET SET", buckets]];
@@ -226,8 +264,9 @@ export function printDominance(structure: Structure): void {
   }
 }
 
-function printBucket(structure: Structure): void {
-  console.log(`  guaranteed: ${describeStructure(evaluateStructure(structure))}`);
+function printBucket(structure: Structure, guaranteed: StructureFill | null): void {
+  const venues = guaranteed ? [...new Set(guaranteed.legs.flatMap((leg) => leg.orders.map((o) => o.ref.venue)))].join("+") : "";
+  console.log(`  guaranteed: ${describeStructure(guaranteed)}${venues ? ` (venues used: ${venues})` : ""}`);
   const gap = structure.states.find((s) => s.name === NO_LISTED_BUCKET);
   if (!gap) return;
   const when = gap.possibleIfVenueUsed ? ` when the fill uses ${gap.possibleIfVenueUsed.join(" or ")}` : "";
@@ -252,9 +291,9 @@ async function scanStructuresLive(): Promise<void> {
           console.log("  skipped (book timestamps span more than 15000 ms)");
           continue;
         }
-        const structure = job.build(quotes);
+        const { structure, fill } = bestGuaranteed(job, quotes);
         if (section === "DOMINANCE") printDominance(structure);
-        else printBucket(structure);
+        else printBucket(structure, fill);
       } catch (e) {
         console.log(`  skipped (${(e as Error).message})`);
       }
@@ -299,9 +338,8 @@ async function scanStructuresDb(skew: number): Promise<void> {
         let fees: FeeModel[] | undefined;
         for (const books of synchronizedBooks(job.refs.map(bookHistory), skew)) {
           fees ??= await Promise.all(job.refs.map(feeModelFor));
-          const structure = job.build(books.map((book, i) => ({ book, fee: fees![i] })));
+          const { structure, fill } = bestGuaranteed(job, books.map((book, i) => ({ book, fee: fees![i] })));
           matched++;
-          const fill = evaluateStructure(structure);
           if (fill) {
             positive++;
             maxNet = Math.max(maxNet, fill.netProfit);

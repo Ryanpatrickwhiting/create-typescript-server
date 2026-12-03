@@ -86,7 +86,15 @@ export interface BucketQuotes {
   a: Quote;
   b: Quote;
 }
-export function bucketSetStructure(group: PairGroup, buckets: BucketQuotes[]): Structure {
+/**
+ * Buy YES on every bucket of a group, routing each leg to the cheaper venue as the walk proceeds.
+ * With `onlyExhaustive`, legs may only use venues whose full bucket set is exhaustive for the group
+ * (`group.exhaustive[venue] === true`), so a cheaper quote on a non-exhaustive venue cannot remove the guarantee.
+ * Returns null in that mode when some bucket has no exhaustive venue.
+ */
+export function bucketSetStructure(group: PairGroup, buckets: BucketQuotes[]): Structure;
+export function bucketSetStructure(group: PairGroup, buckets: BucketQuotes[], opts: { onlyExhaustive: true }): Structure | null;
+export function bucketSetStructure(group: PairGroup, buckets: BucketQuotes[], opts: { onlyExhaustive?: boolean } = {}): Structure | null {
   if (!group.mutuallyExclusive || !group.pairIds.length) throw new Error(`Expected mutually exclusive buckets in ${group.name}`);
   const byId = new Map(buckets.map((bucket) => [bucket.pair.id, bucket]));
   const members = group.pairIds.map((id) => {
@@ -95,11 +103,13 @@ export function bucketSetStructure(group: PairGroup, buckets: BucketQuotes[]): S
     return bucket;
   });
   const legs = members.map(({ pair, a, b }) => {
-    const sources: Source[] = [{ ...a, ref: pair.a, side: "YES" }, { ...b, ref: pair.b, side: pair.b.inverted ? "NO" : "YES" }];
+    let sources: Source[] = [{ ...a, ref: pair.a, side: "YES" }, { ...b, ref: pair.b, side: pair.b.inverted ? "NO" : "YES" }];
+    if (opts.onlyExhaustive) sources = sources.filter((s) => group.exhaustive[s.ref.venue] === true);
     // Stable tie break: prefer a venue that covers off-grid outcomes at the same price.
     sources.sort((x, y) => Number(group.exhaustive[y.ref.venue] === true) - Number(group.exhaustive[x.ref.venue] === true));
     return { label: pair.id, sources };
   });
+  if (legs.some((leg) => !leg.sources.length)) return null;
   const states: PayoffState[] = legs.map((leg, i) => ({
     name: leg.label, payoffs: legs.map((_, j) => i === j ? 1 : 0),
   }));

@@ -1,25 +1,30 @@
-/** Alert on fee-adjusted fills against public order books. Run from research/ with npm run watch. */
+/**
+ * Alert on fee-adjusted fills against public order books. Run from research/ with npm run watch.
+ * Covers Kalshi vs international Polymarket and Kalshi vs Polymarket US pairs (ALL_PAIRS). Polymarket US legs use
+ * the fee scenario in PMUS_FEE_SCENARIO (default: full API taker fee, no rebate). Alert only; it never trades.
+ */
 import { spawn } from "node:child_process";
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { PAIRS } from "../pairs/catalog.js";
+import { ALL_PAIRS } from "../pairs/all.js";
 import type { BinaryBook, ContractPair, ContractRef, FeeModel } from "../types.js";
 import * as kalshi from "../venues/kalshi.js";
 import * as polymarket from "../venues/polymarket.js";
+import * as polymarketUs from "../venues/polymarketUs.js";
 import { findArb, type ArbFill } from "./engine.js";
 import { feeModelFor } from "./scan.js";
 
-type WatchVenue = "kalshi" | "polymarket";
+type WatchVenue = "kalshi" | "polymarket" | "polymarket_us";
 type WatchRef = ContractRef & { venue: WatchVenue };
 type WatchPair = ContractPair & { a: WatchRef; b: WatchRef };
 type Candidate = ArbFill & { annualizedReturn: number };
 type LastAlert = { time: number; netProfit: number };
 
 export function eligiblePair(pair: ContractPair): pair is WatchPair {
-  const supported = (ref: ContractRef) => ref.venue === "kalshi" || ref.venue === "polymarket";
+  const supported = (ref: ContractRef) => ref.venue === "kalshi" || ref.venue === "polymarket" || ref.venue === "polymarket_us";
   return supported(pair.a) && supported(pair.b) && pair.resolution !== "materially_different";
 }
 
@@ -132,9 +137,17 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
 async function batch(venue: WatchVenue, ids: string[], errors: string[]) {
   const books = new Map<string, BinaryBook>();
   try {
-    const rows = venue === "kalshi" ? await kalshi.getBooks(ids) : await polymarket.getBooks(ids);
+    let rows: BinaryBook[];
+    if (venue === "polymarket_us") {
+      // No batch endpoint: one request per market, so these books trail the others by up to a few seconds.
+      const r = await polymarketUs.getBooks(ids);
+      rows = r.books;
+      for (const e of r.errors) errors.push(`${venue}:${e.slug} ${e.message}`);
+    } else {
+      rows = venue === "kalshi" ? await kalshi.getBooks(ids) : await polymarket.getBooks(ids);
+    }
     for (const book of rows) books.set(book.marketId, book);
-    for (const id of ids) if (!books.has(id)) errors.push(`${venue}:${id} missing from book batch`);
+    if (venue !== "polymarket_us") for (const id of ids) if (!books.has(id)) errors.push(`${venue}:${id} missing from book batch`);
   } catch (error) {
     errors.push(`${venue} book batch: ${message(error)}`);
   }
@@ -143,10 +156,10 @@ async function batch(venue: WatchVenue, ids: string[], errors: string[]) {
 
 async function main() {
   const opts = options();
-  const pairs = PAIRS.filter(eligiblePair);
+  const pairs = ALL_PAIRS.filter(eligiblePair);
   const refs = new Map<string, WatchRef>();
   for (const pair of pairs) for (const ref of [pair.a, pair.b]) refs.set(marketKey(ref), ref);
-  const ids: Record<WatchVenue, string[]> = { kalshi: [], polymarket: [] };
+  const ids: Record<WatchVenue, string[]> = { kalshi: [], polymarket: [], polymarket_us: [] };
   for (const ref of refs.values()) ids[ref.venue].push(ref.marketId);
   const lastAlerts = new Map<string, LastAlert>();
   do {
@@ -161,10 +174,10 @@ async function main() {
         errors.push(`${key} fee model: ${message(error)}`);
       }
     }));
-    const [kBooks, pBooks] = await Promise.all([
-      batch("kalshi", ids.kalshi, errors), batch("polymarket", ids.polymarket, errors),
+    const [kBooks, pBooks, uBooks] = await Promise.all([
+      batch("kalshi", ids.kalshi, errors), batch("polymarket", ids.polymarket, errors), batch("polymarket_us", ids.polymarket_us, errors),
     ]);
-    const books = { kalshi: kBooks, polymarket: pBooks };
+    const books = { kalshi: kBooks, polymarket: pBooks, polymarket_us: uBooks };
     let evaluated = 0, candidates = 0, sent = 0;
     for (const pair of pairs) {
       const a = books[pair.a.venue].get(pair.a.marketId), b = books[pair.b.venue].get(pair.b.marketId);
@@ -193,7 +206,7 @@ async function main() {
     }
     for (const error of errors) console.error(`  ! ${error}`);
     console.log(`${new Date().toISOString()} evaluated=${evaluated}/${pairs.length} kalshi=${kBooks.size}/${ids.kalshi.length} ` +
-      `polymarket=${pBooks.size}/${ids.polymarket.length} candidates=${candidates} alerts=${sent} errors=${errors.length}`);
+      `polymarket=${pBooks.size}/${ids.polymarket.length} polymarket_us=${uBooks.size}/${ids.polymarket_us.length} candidates=${candidates} alerts=${sent} errors=${errors.length}`);
     if (opts.once) return;
     await sleep(Math.max(0, start + opts.intervalMs - Date.now()));
   } while (true);

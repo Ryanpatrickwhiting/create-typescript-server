@@ -164,6 +164,23 @@ test("an unused non-exhaustive venue cannot invalidate a safe prefix of the dept
   assert.equal(evaluateStructure(assumeListedWinner(s))!.contracts, 6);
 });
 
+test("restricting to exhaustive venues keeps the guarantee when a non-exhaustive venue is cheaper on one leg", () => {
+  const g = group(["a", "b"]);
+  g.exhaustive.kalshi = false;
+  // Kalshi is cheapest on bucket a (0.30 < 0.40), so the mixed walk uses it at once and has no guaranteed fill,
+  // yet the exhaustive venue's own asks sum to 0.40 + 0.50 = 0.90.
+  const buckets = [bucket("a", [[0.3, 10]], [[0.4, 5], [0.55, 5]]), bucket("b", [], [[0.5, 10]])];
+  assert.equal(evaluateStructure(bucketSetStructure(g, buckets)), null);
+  const safe = evaluateStructure(bucketSetStructure(g, buckets, { onlyExhaustive: true })!)!;
+  assert.equal(safe.contracts, 5);
+  near(safe.netProfit, 0.5);
+  assert.deepEqual(safe.legs.flatMap((l) => l.orders.map((o) => o.ref.venue)), ["polymarket", "polymarket"]);
+  assert.ok(safe.states.every((row) => row.excludedReason === undefined || row.name === NO_LISTED_BUCKET));
+  // A bucket quoted only on the non-exhaustive venue cannot be covered.
+  assert.equal(bucketSetStructure(g, [bucket("a", [[0.3, 10]], []), bucket("b", [], [[0.5, 10]])], { onlyExhaustive: true }) && "built", "built");
+  assert.equal(evaluateStructure(bucketSetStructure(g, [bucket("a", [[0.3, 10]], []), bucket("b", [], [[0.5, 10]])], { onlyExhaustive: true })!), null);
+});
+
 test("a general matrix uses its declared floor even when multiple legs pay in every state", () => {
   const s = pairStructure(pair(), "yesA_noB", quote("kalshi", [[0.8, 3]]), quote("polymarket", [], [[0.2, 3]]));
   s.states = [{ name: "both pay", payoffs: [1, 1] }];
