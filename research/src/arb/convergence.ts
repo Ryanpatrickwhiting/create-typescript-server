@@ -20,6 +20,7 @@ import { getDb, loadBars } from "../lib/db.js";
 import { PAIRS } from "../pairs/catalog.js";
 import { GAMMA_BASE, parseMarket } from "../venues/polymarket.js";
 import { fetchJson } from "../lib/http.js";
+import { polymarketTakerRateAt, POLYMARKET_FEE_CHANGE_TS } from "../venues/fees.js";
 import type { Bar } from "../types.js";
 
 const argv = process.argv;
@@ -31,7 +32,8 @@ const MAX = Number(arg("max", "1000"));
 const MAX_OPEN = Number(arg("maxOpen", "50"));
 
 const kFee = (p: number) => 0.07 * p * (1 - p);
-const pFee = (p: number) => 0.01 * p * (1 - p);
+/** Polymarket taker fee per contract at price p for a trade at time ts (the coefficient changed on 2026-11-20). */
+type PFee = (p: number, ts: number) => number;
 
 interface Print { ts: number; yesPx: number; provesBid: boolean; size: number }
 
@@ -55,7 +57,7 @@ interface Trade {
   days: number;
 }
 
-function simulate(prints: Print[], bars: Bar[], settle: number, target: (entryEdge: number) => number, allowExit: boolean, maxOpen: number): Trade[] {
+function simulate(prints: Print[], bars: Bar[], settle: number, target: (entryEdge: number) => number, allowExit: boolean, maxOpen: number, pFee: PFee): Trade[] {
   // Up to `maxOpen` concurrent positions. Each print's size is a shared budget: exits consume it first (oldest
   // position first), then a new entry may use what is left. Positions still open at the end are held to settlement.
   type Open = Trade & { kPx: number; pPx: number };
@@ -71,9 +73,9 @@ function simulate(prints: Print[], bars: Bar[], settle: number, target: (entryEd
       for (const o of open) {
         let pnl = -Infinity;
         if (o.longKalshi && !pr.provesBid)
-          pnl = q.bidLo - o.kPx + (o.pPx - pr.yesPx) - kFee(o.kPx) - pFee(o.pPx) - kFee(q.bidLo) - pFee(pr.yesPx);
+          pnl = q.bidLo - o.kPx + (o.pPx - pr.yesPx) - kFee(o.kPx) - pFee(o.pPx, o.entryTs) - kFee(q.bidLo) - pFee(pr.yesPx, pr.ts);
         else if (!o.longKalshi && pr.provesBid)
-          pnl = o.kPx - q.askHi + (pr.yesPx - o.pPx) - kFee(o.kPx) - pFee(o.pPx) - kFee(q.askHi) - pFee(pr.yesPx);
+          pnl = o.kPx - q.askHi + (pr.yesPx - o.pPx) - kFee(o.kPx) - pFee(o.pPx, o.entryTs) - kFee(q.askHi) - pFee(pr.yesPx, pr.ts);
         if (budget > 0 && pnl >= target(o.entryEdge)) {
           const qty = Math.min(o.size, budget);
           budget -= qty;
@@ -86,10 +88,10 @@ function simulate(prints: Print[], bars: Bar[], settle: number, target: (entryEd
     if (open.length >= maxOpen || budget <= 0) continue;
     const size = Math.min(budget, MAX);
     if (pr.provesBid) {
-      const e = pr.yesPx - q.askHi - kFee(q.askHi) - pFee(pr.yesPx);
+      const e = pr.yesPx - q.askHi - kFee(q.askHi) - pFee(pr.yesPx, pr.ts);
       if (e > THETA) open.push({ entryTs: pr.ts, exitTs: null, longKalshi: true, size, entryEdge: e, pnl: e, capital: 1 - e, days: (settle - pr.ts) / 86_400_000, kPx: q.askHi, pPx: pr.yesPx });
     } else {
-      const e = q.bidLo - pr.yesPx - kFee(q.bidLo) - pFee(pr.yesPx);
+      const e = q.bidLo - pr.yesPx - kFee(q.bidLo) - pFee(pr.yesPx, pr.ts);
       if (e > THETA) open.push({ entryTs: pr.ts, exitTs: null, longKalshi: false, size, entryEdge: e, pnl: e, capital: 1 - e, days: (settle - pr.ts) / 86_400_000, kPx: q.bidLo, pPx: pr.yesPx });
     }
   }
@@ -126,13 +128,19 @@ async function main() {
   log(`| bucket | policy | round trips | exited early | contracts | Σ P&L | median P&L/contract (¢) | median hold (h, early exits) | annualized on capital |`);
   log(`|---|---|---|---|---|---|---|---|---|`);
   const pairs = PAIRS.filter((p) => p.a.marketId.startsWith(EVENT) && p.b.venue === "polymarket");
+  const coverage = { first: Infinity, last: -Infinity };
   for (const p of pairs) {
     const rows = await fetchJson<Record<string, unknown>[]>(`${GAMMA_BASE}/markets?clob_token_ids=${p.b.marketId}`);
     const m = parseMarket(rows[0]);
     const settle = p.settlesAt;
+    const pFee: PFee = (price, ts) => polymarketTakerRateAt(m, ts) * price * (1 - price);
     const raw = db
       .prepare(`SELECT ts, token_id, side, price, size FROM trades WHERE venue='polymarket' AND token_id IN (?, ?) AND ts >= ? ORDER BY ts`)
       .all(m.yesTokenId!, m.noTokenId!, since) as { ts: number; token_id: string; side: string; price: number; size: number }[];
+    if (raw.length) {
+      coverage.first = Math.min(coverage.first, raw[0].ts);
+      coverage.last = Math.max(coverage.last, raw.at(-1)!.ts);
+    }
     if (!raw.length) {
       log(`| ${p.a.marketId.split("-").pop()} | — | no Polymarket trades stored (run scripts/confirm-gaps.ts --fetch) | | | | | | |`);
       continue;
@@ -149,12 +157,14 @@ async function main() {
       ["exit when P&L ≥ ½ entry edge", true, (e: number) => e / 2],
       ["exit when P&L ≥ 0", true, () => 0],
     ] as const) {
-      const s = summarize(simulate(prints, bars, settle, tgt, allow, MAX_OPEN));
+      const s = summarize(simulate(prints, bars, settle, tgt, allow, MAX_OPEN, pFee));
       log(`| ${label} | ${name} | ${s.n} | ${s.early} | ${s.contracts.toFixed(0)} | $${s.dollars.toFixed(0)} | ${Number.isFinite(s.medEdgeC) ? s.medEdgeC.toFixed(2) : "—"} | ${Number.isFinite(s.medHoldH) ? s.medHoldH.toFixed(1) : "—"} | ${Number.isFinite(s.annualized) ? (s.annualized * 100).toFixed(0) + "%" : "—"} |`);
     }
   }
   log();
-  log(`Caveats: assumes our order would have filled at the print's price instead of the actual taker (capacity is shared with competitors); Kalshi depth at the quote is unknown historically; legging risk inside the minute is not modelled; fee schedules are today's (Polymarket's economics-market fee started 2026-11-20 — earlier trades were cheaper, so this is conservative); capital needs funding on both venues simultaneously.`);
+  if (Number.isFinite(coverage.first)) log(`Polymarket trades stored for these buckets in the window run from ${new Date(coverage.first).toISOString()} to ${new Date(coverage.last).toISOString()}; nothing outside that range is covered.`);
+  log();
+  log(`Caveats: assumes our order would have filled at the print's price instead of the actual taker (capacity is shared with competitors); Kalshi depth at the quote is unknown historically; legging risk inside the minute is not modelled; fees are those in force at each trade (Polymarket's category rate before ${new Date(POLYMARKET_FEE_CHANGE_TS).toISOString()}, from the fee page archived 2026-11-03, and the market's live rate after; Kalshi 0.07·p(1−p) before cent rounding); capital needs funding on both venues simultaneously.`);
   writeFileSync(new URL(`../../reports/convergence-${EVENT}-open${MAX_OPEN}.md`, import.meta.url), lines.join("\n") + "\n");
 }
 

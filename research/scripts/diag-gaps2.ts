@@ -1,6 +1,9 @@
 // When did the indicative H25 "edges" occur? Cluster into episodes and show the biggest.
 import { loadBars } from "../src/lib/db.js";
 import { alignAsOf } from "../src/stats/align.js";
+import { POLYMARKET_FEE_CHANGE_TS } from "../src/venues/fees.js";
+// Polymarket economics taker coefficient: 0.05 until 2026-11-20 23:59 UTC, 0.01 after (see fees.ts).
+const pRate = (ts: number) => (ts < POLYMARKET_FEE_CHANGE_TS ? 0.05 : 0.01);
 const K = "kalshi:KXFEDDECISION-26DEC-H25";
 const P = process.argv[2];
 const from = Date.now() - 60 * 86400e3;
@@ -12,8 +15,8 @@ const byMonthDay = new Map<string, number>();
 for (let i = 0; i < fr.ts.length; i++) {
   const kb = fr.cols.bid[i], ka = fr.cols.ask[i], pp = fr.cols.poly[i];
   if (!(kb > 0 && ka < 1 && pp > 0 && pp < 1)) continue;
-  const e1 = kb - (pp + 0.001) - 0.07 * kb * (1 - kb) - 0.01 * pp * (1 - pp);
-  const e2 = pp - 0.001 - ka - 0.07 * ka * (1 - ka) - 0.01 * pp * (1 - pp);
+  const e1 = kb - (pp + 0.001) - 0.07 * kb * (1 - kb) - pRate(fr.ts[i]) * pp * (1 - pp);
+  const e2 = pp - 0.001 - ka - 0.07 * ka * (1 - ka) - pRate(fr.ts[i]) * pp * (1 - pp);
   const e = Math.max(e1, e2);
   if (e > 0) {
     const d = new Date(fr.ts[i]).toISOString().slice(0, 10);

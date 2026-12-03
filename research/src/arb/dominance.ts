@@ -1,6 +1,7 @@
 import type { PairGroup } from "../pairs/catalog.js";
 import type { BinaryBook, ContractPair, ContractRef, FeeModel, Venue } from "../types.js";
-import { buyLadder, LadderWalker, round6, sidesFor, type ArbOptions, type Direction } from "./engine.js";
+import { buyLadder, LadderWalker, pairInverted, round6, sidesFor, type ArbOptions, type Direction } from "./engine.js";
+import { orderFee } from "../venues/fees.js";
 
 type Side = "YES" | "NO";
 type Payout = 0 | 1;
@@ -48,7 +49,7 @@ function pairMatrix(pair: ContractPair, a: Quote, b: Quote, sideA: Side, sideB: 
   const states: PayoffState[] = [];
   for (const resultA of ["YES", "NO"] as const) {
     for (const resultB of ["YES", "NO"] as const) {
-      const consistent = pair.b.inverted ? resultA !== resultB : resultA === resultB;
+      const consistent = pairInverted(pair) ? resultA !== resultB : resultA === resultB;
       if (!implication && !consistent) continue;
       const impossible = implication && (implication.implies === "a_implies_b"
         ? resultA === "YES" && resultB === "NO"
@@ -70,7 +71,7 @@ function pairMatrix(pair: ContractPair, a: Quote, b: Quote, sideA: Side, sideB: 
 }
 
 export function pairStructure(pair: ContractPair, direction: Direction, a: Quote, b: Quote): Structure {
-  const sides = sidesFor(direction, !!pair.b.inverted);
+  const sides = sidesFor(direction, pairInverted(pair));
   return pairMatrix(pair, a, b, sides.a, sides.b);
 }
 
@@ -103,7 +104,7 @@ export function bucketSetStructure(group: PairGroup, buckets: BucketQuotes[], op
     return bucket;
   });
   const legs = members.map(({ pair, a, b }) => {
-    let sources: Source[] = [{ ...a, ref: pair.a, side: "YES" }, { ...b, ref: pair.b, side: pair.b.inverted ? "NO" : "YES" }];
+    let sources: Source[] = [{ ...a, ref: pair.a, side: "YES" }, { ...b, ref: pair.b, side: pairInverted(pair) ? "NO" : "YES" }];
     if (opts.onlyExhaustive) sources = sources.filter((s) => group.exhaustive[s.ref.venue] === true);
     // Stable tie break: prefer a venue that covers off-grid outcomes at the same price.
     sources.sort((x, y) => Number(group.exhaustive[y.ref.venue] === true) - Number(group.exhaustive[x.ref.venue] === true));
@@ -205,7 +206,7 @@ export function evaluateStructure(structure: Structure, opts: Pick<ArbOptions, "
 
     const premiums = orders.map((leg) => leg.reduce((sum, { walk }) => sum + walk.cost, 0));
     const orderFees = orders.map((leg) => leg.map(({ source, walk }) =>
-      walk.filled > 0 ? source.fee.fee(walk.cost / walk.filled, walk.filled, "taker") : 0));
+      walk.filled > 0 ? orderFee(source.fee, walk.fills()) : 0));
     const fees = orderFees.flat().reduce((sum, fee) => sum + fee, 0);
     const profitAt = (payoff: number) => premiums.reduce((rest, cost) => rest - cost, payoff) - fees;
     const netProfit = profitAt(floor * contracts);

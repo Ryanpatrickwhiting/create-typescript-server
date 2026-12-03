@@ -165,3 +165,43 @@ test("polymarket US fees: Θ × C × p × (1−p) per scenario; makers free", ()
   assert.ok(Math.abs(polymarketUsFeeModel("api-rebate").fee(0.5, 100, "taker") - 0.52125) < 1e-12);
   assert.ok(Math.abs(polymarketUsFeeModel("app-tier1").fee(0.94, 1000, "taker") - 0.11 * 1000 * 0.94 * 0.06) < 1e-9);
 });
+
+// Regression tests for the findings of the 2026-12-03 independent review (reports/review-engine-fees.md).
+test("ceilCents rounds up anything measurably above a whole cent, and still absorbs float noise", async () => {
+  assert.equal(ceilCents(0.07 * 100 * 0.25), 1.75); // 1.7500000000000002 in floats
+  assert.equal(ceilCents(0.0100004), 0.02);
+  assert.equal(ceilCents(0.0000004), 0.01);
+  assert.equal(ceilCents(0), 0);
+});
+
+test("fee models never return a negative fee for an out-of-range price", () => {
+  const k = kalshiFeeModel({ feeType: "quadratic", feeMultiplier: 1 });
+  const p = polymarketFeeModel({ feesEnabled: true, feeSchedule: { rate: 0.01, exponent: 1, takerOnly: true, rebateRate: 0 } });
+  for (const price of [-0.05, 1.05]) {
+    assert.equal(k.fee(price, 100, "taker"), 0);
+    assert.equal(p.fee(price, 100, "taker"), 0);
+    assert.equal(polymarketUsFeeModel().fee(price, 100, "taker"), 0);
+  }
+});
+
+test("order fee: each fill at its own price; Kalshi rounds once per order", async () => {
+  const { orderFee } = await import("./fees.js");
+  const k = kalshiFeeModel({ feeType: "quadratic", feeMultiplier: 1 });
+  const fills = [{ price: 0.15, size: 100 }, { price: 0.488, size: 100 }];
+  // 0.07 × 100 × (0.15 × 0.85 + 0.488 × 0.512) = 0.8925 + 1.748992 = 2.641492 → $2.65 (not $0.90 + $1.75).
+  assert.equal(orderFee(k, fills), 2.65);
+  assert.equal(k.fee(0.319, 200, "taker"), 3.05); // the same order charged at its average price
+  const p = polymarketFeeModel({ feesEnabled: true, feeSchedule: { rate: 0.01, exponent: 1, takerOnly: true, rebateRate: 0 } });
+  assert.ok(Math.abs(orderFee(p, fills) - (0.1275 + 0.24986)) < 1e-9);
+  // A model without a per-fill rule falls back to the average price.
+  assert.equal(orderFee({ venue: "kalshi", fee: (price, c) => price * c, notes: "" }, fills), 0.319 * 200);
+});
+
+test("polymarket historical taker rate: economics 0.05 before 2026-11-20 23:59 UTC, the live rate after", async () => {
+  const { polymarketTakerRateAt, POLYMARKET_FEE_CHANGE_TS } = await import("./fees.js");
+  const m = { feesEnabled: true, feeType: "economics_fees", feeSchedule: { rate: 0.01, exponent: 1, takerOnly: true, rebateRate: 0.25 } };
+  assert.equal(polymarketTakerRateAt(m, POLYMARKET_FEE_CHANGE_TS - 1), 0.05);
+  assert.equal(polymarketTakerRateAt(m, POLYMARKET_FEE_CHANGE_TS), 0.01);
+  assert.equal(polymarketTakerRateAt({ ...m, feesEnabled: false }, 0), 0);
+  assert.throws(() => polymarketTakerRateAt({ ...m, feeType: "something_new" }, 0), /no pre-2026-11-20/);
+});

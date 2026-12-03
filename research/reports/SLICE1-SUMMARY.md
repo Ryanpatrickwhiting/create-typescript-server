@@ -3,11 +3,21 @@
 *Generated 2026-12-01 from 60 days of real data (2026-10-02 → 2026-12-01). Read-only research; no orders placed.*
 Detail: [`fed-slice.md`](fed-slice.md) · [`trade-confirmed-edges-KXFEDDECISION-26DEC-strict.md`](trade-confirmed-edges-KXFEDDECISION-26DEC-strict.md) · [`fed-events.md`](fed-events.md) · [`pair-catalog.md`](pair-catalog.md)
 
+> **Correction, 2026-12-03.** An independent review ([`review-engine-fees.md`](review-engine-fees.md)) found that the
+> trade-confirmed edges and the convergence backtest below had charged Polymarket's taker fee at today's 0.01 for the
+> whole 60 days. Polymarket's own fee page, as archived on 2026-11-03, shows Economics markets at **0.05 until
+> 2026-11-20 23:59 UTC**; the cut to 0.01 came then. The first version of this report had it the wrong way round
+> ("earlier trades were cheaper"). The numbers in sections 1 and "Round 2" are now the corrected ones, re-run on the
+> same trades (2026-10-02 23:24 to 2026-12-01 22:52 UTC), and each place says what it replaced. In short: the
+> confirmed edge falls from about $33k to about $23k, four fifths of it sits in the 11 days after the fee cut, and
+> the "about 100% annualized" early-exit result on Hike 25 does not survive (it is 7–10%). The lead-lag results
+> (section 2), the BTC slice and the order-book results from 2026-12-01 onward do not depend on this fee.
+
 ## Bottom line
 
 | Question | Answer | Confidence |
 |---|---|---|
-| Real cross-venue arbitrage between Kalshi and Polymarket on the Dec FOMC buckets? | **Yes, historically — small per contract, persistent, and confirmed by actual Polymarket taker fills.** ~23–28% of Polymarket prints in the three liquid buckets crossed Kalshi's quote by more than both venues' taker fees. Right now (live books, ~20 min of snapshots) it is essentially closed: one bucket shows a 0.4¢ gross edge worth ≈ $0.19 net. | Medium-high that the dislocations existed; low on how much *size* a new entrant could have taken (Kalshi historical depth is unknown). |
+| Real cross-venue arbitrage between Kalshi and Polymarket on the Dec FOMC buckets? | **Yes, historically — small per contract and confirmed by actual Polymarket taker fills, but mostly since Polymarket cut its fee on 2026-11-20.** 19–24% of Polymarket prints in the three liquid buckets crossed Kalshi's quote by more than both venues' taker fees (corrected; was 23–28%). Across all five buckets that is about 5% of prints before the fee cut and 30% in the 11 days after it. Right now (live books, ~20 min of snapshots) it is essentially closed: one bucket shows a 0.4¢ gross edge worth ≈ $0.19 net. | Medium-high that the dislocations existed; low on how much *size* a new entrant could have taken (Kalshi historical depth is unknown). |
 | Do prediction markets lead 2y Treasury futures? | **No.** Kalshi/Polymarket → ZT Granger p = 0.1–0.8, out-of-sample forecast gain ≤ 0. | High (n ≈ 10,700 five-minute obs; several lag orders). |
 | Do Treasury futures lead prediction markets? | **Yes, ZT=F leads Kalshi's implied rate path by 5–30 min.** Survives Holm correction across 50 tests (p_Holm = 6×10⁻⁶ at 6 lags) and holds out-of-sample (OOS p = 0.002, OOS ΔR² = +0.85%). Weaker and not robust for Polymarket. | Medium-high for existence; the effect is small (ΔR² < 1%). Untested whether it's tradable after Kalshi's 1¢ tick + fees. |
 | Which prediction venue discovers price first? | **Shared, Polymarket slightly larger.** Gonzalo–Granger share for Kalshi ≈ 0.38–0.43 (95% CI ≈ 0.28–0.50 at 1 min), Hasbrouck IS bounds straddle 0.5. Around data releases, Kalshi reacted first in 5 of 6 events at 1-min resolution (median 2 min), p = 0.06 unadjusted — not significant after correction. | Medium. Gaps between the venues close slowly: half-life ≈ 3.5 hours. |
@@ -16,19 +26,21 @@ Detail: [`fed-slice.md`](fed-slice.md) · [`trade-confirmed-edges-KXFEDDECISION-
 
 **Method.** Contracts matched bucket-by-bucket (`pair-catalog.md` lists the resolution differences: Polymarket rounds off-grid moves *up* to 25 bp, Kalshi has no off-grid rule; a postponed meeting resolves Kalshi to "maintain" immediately but Polymarket waits; Kalshi halts at 1:59 pm ET, Polymarket keeps trading; Polymarket settles through UMA, which can take hours to days). None are rated "identical"; all five Dec buckets are "equivalent with caveats" where the caveat states have tiny probability.
 
-**Trade-confirmed historical edges** (strict mode — a Kalshi candle must exist in the same minute as the Polymarket trade, and the edge must hold against the Kalshi quote at both neighbouring minute closes; fees: Kalshi 0.07·p(1−p), Polymarket 0.01·p(1−p) per contract):
+**Trade-confirmed historical edges** (corrected 2026-12-03; strict mode — a Kalshi minute-candle close within 60 s on each side of the Polymarket trade, and the edge must hold against both; fees: Kalshi 0.07·p(1−p), Polymarket 0.05·p(1−p) until 2026-11-20 23:59 UTC and 0.01·p(1−p) after, per contract):
 
 | bucket | Polymarket prints | prints with net edge > 0 | contracts in those prints | Σ net edge | median edge | median annualized (hold to settlement) |
 |---|---|---|---|---|---|---|
-| Hike 25 bp | 21,557 | 28.2% | 1.85 M | $12.6k | 0.56¢ | **21%** |
-| No change | 23,318 | 23.3% | 3.10 M | $13.1k | 0.57¢ | 7% |
-| Hike 50+ bp | 17,591 | 28.1% | 2.11 M | $7.6k | 0.55¢ | 8% |
-| Cut 25 bp | 9,776 | 1.0% | 39 k | $0.1k | 0.22¢ | 3% |
+| Hike 25 bp | 21,557 | 24.3% | 1.44 M | $9.4k | 0.56¢ | **21%** |
+| No change | 23,318 | 18.8% | 2.01 M | $8.9k | 0.57¢ | 11% |
+| Hike 50+ bp | 17,591 | 23.3% | 1.20 M | $4.8k | 0.55¢ | 14% |
+| Cut 25 bp | 9,776 | 0.2% | 13 k | $31 | 0.30¢ | 3% |
 | Cut 50+ bp | 9,016 | 0% | — | — | — | — |
 
+Before the fee cut (43,188 prints over 49 days): 2,203 prints with a net edge, 1.33 M contracts, $4.9k. After it (38,070 prints over 11 days): 11,537 prints, 3.35 M contracts, $18.2k. The first version of this table (0.01 throughout, and a Kalshi quote of any age before the trade) read: Hike 25 28.2% / $12.6k, No change 23.3% / $13.1k, Hike 50+ 28.1% / $7.6k, Cut 25 1.0% / $0.1k.
+
 Interpretation:
-- The ~$33k of net edge over 60 days is an **upper bound on what was available at those prints**, and it was all taken by someone. Large edges cluster around data releases: e.g. CPI on 2026-11-10 13:31 UTC, a 5.7¢ gross gap with Kalshi at 0.79/0.80 vs Polymarket printing 0.87. Long-lived 2–4¢ gaps also persisted for hours on 2026-10-08, 10-19/20 and 10-24.
-- Held to settlement, a 0.5¢ edge on about $1 of capital is a thin return. Only the Hike-25 bucket's edges typically beat T-bills on an annualized basis. The better use of the slow convergence (3.5 h half-life) is probably to **enter wide and exit both legs when the gap closes**. That pays fees twice, and I haven't tested it yet.
+- The ~$23k of net edge over 60 days (corrected from ~$33k) is an **upper bound on what was available at those prints**: Kalshi's size at the quote is unknown and several prints can sit on one Kalshi quote. It was all taken by someone. Large edges cluster around data releases: e.g. CPI on 2026-11-10 13:31 UTC, a 5.7¢ gross gap with Kalshi at 0.79/0.80 vs Polymarket printing 0.87. Long-lived 2–4¢ gaps also persisted for hours on 2026-10-08, 10-19/20 and 10-24.
+- Held to settlement, a 0.5¢ edge on about $1 of capital is a thin return. The Hike-25 bucket's edges have a median of 21% annualized; No change and Hike 50+ are at 11–14%, a little above T-bills. The other use of the slow convergence (3.5 h half-life) is to **enter wide and exit both legs when the gap closes**. That pays fees twice; it is tested in "Round 2" below and adds little.
 - **Not modelled:**
   - Kalshi's historical depth at the quote.
   - Latency, and the risk of being filled on only one leg.
@@ -63,19 +75,20 @@ Interpretation:
 
 | bucket | Σ P&L over 60 days | annualized on capital, hold to settlement | annualized, exit early once both legs lock in ≥ ½ the entry edge |
 |---|---|---|---|
-| Hike 25 bp | ≈ $3.6–3.7k | 17% | 24% |
-| Hike 50+ bp | ≈ $2.1–2.2k | 13% | 22% |
-| No change | ≈ $2.5–2.8k | 10% | 11% |
+| Hike 25 bp | ≈ $3.1–3.2k | 17% | 20% |
+| Hike 50+ bp | ≈ $1.9–2.1k | 14% | 19% |
+| No change | ≈ $2.2–2.4k | 10% | 10% |
 
-- **With few positions** (1–20 concurrent): returns per dollar are much higher, about 100% annualized on Hike 25 bp, because capital comes back in roughly 2–4 days. Total dollars are small, though: $50–380.
-- **Takeaway:** the edge is real and repeatable but **capacity-limited**. On this one meeting it is roughly $3–9k per 60 days across the three liquid buckets, at taker-print size, competing with whoever actually took those prints.
+  (Corrected 2026-12-03 for the Polymarket fee before Nov 20. The first version read $3.6–3.7k / 17% / 24%, $2.1–2.2k / 13% / 22% and $2.5–2.8k / 10% / 11%.)
+- **With few positions** (1–20 concurrent): the first version reported about 100% annualized on Hike 25 bp. **That was an artifact of the understated fee.** Corrected, Hike 25 makes 7–10% annualized on $4–35 of P&L; Hike 50+ 24–40% on $12–159; No change 6–31% on $18–49. These are a handful of round trips each and the totals are tens of dollars.
+- **Takeaway:** the edge is real but **capacity-limited**, and early exit adds only a few points of annualized return. On this one meeting it is roughly $2–8k per 60 days across the three liquid buckets, at taker-print size, competing with whoever actually took those prints.
 
 **Is "ZT leads Kalshi" tradable?** No (`zt-signal.md`). After large ZT moves (2–4σ over 5 min, σ from the trailing 5 days), the Kalshi contract does drift the predicted way: +0.3 to +0.7¢ gross over 30–60 min at 3–4σ. But a Kalshi round trip costs about 3.3¢ (1¢ minimum spread plus 2 × 0.07·p(1−p) in fees). The best variant still loses 2.2¢ per contract, consistently in both halves of the window.
 
 **January 2027 FOMC** (`trade-confirmed-edges-KXFEDDECISION-27JAN-strict.md`, `convergence-KXFEDDECISION-27JAN-open100000.md`):
-- Only 4–11% of Polymarket prints crossed Kalshi net of fees, but the median edge was larger (1.1–1.3¢ on No change and Hike 25).
-- About $2k of edge in total over 60 days across the five buckets.
-- Held to settlement (about 57 days out) it annualizes to about 9%. Early exit lifts Hike 25 to 44% annualized, on about $300 of P&L.
+- Only 1–6% of Polymarket prints crossed Kalshi net of fees, but the median edge was larger (1.2–2.0¢ on No change and Hike 25). (Corrected; was 4–11% and 1.1–1.3¢.)
+- About $0.9k of edge in total over 60 days across the five buckets (corrected from about $2k).
+- Held to settlement (about 57 days out) it annualizes to 7–10%. Early exit lifts Hike 25 to 20% annualized, on about $190 of P&L (corrected from 44% on about $300).
 
 **Collector:** now uses Kalshi's batch order-book endpoint. A full cycle (77 Kalshi + 74 Polymarket books) takes about 0.3 s instead of about 9 s, so cross-venue snapshots are within about 0.6 s of each other.
 

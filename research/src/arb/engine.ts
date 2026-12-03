@@ -16,6 +16,7 @@
  *  - deposit/withdrawal costs and transfer time between venues; position limits; KYC/jurisdiction.
  */
 import type { BinaryBook, ContractPair, FeeModel, Level } from "../types.js";
+import { orderFee } from "../venues/fees.js";
 
 export type Direction = "yesA_noB" | "noA_yesB";
 
@@ -69,6 +70,7 @@ export const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
 export class LadderWalker {
   private i = 0;
   private usedAtLevel = 0;
+  private readonly taken: number[] = [];
   filled = 0;
   cost = 0;
   constructor(private readonly ladder: Level[]) {}
@@ -88,6 +90,7 @@ export class LadderWalker {
       if (!l) throw new Error("ladder exhausted");
       const q = Math.min(left, l.size - this.usedAtLevel);
       this.cost += q * l.price;
+      this.taken[this.i] = (this.taken[this.i] ?? 0) + q;
       this.usedAtLevel += q;
       this.filled += q;
       left -= q;
@@ -100,7 +103,14 @@ export class LadderWalker {
   levelsUsed(): number {
     return this.i + (this.usedAtLevel > 0 ? 1 : 0);
   }
+  /** What has been bought so far, one entry per price level touched. */
+  fills(): Level[] {
+    return this.taken.map((size, k) => ({ price: this.ladder[k].price, size }));
+  }
 }
+
+/** True when YES on one leg corresponds to NO on the other (exactly one of the two refs is marked inverted). */
+export const pairInverted = (pair: ContractPair): boolean => Boolean(pair.a.inverted) !== Boolean(pair.b.inverted);
 
 export function sidesFor(direction: Direction, bInverted: boolean): { a: "YES" | "NO"; b: "YES" | "NO" } {
   const a: "YES" | "NO" = direction === "yesA_noB" ? "YES" : "NO";
@@ -120,7 +130,7 @@ export function evaluateDirection(
   opts: ArbOptions = {},
 ): ArbFill | null {
   const { maxContracts = Infinity, step = Infinity } = opts;
-  const sides = sidesFor(direction, !!pair.b.inverted);
+  const sides = sidesFor(direction, pairInverted(pair));
   const wa = new LadderWalker(buyLadder(bookA, sides.a));
   const wb = new LadderWalker(buyLadder(bookB, sides.b));
   const pa0 = wa.nextPrice();
@@ -131,8 +141,9 @@ export function evaluateDirection(
 
   // Walk both books in chunks (whole price levels by default, or `step` contracts) while the marginal gross edge
   // 1 − pa − pb is positive; keep the cumulative size with the highest net profit after fees. Fees are evaluated on
-  // the cumulative fill at its VWAP (venues like Kalshi round fees per order, so profit can dip and recover — we
-  // therefore never stop early on a non-improving chunk, only when the gross edge is gone or size is capped).
+  // the cumulative fill, each price level charged at its own price as the venues do (Kalshi rounds per order, so
+  // profit can dip and recover — we therefore never stop early on a non-improving chunk, only when the gross edge
+  // is gone or size is capped).
   let best: { n: number; costA: number; costB: number; fees: number; profit: number; levelsA: number; levelsB: number } | null = null;
   let n = 0;
   while (n < maxContracts) {
@@ -140,11 +151,11 @@ export function evaluateDirection(
     if (avail <= 1e-9) break;
     const pa = wa.nextPrice()!;
     const pb = wb.nextPrice()!;
-    if (1 - pa - pb <= 0) break; // marginal gross edge gone
+    if (round6(1 - pa - pb) <= 0) break; // marginal gross edge gone (rounded: 1 − 0.43 − 0.57 is 1e-16 in floats)
     wa.take(avail);
     wb.take(avail);
     n += avail;
-    const fees = feeA.fee(wa.cost / n, n, "taker") + feeB.fee(wb.cost / n, n, "taker");
+    const fees = orderFee(feeA, wa.fills()) + orderFee(feeB, wb.fills());
     const profit = n - wa.cost - wb.cost - fees;
     if (profit > 0 && (!best || profit > best.profit)) {
       best = { n, costA: wa.cost, costB: wb.cost, fees, profit, levelsA: wa.levelsUsed(), levelsB: wb.levelsUsed() };
@@ -197,7 +208,7 @@ export function findArb(
 export function topOfBookEdges(pair: ContractPair, bookA: BinaryBook, bookB: BinaryBook): Record<Direction, number | null> {
   const res = {} as Record<Direction, number | null>;
   for (const d of ["yesA_noB", "noA_yesB"] as const) {
-    const s = sidesFor(d, !!pair.b.inverted);
+    const s = sidesFor(d, pairInverted(pair));
     const pa = buyLadder(bookA, s.a)[0]?.price;
     const pb = buyLadder(bookB, s.b)[0]?.price;
     res[d] = pa === undefined || pb === undefined ? null : round6(1 - pa - pb);
@@ -209,17 +220,25 @@ export function topOfBookEdges(pair: ContractPair, bookA: BinaryBook, bookB: Bin
  * Bucket-set arbitrage across an exhaustive, mutually exclusive set of outcomes (e.g. all FOMC decision buckets),
  * possibly mixing venues per bucket: buying YES on every bucket pays exactly $1. If the cheapest asks sum to < $1
  * after fees, that's an arb — but ONLY if both venues' bucket definitions partition outcomes identically.
- * Top-of-book only, with size = min displayed size across the chosen legs.
+ * Top-of-book only, with size = min displayed size across the chosen legs. Per bucket the venue with the lowest
+ * ask INCLUDING its taker fee is chosen. Returns null for an empty set, a bucket with no ask, or books further
+ * apart in time than maxSkewMs. scan.ts now uses the depth-walking evaluator in dominance.ts instead.
  */
 export function bucketSetYesArb(
   buckets: { label: string; options: { book: BinaryBook; fee: FeeModel }[] }[],
+  opts: { maxSkewMs?: number } = {},
 ): { sumAsk: number; fees: number; contracts: number; netPerContract: number; choice: { label: string; venue: string; ask: number }[] } | null {
-  const choice: { label: string; venue: string; ask: number; size: number; fee: FeeModel }[] = [];
+  if (!buckets.length) return null;
+  const stamps = buckets.flatMap((b) => b.options.map((o) => o.book.ts));
+  if (stamps.length && Math.max(...stamps) - Math.min(...stamps) > (opts.maxSkewMs ?? 10_000)) return null;
+  const choice: { label: string; venue: string; ask: number; allIn: number; size: number; fee: FeeModel }[] = [];
   for (const b of buckets) {
     let best: (typeof choice)[number] | null = null;
     for (const o of b.options) {
       const top = buyLadder(o.book, "YES")[0];
-      if (top && (!best || top.price < best.ask)) best = { label: b.label, venue: o.book.venue, ask: top.price, size: top.size, fee: o.fee };
+      if (!top) continue;
+      const allIn = top.price + o.fee.fee(top.price, top.size, "taker") / top.size;
+      if (!best || allIn < best.allIn) best = { label: b.label, venue: o.book.venue, ask: top.price, allIn, size: top.size, fee: o.fee };
     }
     if (!best) return null;
     choice.push(best);

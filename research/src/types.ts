@@ -82,6 +82,11 @@ export interface ContractPair {
 export interface FeeModel {
   venue: Venue;
   fee(price: number, contracts: number, role: "taker" | "maker"): number;
+  /**
+   * Fee for ONE order filled at several prices. Venues charge every fill at its own price, so this is the sum over
+   * fills (rounded once per order where the venue rounds), not the fee at the order's average price.
+   */
+  feeOfFills?(fills: readonly Level[], role: "taker" | "maker"): number;
   /** Human-readable source/assumptions. */
   notes: string;
 }

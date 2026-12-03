@@ -47,6 +47,22 @@
  *   credit, not a lower charge at the fill. Rounding of the fee is UNVERIFIED, so no rounding is applied.
  *   The default scenario is therefore the full API coefficient with no rebate (the conservative choice).
  *
+ * RE-CHECKED 2026-12-03 against the venues' own pages, fetched directly (docs.kalshi.com/getting_started/fee_rounding.md,
+ * docs.polymarket.com/trading/fees.md and changelog/predictions.md), after an independent review
+ * (reports/review-engine-fees.md):
+ *   - Both venues charge EVERY FILL at its own price (Kalshi: trade fee per fill, rounded up to $0.000001, plus a
+ *     per-order rounding accumulator; Polymarket: fee applied at match time). An order that walks several price
+ *     levels therefore pays the sum of per-level fees, which is LOWER than the fee at its average price because
+ *     p(1−p) is concave. FeeModel.feeOfFills / orderFee implement this; fee() remains the single-price fee.
+ *   - Kalshi balances of DIRECT members (accounts opened on kalshi.com, including their API keys) are aligned to
+ *     $0.0001, of non-direct (FCM-cleared) members to $0.01. We keep rounding the order's fee up to the cent, so
+ *     a direct member's fee is overstated by up to $0.01 per order (conservative).
+ *   - Kalshi events can override their series' fee (GET /events/fee_changes, public). The endpoint returned no
+ *     overrides at all on 2026-12-03, so none apply to the catalog; this is not re-checked automatically.
+ *   - Polymarket.com category coefficients before 2026-11-20 23:59 UTC were HIGHER for Economics (0.05) and Crypto
+ *     (0.07) than today's 0.01 (fee page as archived 2026-11-03). Anything priced on trades before that time must
+ *     use polymarketTakerRateAt, not the live feeSchedule. Phase 1 assumed the opposite; see the review report.
+ *
  * DEPOSITS / WITHDRAWALS / SETTLEMENT (secondary sources unless noted; not modelled in FeeModel):
  *   Kalshi: ACH deposits/withdrawals free; debit-card deposits ~2% fee; some sources cite a $2 withdrawal fee for
  *     card/instant methods [UNVERIFIED]. New deposits may be held 3–30 days. Settlement observed via API: market
@@ -57,7 +73,7 @@
  *     Observed via Gamma: Oct-2025 Fed decision markets (FOMC statement 18:00Z) had closedTime 21:15–21:19Z, one
  *     bucket 2025-10-31 03:33Z. Winning shares must then be redeemed on-chain.
  */
-import type { FeeModel } from "../types.js";
+import type { FeeModel, Level } from "../types.js";
 import type { KalshiSeries } from "./kalshi.js";
 import type { PolymarketMarket } from "./polymarket.js";
 
@@ -77,14 +93,33 @@ export const FEE_SOURCES: string[] = [
 export const KALSHI_TAKER_COEF = 0.07;
 export const KALSHI_MAKER_COEF = 0.0175;
 
-/** Round up to the cent, guarding against float noise (e.g. 1.7500000000000002 → 1.75, not 1.76). */
+/**
+ * Round up to the cent, guarding against float noise (e.g. 1.7500000000000002 → 1.75, not 1.76). The tolerance is
+ * one billionth of a dollar, so a fee a fraction of a micro-dollar above a whole cent still rounds UP.
+ */
 export function ceilCents(x: number): number {
-  return Math.ceil(Math.round(x * 1e6) / 1e4) / 100;
+  return x > 0 ? Math.ceil(x * 100 - 1e-7) / 100 : 0;
+}
+
+/** Prices outside [0, 1] are not tradable prices; clamp so p(1−p) can never go negative. */
+const unitPrice = (p: number) => Math.min(1, Math.max(0, p));
+
+/**
+ * Fee for one order given its fills. Uses the venue's per-fill rule when the model has one, otherwise the fee at the
+ * order's average price (which overstates a p(1−p) fee when the fills are at different prices).
+ */
+export function orderFee(model: FeeModel, fills: readonly Level[], role: "taker" | "maker" = "taker"): number {
+  const live = fills.filter((f) => f.size > 0);
+  if (!live.length) return 0;
+  if (model.feeOfFills) return model.feeOfFills(live, role);
+  const n = live.reduce((s, f) => s + f.size, 0);
+  return model.fee(live.reduce((s, f) => s + f.size * f.price, 0) / n, n, role);
 }
 
 /** Unrounded Kalshi fee for C contracts at price P. */
 export function kalshiRawFee(price: number, contracts: number, role: "taker" | "maker", feeType = "quadratic_with_maker_fees", multiplier = 1): number {
-  const pq = price * (1 - price);
+  const p = unitPrice(price);
+  const pq = p * (1 - p);
   const taker = multiplier * KALSHI_TAKER_COEF * contracts * pq;
   if (role === "taker") return taker;
   if (feeType === "quadratic_with_maker_fees") return multiplier * KALSHI_MAKER_COEF * contracts * pq;
@@ -101,6 +136,9 @@ export function kalshiFeeModel(series: Pick<KalshiSeries, "feeType" | "feeMultip
     fee(price, contracts, role) {
       if (contracts <= 0) return 0;
       return ceilCents(kalshiRawFee(price, contracts, role, feeType, feeMultiplier));
+    },
+    feeOfFills(fills, role) {
+      return ceilCents(fills.reduce((s, f) => s + (f.size > 0 ? kalshiRawFee(f.price, f.size, role, feeType, feeMultiplier) : 0), 0));
     },
     notes:
       `Kalshi ${series.ticker ?? ""} fee_type=${feeType} fee_multiplier=${feeMultiplier}: taker = ceil_cent(${feeMultiplier}×0.07×C×P×(1−P)); ` +
@@ -132,7 +170,10 @@ export function polymarketUsFeeModel(scenario: PolymarketUsFeeScenario = "api"):
     venue: "polymarket_us",
     fee(price, contracts, role) {
       if (contracts <= 0 || role === "maker") return 0;
-      return coef * contracts * price * (1 - price);
+      return coef * contracts * unitPrice(price) * (1 - unitPrice(price));
+    },
+    feeOfFills(fills, role) {
+      return fills.reduce((s, f) => s + this.fee(f.price, f.size, role), 0);
     },
     notes: `Polymarket US taker fee = ${coef} × C × p × (1−p) (scenario '${scenario}'); makers pay 0. Fee rounding UNVERIFIED (none applied).`,
   };
@@ -153,11 +194,44 @@ export function polymarketFeeModel(market: Pick<PolymarketMarket, "feesEnabled" 
     fee(price, contracts, role) {
       if (contracts <= 0) return 0;
       if (role === "maker" && takerOnly) return 0;
-      return round5(contracts * rate * Math.pow(price * (1 - price), exponent));
+      return round5(contracts * rate * Math.pow(unitPrice(price) * (1 - unitPrice(price)), exponent));
+    },
+    feeOfFills(fills, role) {
+      return fills.reduce((s, f) => s + this.fee(f.price, f.size, role), 0);
     },
     notes:
       `Polymarket taker fee = C × ${rate} × (p(1−p))^${exponent}, rounded to 5 decimals; makers ${takerOnly ? "pay 0" : "charged same (takerOnly=false)"}. ` +
       `Documented formula is C × feeRate × p × (1−p) (exponent 1)${exponent === 1 ? "" : "; exponent≠1 handling is UNVERIFIED"}. ` +
       "Rebates ignored. Rounding mode and fee currency (shares vs USDC) UNVERIFIED.",
   };
+}
+
+/** Polymarket.com changed its category taker coefficients at this instant (changelog entry of 2026-11-20). */
+export const POLYMARKET_FEE_CHANGE_TS = Date.UTC(2026, 10, 20, 23, 59);
+
+/**
+ * Taker coefficients BEFORE that change, by category, from docs.polymarket.com/trading/fees.md as archived on
+ * 2026-11-03 (web.archive.org/web/20261103220623). The changelog lists no change to these categories between
+ * Fee Structure V2 (2026-03-30) and 2026-11-20 other than Sports (0.03 → 0.05), so they are applied to that whole
+ * period; for dates before the archived copy that is an inference, not something the archive shows.
+ */
+export const POLYMARKET_TAKER_RATE_BEFORE_CHANGE: Record<string, number> = {
+  crypto: 0.07, sports: 0.05, finance: 0.04, politics: 0.04, economics: 0.05, culture: 0.05, weather: 0.05,
+  other: 0.05, general: 0.05, mentions: 0.04, tech: 0.04, geopolitics: 0,
+};
+
+/**
+ * Taker coefficient that applied to a Polymarket.com market at time ts. From the change onward this is the market's
+ * live feeSchedule rate; before it, the archived category rate, keyed by the market's Gamma feeType
+ * (e.g. "economics_fees"). Throws when the category is unknown rather than guessing. Assumes exponent 1 and that
+ * the market's feesEnabled flag was the same then as now.
+ */
+export function polymarketTakerRateAt(market: Pick<PolymarketMarket, "feesEnabled" | "feeSchedule" | "feeType">, ts: number): number {
+  const fs = market.feeSchedule;
+  if (!market.feesEnabled || !fs || !(fs.rate > 0)) return 0;
+  if (ts >= POLYMARKET_FEE_CHANGE_TS) return fs.rate;
+  const category = (market.feeType ?? "").toLowerCase().replace(/_?fees?.*$/, "");
+  const rate = POLYMARKET_TAKER_RATE_BEFORE_CHANGE[category];
+  if (rate === undefined) throw new Error(`no pre-2026-11-20 Polymarket taker rate known for feeType '${market.feeType}'`);
+  return rate;
 }

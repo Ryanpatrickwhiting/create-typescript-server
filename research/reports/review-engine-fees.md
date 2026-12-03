@@ -415,3 +415,51 @@ All scratch reproduction scripts live under `research/scratch-review/` and use c
 - **Exact historical Polymarket Economics rate before 2026-11-20 from a primary Polymarket page:** `https://docs.polymarket.com/programs/fee-and-rebate-changes-november-2026` HTTP 308 redirects to `/trading/fees`, and `changelog/predictions.md` confirms Economics fees started 2026-03-30 and changed 2026-11-20 23:59 UTC without printing the old numeric table; the prior `0.05` rate was cross-checked across multiple independent secondary sources (and is consistent with the 2026-11-20 change being an 80% fee cut).
 - **Live SQLite data & historical impact magnitudes:** Per ground rules, I did not access the SQLite database, did not run `confirm-gaps.ts` or the collector, and did not read anything under `research/reports/` or `research/HANDOFF.md`. Consequently, I could not quantify how many historical trades in the local DB fall before 2026-11-20, hit stale Kalshi bars, or suffer `INSERT OR IGNORE` deduplication on identical-size/price fills within one Polygon transaction (`db.ts:47`).
 - **Live Kalshi event-level fee overrides (`GET /events/fee_changes`):** Not queried against the live exchange API.
+
+---
+
+## Verification by the main agent (2026-12-03)
+
+Everything above is the reviewer's (Gemini's) report, unedited. I re-ran its three reproduction scripts, read the
+code paths myself, fetched the cited venue pages directly, and re-ran the affected phase-1 reports on a copy of the
+database. Verdict per finding, and what changed in the code. The reproduction scripts were removed from the main
+branch after the fixes (they are in the history of `task/engine-review`); the regression tests added to
+`src/arb/engine.test.ts` and `src/venues/venues.test.ts` replace them.
+
+| # | Verdict | What I checked | Action |
+|---|---|---|---|
+| 1 | **Confirmed, and it changes reported results.** | Polymarket's fee page as archived on 2026-11-03 (`web.archive.org/web/20261103220623/https://docs.polymarket.com/trading/fees.md`) lists Economics at 0.05; the live page lists 0.01; the changelog dates the change to 2026-11-20 23:59 UTC; the Fed markets' Gamma `feeType` is `economics_fees`. The reviewer only had secondary sources for the 0.05; the archive is the primary one. The archive's 2026-10-05 copy could not be fetched (archive.org went offline), so 0.05 for 2026-10-02 to 2026-11-03 rests on the changelog showing no Economics change in that period. | `polymarketTakerRateAt` in `fees.ts`; used by `scripts/confirm-gaps.ts`, `src/arb/convergence.ts` and `scripts/diag-gaps2.ts`. The same error was in `convergence.ts`, which the review was not asked to read. Reports regenerated, `SLICE1-SUMMARY.md` corrected. |
+| 2 | **Confirmed in part.** Default mode had no limit on the age of the Kalshi quote. In strict mode a stale earlier quote could only lower an edge (the edge is the minimum over both quotes), so it did not create edges, but it did not bracket the trade as the comment claimed. | Read the loop; measured on the data (below). | Default mode: quotes older than `--max-stale-min` (5) are not used. Strict: a close within 60 s on each side, or exactly at the trade. Trades at or after settlement are skipped. |
+| 3 | **Confirmed.** Without `--days` the script read the node path as the number of days. The committed phase-1 reports were made with `--days`, so they were not affected. | Read the code; the old script reproduces the phase-1 tables exactly when given `--days`. | Argument parsing fixed and validated. |
+| 4 | **Confirmed**, no effect on the Fed buckets (none inverted, none materially different). | Read the code. | Inverted pairs use the other token; unsafe directions and materially different pairs are skipped and counted. |
+| 5 | **Confirmed.** Both venues charge each fill at its own price (Kalshi: "Every fill produces ... Trade fee"; Polymarket: fees "applied at match time"), so charging the whole order at its average price overstates the fee. The error was conservative. | Venue pages fetched directly; reviewer's example recomputed by hand (0.8925 + 1.748992 → $2.65 against $3.05). | `FeeModel.feeOfFills` and `orderFee`; `engine.ts` and `dominance.ts` now charge per level. Effect on the recorded replay: see the end of this section. |
+| 6 | **Confirmed**, but `bucketSetYesArb` is no longer used by the scanner (replaced by the depth-walking evaluator in `dominance.ts`, which has its own time-skew check in `scan.ts`). | grep for callers. | Venue chosen by ask plus fee; null for empty input or books more than 10 s apart. The mixed-venue route in `dominance.ts` still picks the lower raw price per level; `scan.ts` already also prices the exhaustive-venue-only route and reports the better one. |
+| 7 | **True, by design and documented** (`ArbOptions.step`). Understates by at most a cent per order. | Reproduced. | No change. |
+| 8 | **Confirmed**; no effect yet (no stored trade is within an hour of settlement). It would have mattered on re-running after December 9. | Read the code. | Trades at or after settlement skipped; trades within an hour of settlement left out of the annualized columns and counted. |
+| 9 | **Confirmed, both parts.** Only candle closes are stored, so a Kalshi quote move that reverses inside the minute is invisible; and the contract and dollar columns are an upper bound on the Kalshi side, not a lower bound. | `candleToBar` and the `bars` table hold only `bid_close` / `ask_close`. | Wording corrected in the script, its report text and the summary. Not fixed: using the candle's bid low / ask high would need those fields fetched and stored. Open item. |
+| 10 | **Confirmed** (needs zero fees on both legs to change a result). | Reproduced. | Stop test rounded to six decimals; test added. |
+| 11 | **Confirmed**; no catalog entry marks leg a as inverted. | Reproduced; grep of both catalogs. | `pairInverted` used in `engine.ts`, `dominance.ts` and `confirm-gaps.ts`; test added. |
+| 12 | **Confirmed** as an edge case (cannot occur with whole contracts at cent prices). The direct-member point is right: Kalshi's page says direct members' balances are aligned to $0.0001. | Kalshi fee-rounding page fetched directly. | `ceilCents` tolerance tightened to a billionth of a dollar. Cent rounding kept (overstates a direct member's fee by up to $0.01 per order); documented in `fees.ts`. |
+| 13 | **Confirmed as dormant gaps.** (1) no series reports `flat` today; the model already labels unknown types. (2) `GET /events/fee_changes` exists and is public; on 2026-12-03 it returned no overrides at all, so none apply to the catalog. (3) every observed market has exponent 1. (4) real. | Queried the endpoint (0 rows); read the page. | Prices clamped to [0, 1] so a fee can never be negative. (1)–(3) documented, not modelled. |
+
+### Effect on the phase-1 numbers (same trades, 2026-10-02 23:24 to 2026-12-01 22:52 UTC, `--days 62`)
+
+Trade-confirmed edges, December FOMC, sum over the five buckets:
+
+| run | prints with net edge > 0 | Σ net edge |
+|---|---|---|
+| Original script, as-of mode | 19,157 | $38,151 |
+| Corrected fee only (no limit on quote age) | 17,627 | $31,864 |
+| Corrected fee, Kalshi quote at most 5 min old (new default) | 16,508 | $29,198 |
+| Original script, strict mode (the table in the summary) | 16,557 | $33,450 |
+| Corrected, strict mode | 13,740 | $23,138 |
+
+In the corrected strict run, 2,203 of 43,188 prints before the fee cut carried a net edge ($4,906), against 11,537 of
+38,070 prints in the 11 days after it ($18,232). The original script reproduces the committed phase-1 tables on this
+copy (identical print and hit counts; H26 strict differs by one print because more Kalshi candles have been
+backfilled since).
+
+Convergence backtest (`src/arb/convergence.ts`), December FOMC, Hike 25 bp, exit at half the entry edge: one position
+at a time 95% → 8% annualized ($50 → $4); twenty positions 98% → 9% ($359 → $35); unlimited positions 24% → 20%
+($3,632 → $3,118). The other buckets and January moved less; the corrected tables are in the regenerated
+`convergence-*.md` reports.
