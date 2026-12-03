@@ -19,7 +19,7 @@ import { ALL_PAIRS } from "../src/pairs/all.js";
 import type { BinaryBook } from "../src/types.js";
 import { normalizeKalshiBook, type KalshiOrderbookResponse } from "../src/venues/kalshi.js";
 import { normalizePolymarketBook, type ClobBookResponse } from "../src/venues/polymarket.js";
-import { normalizePolymarketUsBook, type PolymarketUsBookResponse } from "../src/venues/polymarketUs.js";
+import { normalizePolymarketUsBook, quoteTs, type PolymarketUsBookResponse } from "../src/venues/polymarketUs.js";
 
 const args = process.argv.slice(2);
 const opt = (name: string) => {
@@ -43,7 +43,7 @@ interface Snap {
   venues?: {
     kalshi?: { tRecv?: number; http?: number; body?: { orderbooks?: ({ ticker: string } & KalshiOrderbookResponse)[] } };
     pm?: { tRecv?: number; http?: number; body?: ClobBookResponse[] };
-    pmus?: { books?: { slug: string; tRecv?: number; http?: number; body?: PolymarketUsBookResponse }[] };
+    pmus?: { books?: { slug: string; tRecv?: number; http?: number; lastModified?: string; body?: PolymarketUsBookResponse }[] };
   };
 }
 
@@ -86,7 +86,12 @@ for (const dir of dirs) {
           for (const b of v.pm.body) if (wanted.polymarket.has(String(b.asset_id))) store(normalizePolymarketBook(b, v.pm.tRecv));
         }
         for (const b of v.pmus?.books ?? []) {
-          if (b.http === 200 && b.tRecv && b.body?.marketData && wanted.polymarket_us.has(b.slug)) store(normalizePolymarketUsBook(b.slug, b.body, b.tRecv));
+          if (b.http === 200 && b.tRecv && b.body?.marketData && wanted.polymarket_us.has(b.slug)) {
+            // Records written since 2026-12-03 18:53 UTC carry the CDN's Last-Modified stamp: the time of the quotes
+            // (the copy is cached for 30 s). Older records only have the receive time.
+            const stored = Date.parse(b.lastModified ?? "");
+            store(normalizePolymarketUsBook(b.slug, b.body, quoteTs(b.tRecv, { ageS: null, storedTs: Number.isFinite(stored) ? stored : null })));
+          }
         }
       }
       db.exec("COMMIT");

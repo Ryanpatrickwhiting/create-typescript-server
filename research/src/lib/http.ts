@@ -38,6 +38,11 @@ export interface FetchOpts {
 }
 
 export async function fetchText(url: string, opts: FetchOpts = {}): Promise<string> {
+  return (await fetchWithHeaders(url, opts)).text;
+}
+
+/** Like fetchText, but also returns the response headers (cache age, expiry) of the successful attempt. */
+export async function fetchWithHeaders(url: string, opts: FetchOpts = {}): Promise<{ text: string; headers: Headers }> {
   const { retries = 5, timeoutMs = 30_000 } = opts;
   const host = new URL(url).host;
   let lastErr: unknown;
@@ -48,7 +53,7 @@ export async function fetchText(url: string, opts: FetchOpts = {}): Promise<stri
         headers: { "User-Agent": "research-client/0.1", Accept: "application/json, text/csv, */*", ...opts.headers },
         signal: AbortSignal.timeout(timeoutMs),
       });
-      if (res.ok) return await res.text();
+      if (res.ok) return { text: await res.text(), headers: res.headers };
       if (res.status === 429 || res.status >= 500) {
         const retryAfter = Number(res.headers.get("retry-after"));
         lastErr = new Error(`HTTP ${res.status} ${url}`);

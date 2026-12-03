@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { candleToBar, normalizeKalshiBook, parseMarket as parseKalshiMarket } from "./kalshi.js";
 import { normalizePolymarketBook, parseMarket as parsePolyMarket } from "./polymarket.js";
 import { ceilCents, kalshiFeeModel, polymarketFeeModel, polymarketUsFeeModel } from "./fees.js";
-import { normalizePolymarketUsBook } from "./polymarketUs.js";
+import { cacheInfo, normalizePolymarketUsBook, quoteTs } from "./polymarketUs.js";
 
 // Fixtures are shaped like real responses captured 2026-12-01 (trimmed); they test parsing logic only.
 
@@ -155,6 +155,36 @@ test("polymarket US book: bids/offers quote the YES side; sorted, zero and out-o
   assert.deepEqual(b.yesAsks, [{ price: 0.95, size: 329.91 }, { price: 0.96, size: 9046 }]);
   assert.equal(b.state, "MARKET_STATE_OPEN");
   assert.throws(() => normalizePolymarketUsBook("x", {}, 1), /no marketData/);
+});
+
+test("polymarket US cache info: age is Date minus Last-Modified; Age header and cache status are fallbacks", () => {
+  const h = (o: Record<string, string>) => ({ get: (k: string) => o[k] ?? null });
+  // Header values observed 2026-12-03: the Age header ran ahead of the true age (5 s when the copy was 2 s old).
+  assert.deepEqual(
+    cacheInfo(h({ date: "Thu, 03 Dec 2026 18:38:54 GMT", "last-modified": "Thu, 03 Dec 2026 18:38:52 GMT", age: "5", "cf-cache-status": "HIT", "cache-control": "public, max-age=30" })),
+    { ageS: 2, cacheStatus: "HIT", maxAgeS: 30, storedTs: Date.UTC(2026, 11, 3, 18, 38, 52) },
+  );
+  // First second after the copy was stored: no Age header at all.
+  assert.equal(cacheInfo(h({ date: "Thu, 03 Dec 2026 18:38:52 GMT", "last-modified": "Thu, 03 Dec 2026 18:38:52 GMT", "cf-cache-status": "HIT" })).ageS, 0);
+  assert.equal(cacheInfo(h({ age: "17", "cf-cache-status": "HIT" })).ageS, 17);
+  assert.equal(cacheInfo(h({ "cf-cache-status": "EXPIRED" })).ageS, 0);
+  assert.deepEqual(cacheInfo(h({ "cf-cache-status": "HIT" })), { ageS: null, cacheStatus: "HIT", maxAgeS: null, storedTs: null });
+  assert.deepEqual(cacheInfo(h({})), { ageS: null, cacheStatus: null, maxAgeS: null, storedTs: null });
+});
+
+test("polymarket US quote time: the CDN's stored time when plausible, else receive time minus age, else receive time", () => {
+  const recv = Date.UTC(2026, 11, 3, 18, 39, 5, 400);
+  const stored = Date.UTC(2026, 11, 3, 18, 38, 52);
+  assert.equal(quoteTs(recv, { ageS: 13, storedTs: stored }), stored);
+  // Two reads of the same cached copy get the same quote time.
+  assert.equal(quoteTs(recv + 9_000, { ageS: 22, storedTs: stored }), stored);
+  // Server clock slightly ahead of ours: never later than the receive time.
+  assert.equal(quoteTs(recv, { ageS: 0, storedTs: recv + 600 }), recv);
+  // Implausible stamps (far future, or hours old) are ignored.
+  assert.equal(quoteTs(recv, { ageS: 7, storedTs: recv + 60_000 }), recv - 7_000);
+  assert.equal(quoteTs(recv, { ageS: null, storedTs: recv - 3_600_000 }), recv);
+  assert.equal(quoteTs(recv, { ageS: 12, storedTs: null }), recv - 12_000);
+  assert.equal(quoteTs(recv, { ageS: null, storedTs: null }), recv);
 });
 
 test("polymarket US fees: Θ × C × p × (1−p) per scenario; makers free", () => {

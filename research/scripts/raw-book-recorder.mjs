@@ -128,6 +128,12 @@ async function http(url, init = {}) {
     const out = { tSend, tRecv, http: res.status, body };
     const ra = res.headers.get('retry-after');
     if (ra) out.retryAfter = ra;
+    // Polymarket US serves its books through a 30 s CDN cache: tRecv is not the time of the quotes. Keep the
+    // cache headers so the time the copy was stored (Last-Modified) can be recovered. Added 2026-12-03.
+    const lm = res.headers.get('last-modified');
+    if (lm) out.lastModified = lm;
+    const cs = res.headers.get('cf-cache-status');
+    if (cs) out.cache = cs;
     if (!res.ok) out.error = `HTTP ${res.status}`;
     return out;
   } catch (e) {

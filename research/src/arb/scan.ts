@@ -88,6 +88,13 @@ async function scanLive(): Promise<void> {
   for (const p of pairs) {
     try {
       const [ba, bb, fa, fb] = await Promise.all([liveBook(p.a), liveBook(p.b), feeModelFor(p.a), feeModelFor(p.b)]);
+      // Polymarket US books carry the time the CDN cached them (up to 30 s before now), so a pair can be too far
+      // apart in time to compare; say so instead of reporting "no fill".
+      const apartMs = Math.abs(ba.ts - bb.ts);
+      if (apartMs > 15_000) {
+        console.log(`${p.id.padEnd(34)} [${p.resolution}] books ${(apartMs / 1000).toFixed(0)} s apart in time; not compared (run again)`);
+        continue;
+      }
       const edges = topOfBookEdges(p, ba, bb);
       const fills = findArb(p, ba, bb, fa, fb, { maxSkewMs: 15_000, includeUnsafe: has("all") });
       console.log(`${p.id.padEnd(34)} [${p.resolution}] gross edge yesA_noB=${fmt(edges.yesA_noB)} noA_yesB=${fmt(edges.noA_yesB)}  ${fills.length ? "ARB " + fills.map(describe).join(" | ") : "no net arb"}`);
