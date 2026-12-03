@@ -145,6 +145,28 @@ Each fee scenario includes the international results once. These sums combine in
 | next | 5 | 0.5× | 202 | 68 | 134 | 42,180.32 | 173.21 | 1,309,954.31 | 4.83% | 5.0436 |
 | next | 5 | 0× | 207 | 74 | 133 | 42,618.9 | 101.73 | 1,251,364.22 | 2.97% | 4.574 |
 
+## Reading these results (added at integration)
+
+The replay above was written by a subagent. Before merging I re-ran it against the same database copy (the pooled
+totals for next-snapshot fills and one open position match the tables to the cent), ran the type check and the 113
+tests, and recomputed one trade by hand from the stored books (`btc-2026-dip50k`, entry 2026-12-03 11:04:46 UTC:
+1,000 contracts, cost $970.9973, fees $16.2552, locked $12.7476; exit 12:24:07 for $18.5785). Three things the
+tables do not say on their own:
+
+- **Half the profit is one pair on one day.** `btc-2026-dip50k` (Kalshi "below $50,000 in 2026" against
+  international Polymarket "dip to $50,000") made $36.52 of the $73.07, in five entries that all closed early, on a
+  day when BTC fell to within about 4% of that barrier. The two contracts use different triggers (Kalshi the BRTI
+  index, Polymarket any Binance one-minute low), so their prices move apart and back when the barrier is close.
+  The replay takes only the direction that pays at least $1 either way.
+- **No single entry reaches the project's $20 alert threshold.** The largest locked profit at entry in that
+  configuration is $13.94 (646.63 contracts, 2.2% for 29 days). The next largest are $12.75, $6.75 and $6.65.
+- **Almost all of it needs international Polymarket**, which is not open to US persons. The Kalshi against
+  Polymarket US pairs made $0.0026 (`api` fee) and $0.23 (`api-rebate`) in total.
+
+So the answer to "can a crossed book be closed before settlement" is yes, about a third of the time within a few
+hours, and that roughly doubles the return on the capital tied up (1.98% to 4.71% annualized here). It does not
+turn these gaps into something above the thresholds.
+
 ## Limitations
 
 - A displayed quote can move or be canceled between legs. The snapshot replay assumes simultaneous taker execution. Roughly 20-second sampling misses intervening trades, queue position and competition for displayed size. A newly timestamped book can show the same standing order. The re-arm rule limits repeated entries, but order identities are unavailable.

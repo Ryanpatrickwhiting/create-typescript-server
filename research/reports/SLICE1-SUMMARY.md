@@ -224,6 +224,11 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
   tapes (24 BTC and 12 ETH windows of Dec 2): BTC had no one-second bucket crossed after fees, ETH 3 worth $0.18,
   and neither venue leads. Over 30 days (2,840 markets each) no price band of Kalshi's BTC or ETH contract pays a
   taker after fees.
+- **Convergence backtest on stored depth** ([`convergence-book.md`](convergence-book.md), two days, 91 pairs,
+  616,253 matched snapshots). Entering at a crossed book and unwinding when both legs can be sold for at least the
+  locked profit: 18 of 57 positions closed early (median 6.1 hours), $73.07 in total against $29.48 for holding to
+  settlement, 4.71% annualized on the capital tied up. Half of it is one BTC one-touch pair on one day, no entry
+  locked $20, and all but $0.0026 needs international Polymarket.
 - **Data consequence.** Polymarket US snapshots stored before 2026-12-03 18:51:53 UTC carry the receive time, so
   their quotes are up to 30 seconds older than the stamp. From then on the collector stores the time of the quote.
   The "nothing tradable" result for Kalshi vs Polymarket US above stands; a Polymarket US gap seen within seconds
