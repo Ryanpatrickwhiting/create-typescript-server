@@ -148,6 +148,49 @@ The collector snapshots all 77 Kalshi + 74 Polymarket books in the catalog every
 
 What this adds to the trade-confirmed history: **real depth sits behind the Dec Hike 50+ gap.** It held about 18k contracts on the binding side, against the 1–2k typical of a single Polymarket print. Even so, it pays only about 0.24% over the 7 days to settlement. Capacity is real. Return on capital is T-bill-like unless you can exit early when the gap closes, as the convergence backtest does.
 
+## Update from the local machine (snapshots to 2026-12-03 16:34 UTC)
+
+The project moved from the cloud container to a local PC on Dec 3. The collector now runs there as a scheduled task
+and also records **Polymarket US**, the separate US-regulated exchange (see [`access.md`](access.md): a US person
+cannot use international Polymarket, and Polymarket US has its own books). `data/db-scan.txt` is the replay with
+`--skew 5000` under the full Polymarket US API fee; `data/db-scan-pmus-rebate.txt` assumes the 70% API rebate that
+runs through Dec 31, 2026.
+
+**Kalshi vs Polymarket US: nothing tradable so far.** 27 pairs with matched books: December FOMC since Dec 2 21:23
+UTC (~4,960 snapshots per bucket), November CPI, payrolls and unemployment since Dec 3 00:25 UTC (~950), BTC
+year-end ranges and politics for the first 11 minutes only (32).
+- The FOMC buckets quote the same 1¢ grid on both venues and never crossed: the best gross edge was 0.000.
+- Payrolls and unemployment sat 1-4¢ apart the wrong way (median gross edge −1¢ to −4¢).
+- The only net-positive fills were unemployment above 4.1% ($0.02; $0.45 with the rebate) and CPI YoY above 3.8%
+  (under $0.01).
+- The BTC year-end ranges 60-65k and 65-70k showed a standing gross edge of 1.3¢ and 0.8¢, but the fills net
+  less than one cent at the displayed size. Too little history to say more.
+
+**Kalshi vs international Polymarket (not reachable from the US), fills at or above $20 net and 15% annualized:**
+
+| pair | best fill | when (UTC) | note |
+|---|---|---|---|
+| BTC dips to $45k in 2026 | $501.67 on 11.8k contracts, $11.3k capital, 4.45% (57% annualized to Jan 1) | Dec 3 14:21; above the thresholds 14:20-15:33 | Kalshi NO 0.68 + Polymarket YES 0.26, during the BTC sell-off. Near-dominance, not arbitrage: it loses both legs if Kalshi's index rule triggers without a Binance one-minute low at or below $45k, and Kalshi's trimmed-mean rule is ambiguous. |
+| BTC dips to $40k in 2026 | $250.85 on 16.9k contracts, $16.5k capital, 1.51% (19%) | Dec 3 14:44 | same structure and caveat |
+| Dec FOMC Hike 25 | $74.85 on 14.2k contracts, $14.2k capital (27%) | Dec 2 21:26; above the thresholds 21:22-22:09 | Kalshi YES 0.94 + Polymarket NO. The cloud collector was down at that minute; these books come from the local raw recorder. |
+| Dec FOMC Hike 50+ | $66.53 (23.5%) | Dec 2 11:35 | unchanged |
+
+**Single-venue basket on international Polymarket.** The new payoff-matrix evaluator ([`dominance.md`](dominance.md))
+found that buying YES on all five December FOMC buckets on Polymarket alone cost less than $1 after fees in 222 of
+10,855 snapshots, peaking at $36.69 on about 9,300 contracts (Dec 2 02:05 UTC; asks 0.002 + 0.002 + 0.016 + 0.93 +
+0.043 = 0.993). Polymarket's bucket set is exhaustive, so this needs no second venue. The January basket peaked at
+$0.48. Any basket that needs a Kalshi leg is not guaranteed, because Kalshi's rules do not place a 1-24bp move.
+
+**Shutdown dominance trade** (Kalshi NO + Polymarket YES, floor $1): a positive guaranteed floor in 826 of 7,222
+snapshots, best $5.99. Small.
+
+**Resolution-rule audit** ([`catalog-candidates.md`](catalog-candidates.md)): 50 candidate pairs across the three
+venues, none rated identical. Differences that matter most: a postponed FOMC meeting (Kalshi resolves "maintains"
+at once, Polymarket US follows the rescheduled meeting, international Polymarket waits for the next scheduled
+meeting); odd-sized moves (a 30bp hike is Kalshi "Hike >25", international "50+", but Polymarket US "25 bps" by
+nearest-option rounding); payrolls of exactly 150k; and Kalshi closing before each release while Polymarket US
+trades until 11:59 PM ET.
+
 ## What I'd do next (in order)
 
 1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.
