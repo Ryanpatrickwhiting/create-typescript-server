@@ -3,3 +3,5 @@ data/*.db
 data/*.db-*
 data/raw/
 data/*.log
+data/logs/
+data/*.lock

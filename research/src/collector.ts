@@ -2,15 +2,24 @@
  * Order-book snapshot collector (read-only).
  *
  *   npx tsx src/collector.ts --interval 30 --duration 3600 [--extra kalshi:TICKER,polymarket:TOKENID] [--depth N]
+ *                            [--log-dir data/logs] [--log-keep-days 30] [--min-free-gb 5]
  *
  * Every --interval seconds, snapshots the books of every ContractRef in PAIRS (sides a and b) plus --extra refs and
  * stores them via insertBook. Kalshi and Polymarket are fetched in parallel; Polymarket uses the batched POST /books.
  * Each book is stamped with its own local receive time (Kalshi responses carry no timestamp; Polymarket's
  * `timestamp` is the book's last-change time, not the observation time). Individual fetch errors are logged and
  * skipped. --duration 0 runs until interrupted. Set RESEARCH_DB to write to a different SQLite file.
+ *
+ * Unattended running: only one collector may write a given SQLite file, enforced with a `<db>.collector.lock`
+ * pid file (a second instance exits 0 at once). --log-dir also writes the console output to one file per UTC day
+ * and deletes files older than --log-keep-days. The collector exits with code 3 when the data volume has less
+ * than --min-free-gb free, so that it never fills the disk. A scheduler is expected to restart it after a crash.
  */
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { insertBook } from "./lib/db.js";
+import path from "node:path";
+import { dbFile, insertBook } from "./lib/db.js";
+import { acquireLock, freeBytes, teeConsoleToDailyLog } from "./lib/durable.js";
 import { PAIRS } from "./pairs/catalog.js";
 import type { BinaryBook, ContractRef } from "./types.js";
 import * as kalshi from "./venues/kalshi.js";
@@ -112,8 +121,18 @@ async function main() {
       duration: { type: "string", default: "3600" },
       extra: { type: "string" },
       depth: { type: "string" },
+      "log-dir": { type: "string" },
+      "log-keep-days": { type: "string", default: "30" },
+      "min-free-gb": { type: "string", default: "5" },
     },
   });
+  const db = dbFile();
+  if (!acquireLock(`${db}.collector.lock`)) {
+    console.log(`another collector already holds ${db}.collector.lock; exiting`);
+    return;
+  }
+  if (values["log-dir"]) teeConsoleToDailyLog(path.resolve(values["log-dir"]), "collector", Number(values["log-keep-days"]));
+  const minFreeBytes = Number(values["min-free-gb"]) * 1e9;
   const intervalMs = Number(values.interval) * 1000;
   const durationMs = Number(values.duration) * 1000;
   const depth = values.depth ? Number(values.depth) : undefined;
@@ -140,7 +159,7 @@ async function main() {
     console.error("nothing to collect: PAIRS is empty and no --extra given");
     process.exit(1);
   }
-  console.log(`collecting ${refs.kalshi.length} kalshi + ${refs.polymarket.length} polymarket books every ${intervalMs / 1000}s for ${durationMs ? durationMs / 1000 + "s" : "ever"}; db=${process.env.RESEARCH_DB ?? "data/research.db"}`);
+  console.log(`collecting ${refs.kalshi.length} kalshi + ${refs.polymarket.length} polymarket books every ${intervalMs / 1000}s for ${durationMs ? durationMs / 1000 + "s" : "ever"}; db=${db}`);
 
   let stop = false;
   process.on("SIGINT", () => {
@@ -153,6 +172,14 @@ async function main() {
   while (!stop) {
     const cycleStart = Date.now();
     cycle++;
+    if (cycle % 30 === 1) {
+      const free = freeBytes(path.dirname(db));
+      if (free < minFreeBytes) {
+        console.error(`stopping: only ${(free / 1e9).toFixed(1)} GB free on the data volume (minimum ${values["min-free-gb"]} GB)`);
+        process.exitCode = 3;
+        break;
+      }
+    }
     const { books, errors, kalshiMs, polyMs } = await snapshotOnce(refs.kalshi, refs.polymarket, depth);
     let stored = 0;
     for (const b of books) {
@@ -180,7 +207,7 @@ async function main() {
   console.log(`done: ${cycle} cycles, ${totalRows} rows`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((e) => {
     console.error(e);
     process.exit(1);

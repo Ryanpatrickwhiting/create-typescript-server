@@ -6,6 +6,7 @@
  * materially_different pairs are never reported as arbitrage, and neither are a pair's unsafeDirections
  * (directions where a resolution difference can make both legs lose) unless --all is given.
  */
+import { pathToFileURL } from "node:url";
 import { PAIRS } from "../pairs/catalog.js";
 import type { BinaryBook, ContractPair, ContractRef, FeeModel } from "../types.js";
 import { findArb, topOfBookEdges, type ArbFill } from "./engine.js";
@@ -180,7 +181,7 @@ export async function scanDb(maxSkewMs: number, pairs = PAIRS.filter(eligible)):
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (has("live")) await scanLive();
   if (has("db")) {
     const res = await scanDb(Number(arg("skew", "5000")));

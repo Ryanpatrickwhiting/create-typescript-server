@@ -3,6 +3,7 @@
  *   npx tsx src/backfill.ts --slice fed-dec [--days 60]
  * Series ids: kalshi:<ticker>, polymarket:<yesTokenId>, yahoo:<symbol>, fred:<id>, coinbase:<product>.
  */
+import { pathToFileURL } from "node:url";
 import { upsertBars } from "./lib/db.js";
 import * as kalshi from "./venues/kalshi.js";
 import * as poly from "./venues/polymarket.js";
@@ -94,7 +95,7 @@ export async function backfillSlice(spec: SliceSpec, days: number): Promise<void
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const name = arg("slice", "fed-dec")!;
   const full = SLICES[name];
   if (!full) throw new Error(`unknown slice ${name}; known: ${Object.keys(SLICES).join(", ")}`);

@@ -10,7 +10,12 @@ export const DATA_DIR = path.resolve(here, "../../data");
 
 let db: DatabaseSync | undefined;
 
-export function getDb(file = process.env.RESEARCH_DB ?? path.join(DATA_DIR, "research.db")): DatabaseSync {
+/** The SQLite file in use: RESEARCH_DB if set, else data/research.db. */
+export function dbFile(): string {
+  return path.resolve(process.env.RESEARCH_DB ?? path.join(DATA_DIR, "research.db"));
+}
+
+export function getDb(file = dbFile()): DatabaseSync {
   if (db) return db;
   mkdirSync(path.dirname(file), { recursive: true });
   db = new DatabaseSync(file);
