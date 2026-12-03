@@ -822,6 +822,10 @@ export const PAIRS: ContractPair[] = [
     b: { venue: "polymarket", marketId: "106618226234420575464925687803810655149328378581404930412306724975458754634939", groupId: "0x914f77b6298fd736d6f477303de84c27fd5fef104fb3e81c1fbbce0cdd001b4e", label: "Government shutdown by December 12?" },
     settlesAt: 1797174000000, // 2026-12-13T15:00:00Z
     resolution: "materially_different",
+    dominance: {
+      implies: "a_implies_b",
+      excludedState: "The reverse (Kalshi YES, Polymarket NO) needs a shutdown in effect at 10am Dec 12 that Polymarket does not count, which is essentially impossible under both definitions.",
+    },
     rationale: "US federal government shutdown around Dec 12, 2026. The underlying events differ: Kalshi asks whether the government is shut down AT 10:00am ET on Dec 12, while Polymarket asks whether a shutdown starts BY 11:59pm ET on Dec 12.",
     resolutionDifferences: [
       "Point-in-time vs by-date: a shutdown that begins after 10:00am ET Dec 12, or that begins and ends before 10:00am Dec 12, resolves Polymarket YES and Kalshi NO. The reverse (Kalshi YES, Polymarket NO) needs a shutdown in effect at 10am Dec 12 that Polymarket does not count, which is essentially impossible under both definitions. Polymarket YES is therefore (nearly) a superset of Kalshi YES.",
