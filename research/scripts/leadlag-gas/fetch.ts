@@ -29,8 +29,11 @@ let fetched = 0;
 for (const [i, ev] of events.entries()) {
   const file = path.join(dir, `${ev.eventTicker}.json`);
   if (existsSync(file)) {
-    prevValue = (JSON.parse(readFileSync(file, "utf8")) as { value?: number }).value ?? prevValue;
-    continue;
+    const have = JSON.parse(readFileSync(file, "utf8")) as { value?: number; allStrikes: number[]; markets: unknown[] };
+    prevValue = have.value ?? prevValue;
+    // Refetch when an earlier run kept fewer strikes than this one asks for (a ladder cut off on one side cannot
+    // show where it crosses 50% after a large move, which loses exactly the weeks that matter).
+    if (have.markets.length >= Math.min(nStrikes, have.allStrikes.length)) continue;
   }
   await pause(gap);
   const markets = (await getEventMarkets(ev.eventTicker)).filter((m) => m.raw.strike_type === "greater" && Number.isFinite(Number(m.raw.floor_strike)));

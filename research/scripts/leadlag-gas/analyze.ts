@@ -109,5 +109,29 @@ for (const [h, d] of [[120, 5], [48, 10], [48, 5], [144, 10]] as const) {
   const b = build(h, d);
   reg(`t = ${h} h before close, ${d}-day change`, b.rows.map((r) => r.y), b.rows.map((r) => r.x));
 }
+// Added 2026-12-04 after the first run showed that a strike ladder exists only from March 2026 (before that each week
+// listed a single threshold), and before this variant had been run: one contract per week, the one priced nearest 50%
+// at t (between 10% and 90%); regress (settled 1 or 0 − its price) on the future's 10-day change. Uses every week.
+{
+  const y: number[] = [];
+  const x: number[] = [];
+  for (const e of events) {
+    const t = e.close - 120 * 3_600_000;
+    let best: { p: number; won: number } | undefined;
+    for (const m of e.markets) {
+      let last: [number, number | null, number | null, number] | undefined;
+      for (const c of m.candles) if (c[0] <= t) last = c;
+      if (!last || (m.result !== "yes" && m.result !== "no")) continue;
+      const p = ((last[1] ?? 0) + (last[2] ?? 1)) / 2;
+      if (p < 0.1 || p > 0.9) continue;
+      if (!best || Math.abs(p - 0.5) < Math.abs(best.p - 0.5)) best = { p, won: m.result === "yes" ? 1 : 0 };
+    }
+    const dx = rbChange(t, 10);
+    if (!best || !Number.isFinite(dx)) continue;
+    y.push(best.won - best.p);
+    x.push(dx);
+  }
+  reg("one contract per week nearest 50% at t = 120 h: (settled 1/0 − price) on the 10-day change, all weeks", y, x);
+}
 const withPrev = rows.filter((r) => Number.isFinite(r.prevChange));
 reg("last week's AAA change as the predictor (momentum)", withPrev.map((r) => r.y), withPrev.map((r) => r.prevChange));
