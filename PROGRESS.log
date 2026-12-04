@@ -1,8 +1,0 @@
-16:28:19 read briefs and prior reports; started venue research
-16:31:48 captured Kalshi event terms, fees, Deribit option chains and NY Fed rate; aligned native venue sampling
-16:35:57 synchronized two native-venue captures; identified eligible US institutional Deribit route and archived historical fixing comparison
-16:41:40 verified historical 08:00 BTC split settlement; priced US institutional hedge, Gemini depth and equity clearing-mark candidate
-16:50:09 tested US options marks against printed size, compared BTC settlement rules and replayed CDNA trades against the Kalshi tape
-16:59:21 verified two US 15-minute tape candidates and two new expiries, captured fee-free BTC and ETH year-end range books
-17:12:21 verified all research replays, reconciled 24 holdout markets and 66 bulk sources, and passed typecheck and all 117 tests
-DONE
