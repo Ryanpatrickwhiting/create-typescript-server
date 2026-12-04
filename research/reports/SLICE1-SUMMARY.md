@@ -247,6 +247,26 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
   The "nothing tradable" result for Kalshi vs Polymarket US above stands; a Polymarket US gap seen within seconds
   of a release before the cut-over is unconfirmed.
 
+## Update: other venues, a delayed-reaction test, and two recordings (2026-12-04)
+
+- **First pair above the alert thresholds on displayed prices.** Kalshi `KXGREENLAND-29-27` YES plus Gemini's
+  `GEMI-BUYGREEN-B4Y2027` NO: 2,087 contracts, $58.02 net, 2.86% in 27.7 days (37.7% a year), still displayed at
+  22:14 UTC. Identical payout sentence in both rulebooks; Gemini's definition is narrower. One resting order, and
+  not riskless (each exchange rules separately). Details in [`venues-main.md`](venues-main.md).
+- **Strongest lead: ForecastEx.** Its Bitcoin year-low contracts printed 4.5 to 8.5 cents below Kalshi's bid on each
+  of Dec 1 to 4, with trades matched within 2 seconds (112 of 125 matched prints on Dec 4). ForecastEx publishes
+  trades but not its book, so this is not yet executable evidence.
+- **Sportsbooks are not a counterpart.** Kalshi's game prices sit within about a cent of DraftKings' no-vig line;
+  the two-venue lock cost $1.010 to $1.063 per $1 on 142 team sides.
+- **Options, swaps, Crypto.com binaries, on-chain venues:** nothing at verified executable prices
+  ([`venues-codex.md`](venues-codex.md)). **Map of regulated venues:** [`venues-gemini.md`](venues-gemini.md).
+- **Delayed reaction between related markets.** The gasoline future's move reaches AAA's retail average a week
+  later (slope 0.325, t 5.9), and Kalshi's weekly gas contract has already priced about 90% of it; no lead under
+  the pre-declared rule ([`leadlag-gas.md`](leadlag-gas.md)).
+- **Two recordings started**, with the scoring rules committed first: Kalshi books around each hour-end for the
+  same-fixing hedge, and long-shot books every 10 minutes for the resting-order study (`src/maker/`). The first
+  full hour-end window had no hedge profitable after fees in 425 snapshots.
+
 ## What I'd do next (in order)
 
 1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.

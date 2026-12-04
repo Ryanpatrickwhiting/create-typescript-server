@@ -64,3 +64,89 @@ unverified: [Covers on ProphetX's launch](https://www.covers.com/industry/prophe
 2. Sportsbook promotions are the one place where a book's price is deliberately wrong (boosted odds, bonus bets).
    Kalshi's 1-cent spread makes it a cheap hedge for them. This was not tested: offers are per account, per state
    and capped, each needs the book's terms accepted, and the amounts per offer are small.
+
+## Integration of the three slices (2026-12-04, about 22:15 UTC)
+
+Both agents' branches were read, type-checked and tested on the merged tree (131 tests pass), and every claim
+repeated below was recomputed by the main session from the venues' own data.
+
+### One pair is above the alert thresholds on displayed prices (verified)
+
+Kalshi `KXGREENLAND-29-27` YES ("the United States purchases at least part of Greenland from Denmark before Jan 1,
+2027") plus Gemini's `GEMI-BUYGREEN-B4Y2027` NO. Found by the Gemini agent at 21:46 UTC; re-read by
+`scripts/venues-main/check-greenland.ts` at 22:08:14, 22:14:36 and 22:17:59 UTC (same books each time) with both books fetched within 73 ms.
+
+| | |
+|---|---|
+| Kalshi YES asks | 1,016 at $0.009, then 16,240 at $0.010 (this series has a fee multiplier of 0) |
+| Gemini YES bid | one level: 2,087 at $0.04, so NO costs $0.96 |
+| Size and cost | 2,087 contracts; $2,023.37 paid; Gemini taker fee $5.61 (0.07 × p × (1 − p), rounded up to the cent, read from Gemini's fee page) |
+| Net | **$58.02**, 2.86% in 27.7 days, 37.7% a year simple |
+
+What the two contract documents say (both read in full): the payout sentence is identical word for word ("the
+United States has purchased at least part of Greenland from Denmark") and both name the US government and the New
+York Times as the source. Gemini's Rule 13.127 adds a definition: a purchase counts only if the two governments
+execute a binding written agreement transferring sovereignty or title, documented by an official US statement;
+leases and basing rights do not count. Gemini's deadline is the same day or five hours earlier (its app text says
+23:59:59 UTC on Dec 31; its rule says 11:59 p.m. Eastern).
+
+It is not riskless. Each exchange decides its own outcome, and each reserves a review process. The losing state is a
+deal signed before the deadline that Gemini counts and Kalshi rules is not yet a completed purchase: both legs lose
+the whole $2,029. Kalshi's own ask puts any purchase under 1%, so that state is a fraction of a small probability,
+but it is why this is classed as "equivalent with caveats" and not as identical. The opposite mismatch pays both legs.
+
+It is one resting order. Gemini's last trade in the contract was on 2026-11-27. Once that 2,087-contract bid is
+taken or cancelled the pair is gone. Not verified: whether Gemini's prediction exchange is open in the owner's
+state, and what moving dollars in and out costs there.
+
+### ForecastEx prints its Bitcoin year-low contracts below Kalshi's bid, every day checked (strong lead, not executable evidence)
+
+ForecastEx (reached through Interactive Brokers and other futures brokers) lists "will the lowest price of Bitcoin
+fall below $X in 2026" (`YXLBT`). Kalshi lists the same question (`KXBTCMINY`). I read ForecastEx's terms
+(`data.forecastex.com/regulatory/YXTermsandConditions.pdf`, dated 2026-07-30): for each minute, all CF Benchmarks
+real-time index values are collected, the top and bottom 20% removed and the rest averaged; the contract is YES if
+that per-minute figure ever crosses the threshold. Kalshi's rule text describes the same calculation on the same
+index. ForecastEx's period ends at 11:59 p.m. Central on Dec 31, one hour after Kalshi's.
+
+The agent matched ForecastEx prints to Kalshi trades up to 60 seconds apart, which is too loose on a day when
+Bitcoin fell through $50,000. `scripts/venues-main/forecastex-vs-kalshi-tape.ts` asks a stricter question: a
+ForecastEx YES print counts only if every Kalshi trade within 2 seconds implies a Kalshi bid above the print after
+ForecastEx's $0.01 and Kalshi's taker fee.
+
+| ForecastEx file | Prints with a Kalshi trade within 2 s | ForecastEx YES cheaper after fees | Contracts | Implied dollars | Median gap by strike |
+|---|---|---|---|---|---|
+| 2026-12-01 | 27 | 25 | 3,420 | $161.48 | 6.5c to 8.5c |
+| 2026-12-02 | 4 | 4 | 3,710 | $116.70 | 6.5c to 7.5c |
+| 2026-12-03 | 133 | 117 | 75,597 | $3,091.92 | 5.0c to 7.5c |
+| 2026-12-04 | 125 | 112 | 68,526 | $2,259.17 | 4.5c to 7.5c |
+
+The opposite direction (ForecastEx NO cheaper) scored $1 to $45 a day. Shifting ForecastEx's clock by up to two
+hours either way does not remove the gap, so it is not a time-zone error. On Dec 4 the gap on the $45,000 strike
+was 5 to 15 cents from about 10:00 to 19:00 UTC and closed by 19:30.
+
+What this is and is not:
+- Each print is a real trade in which someone bought YES on ForecastEx for less than Kalshi was bidding at that
+  second. Bitcoin fell on all four days, which is when resting orders to buy NO go stale on the high side. In a
+  rising market the stale side would be the other one. Four days of one trend is a small sample.
+- ForecastEx publishes trades, not its order book. The tape does not say who was resting and who was taking, so it
+  does not show that a new buyer could have had those prices. It shows that somebody did.
+- The dollar column assumes the Kalshi bid held the full size of each ForecastEx print. Kalshi's depth at those
+  seconds was not recorded.
+- A pair bought this way is held to Dec 31 or to an early trigger, about four weeks.
+- ForecastEx's $0.01 fee is the agent's reading of a CFTC filing; I did not re-read it.
+- After Kalshi settled the $50,000 strike YES at 18:04 UTC on Dec 4, ForecastEx's same strike kept trading at
+  $0.96 to $0.98 until 20:33 UTC (12,487 contracts after 19:05) and was expired by ForecastEx at 21:15.
+
+The one check that settles it needs an account: watch ForecastEx's live book for these strikes next to Kalshi's.
+
+### What the agents found otherwise
+
+- **Gemini** ([venues-gemini.md](venues-gemini.md)): 13 exchanges file event contracts with the CFTC; besides Kalshi
+  and Polymarket US, three US-accessible venues publish prices without an account (Gemini's exchange, ForecastEx's
+  trade file, PredictIt). 41 Gemini pairs: sports matched to the cent, one hit (above). 22 PredictIt pairs: none
+  cleared, best 0.89 cents a share. It also lists event families that trade only elsewhere (ForecastEx tuition,
+  state GDP, regional CPI, CO2).
+- **Codex** ([venues-codex.md](venues-codex.md)): no trade at verified executable prices. Crypto.com's 15-minute
+  Bitcoin binaries against Kalshi's showed $28.10 and $23.24 at historical prints that fell to $1.08 and $0 at the
+  next print 100 ms later. S&P 500 option marks, Deribit and CME crypto options, Fed funds swaps and four on-chain
+  venues (all closed to US persons) gave nothing after costs.
