@@ -125,11 +125,10 @@ async function main(): Promise<void> {
   let evaluated = 0;
   let positive = 0;
   let bestNet = 0;
-  let snapCount = 0;
+  const snapCount = [...snaps.values()].reduce((s, x) => s + x.length, 0);
   const all: Candidate[] = [];
   for (const m of metas) {
     const ss = snaps.get(m.top) ?? [];
-    snapCount += ss.length;
     const hourlyTicker = (m.below[0] ?? m.above[0])?.ticker;
     if (!hourlyTicker) continue;
     const r = scoreWindow(m, ss, feeOf(m.m15.ticker), feeOf(hourlyTicker));
