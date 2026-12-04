@@ -232,6 +232,16 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
   locked profit: 18 of 57 positions closed early (median 6.1 hours), $73.07 in total against $29.48 for holding to
   settlement, 4.71% annualized on the capital tied up. Half of it is one BTC one-touch pair on one day, no entry
   locked $20, and all but $0.0026 needs international Polymarket.
+- **Two more agents were asked for untested ideas** and found no trade above the thresholds either
+  ([`ideas-codex.md`](ideas-codex.md), [`ideas-gemini.md`](ideas-gemini.md); both verified by re-computation
+  before merging).
+  - Codex, on Kalshi's short-dated crypto contracts: makers held to settlement earned +1.00¢ a contract on Dec 2
+    and lost 0.99¢ on Dec 3; a same-fixing hedge between an hourly strike and a 15-minute contract was worth
+    $24.95 in hindsight and $13.08 one second later; spot does not lead Kalshi; the final minute is priced.
+  - Gemini, across the rest of both US venues: 0 of 250 series-by-band calibration cells beat fees (12 series,
+    2,632 events); near-certain contracts at 0.93-0.99 earn −0.16¢; no parlay, cross-event, three-way soccer,
+    zero-fee or decided-but-trading case survives. Long-shot buyers lose 2.2¢ a contract, which is the one
+    consistent bias, and it accrues to whoever is resting on the other side.
 - **Data consequence.** Polymarket US snapshots stored before 2026-12-03 18:51:53 UTC carry the receive time, so
   their quotes are up to 30 seconds older than the stamp. From then on the collector stores the time of the quote.
   The "nothing tradable" result for Kalshi vs Polymarket US above stands; a Polymarket US gap seen within seconds

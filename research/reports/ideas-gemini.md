@@ -246,6 +246,28 @@ All Kalshi API reads ran strictly sequentially (`<= 2 req/s`, `>= 550 ms` spacin
 
 ---
 
+## Reading these results (added at integration)
+
+This report was written by a subagent (Gemini 4 Neon). Before merging I ran the type check and the 117 tests,
+recomputed the pooled calibration bands from its cached candles with separate code (0.95-0.99: 44,936 observations,
+97.87% won, −0.01¢ against its 44,929, 97.87%, −0.01¢; the low bands differ by a few percent in count from the band
+edge convention and agree in sign and size), compared one cached market's 38 hourly candles and result with
+Kalshi's API (identical), re-fetched and recomputed two markets of the maker-tape sample (identical to the cent),
+and read the live Hormuz weekly books (60,934 contracts offered at 0.99 on "Above 5", 281,657 bid at 0.01 on
+"Above 35"). Three cautions on its two "leads":
+
+- **"Observations" count both sides.** The 580,508 observations are 290,254 hourly quotes, each scored once as a
+  YES purchase and once as a NO purchase.
+- **The maker total in Study 6 is a handful of outcomes, not a rate.** Of the +$35,730, the three best events
+  made +$55,519 (one tennis match +$22,339, one film +$18,013, another match +$15,167) and the two gas days lost
+  $40,740. Maker profit held to settlement is mostly who won. With 26 events the sign of the total is not
+  established. The better-supported fact is in Study 1: takers buying 1-10¢ long shots lose 2.2¢ a contract
+  (t = −4.5 over 939 events), of which only 0.3¢ is the fee.
+- **The 0.99 "carry" on the shipping series is a tail-risk sale.** "Above 5" transit calls is offered at 0.99
+  while the 17 strike trades near 0.55-0.60, so the weekly count is currently low and moving. A 0.99 purchase
+  nets 0.93¢ a contract after the fee and loses 99¢ if the count collapses or the source reports differently;
+  one loss cancels 106 wins, and nine weeks of history cannot show a loss rate under 0.9%. It is not an alert.
+
 ## 3. Cached Data Files Fetched (Outside Repository)
 
 No bulk CSV files were downloaded. All data below consists of paginated public JSON API responses cached in `C:\Users\Ryanp\Projects\research-ideas-data\gemini\` (**17,772,945 bytes / 17.8 MB total**, well under the 2 GB cap):
