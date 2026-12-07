@@ -52,6 +52,26 @@ cheap side, and right more often than the price says.
 - Kalshi prohibits trading on material non-public information and has fined and suspended users for it in 2026, so a
   thin informed flow is also what its rules are meant to produce.
 
+## Secondary run on a wider universe (added after the primary result; it cannot rescue it)
+
+The same rule over 672 series: the personnel series plus government actions decided by a few people (announcements,
+visits, meetings, signings, tariffs, deals, sanctions, charges, strikes). 414 settled markets in 126 events,
+235,721 trades. `npx tsx scripts/informed-flow/study.ts --tag secondary-gov-actions --universe "<regex in the commit>"`.
+
+| | Signals | Events | Side won | Average entry | Profit per contract after fee | t |
+|---|---|---|---|---|---|---|
+| Large bursts | 149 | 30 | 32.2% | 25.7c | +5.43c | 0.89 |
+| Small bursts | 5,136 | 125 | 17.7% | 16.8c | +0.09c | 0.02 |
+| Large, halves by time | 74 / 75 | | | | +9.47c / +1.43c | |
+| Large, bought YES | 124 | 26 | 33.9% | 24.4c | +8.42c | 1.01 |
+| Large, bought NO | 25 | 15 | 24.0% | 32.2c | −9.43c | −1.01 |
+| Large, price 10c or less | 36 | 4 | 25.0% | 7.7c | +16.86c | 2.18 |
+
+Still no finding: t = 0.89 against a bar of 2.5. With 30 events the picture is steadier than the primary run and
+points the same way. Small bets earn nothing, large ones earn about 5 cents with a standard error of 6, and large NO
+bets lose. The price-band row with t = 2.18 is four events, one of which (a "next CEO" market with many candidates
+and several large bets) supplies most of the signals; it is one of six sub-rows and is not evidence.
+
 ## What would make this a real test
 
 More events. The same code accepts a wider universe (`--universe`, `--tag`); a run over all government-action
