@@ -272,6 +272,14 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
 - **Dec 7, long-shot resting orders, first scored run:** 136 settled markets, 1.33 cents per filled contract with
   t = 0.52 and 17 events; no finding, and one Denver event lost more than the sample earned.
 - **Dec 7, hour-end hedge after 40 windows:** one candidate of $26.68 that was gone a second later; none counted.
+- **Dec 7, following large bets in personnel markets:** no finding (30 events, +5.43 cents a contract, t = 0.89).
+  [`informed-flow.md`](informed-flow.md).
+- **Dec 7, can public sources match what Congress knows?** Yes on content, no on speed. The White House's public
+  feed against Kalshi's weekly executive-order market, 29 orders: the market was at 90 cents or more before the post
+  in 19, and in the 7 it surprised a program traded within 3 seconds in 6 ($7,608 in the trades after the post,
+  $876 left after 2 seconds, $5 after a minute). Funds that copy members' disclosures do not beat a matching
+  benchmark. A petition market had the answer in a public count and no trading at all. Eight forward tests are
+  written down, none run. [`congress-info.md`](congress-info.md), with the two agents' reports beside it.
 - **Collection gap:** the machine shut down unexpectedly at about 17:43 UTC on Dec 5 and came back at 19:27 UTC on
   Dec 7; nothing was recorded in between. The database passed a read-only integrity check afterwards.
 - **Two recordings started**, with the scoring rules committed first: Kalshi books around each hour-end for the

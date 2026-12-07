@@ -1,8 +1,9 @@
 # Can public sources match what the best-placed members of Congress know?
 
 Written 2026-12-07. Read-only research: published studies, public government feeds, Kalshi's public market list and
-anonymous trade tape. Nothing here is advice. Two other agents (Codex and Gemini) were given the same question; their
-reports are added at the end once verified.
+anonymous trade tape. Nothing here is advice. Two other agents (Codex and Gemini) were given the same question; their reports are
+[`congress-codex.md`](congress-codex.md) and [`congress-gemini.md`](congress-gemini.md). Sections 3b and 3c say what
+each added and how it held up when I re-fetched the sources.
 
 ## Result
 
@@ -21,8 +22,11 @@ gives the same answer the insiders have, to the second, and the money goes to wh
   the first news, a program takes the gap in about two seconds.
 
 On the wider question, the "members get rich on briefings" story is weaker than it looks. The best-documented case
-matches a technology index fund, and the one study that finds large outperformance covers about 20 party leaders
-and points to control of the agenda and access to companies, not to briefings.
+matches a technology index fund. The one study that finds large outperformance covers 20 party leaders in 1995 to
+2021 and points to control of the agenda and access to companies, not to briefings; a second study of 2012 to 2023
+finds leaders' trades did worse than the market. Funds that copy members' disclosures have not beaten a benchmark
+that matches what they hold. A real gap does exist in law: for some grant and contract programs, committees are told
+the winners days or weeks before the public (section 3c).
 
 ## 1. Who gets rich, and why
 
@@ -30,7 +34,7 @@ and points to control of the agenda and access to companies, not to briefings.
 |---|---|---|
 | Members beat the market | No, on average. No outperformance for 2012 to 2023, nor for 2004 to 2008 | NBER w35041; Eggers and Hainmueller |
 | Committee members profit in the industries they oversee | Not found. Senators' picks from 2012 to March 2020 showed no skill inside their committees' industries | Belmont, Sacerdote and Van Hoek, NBER w26975 |
-| Party leaders beat the market | Yes in one study: leaders match their peers before taking the post and beat them by up to 47 points a year after. About 20 people; the comparison is other lawmakers, not an index | Wei and Zhou, NBER w34524 |
+| Party leaders beat the market | The two studies disagree. For 20 leaders who traded before and after promotion (1995 to 2021), purchases did 47.4 points better over a year than matched non-leaders after promotion (standard error 15). For 2012 to 2023, leaders' trades did 4.37 points worse than the market over a year (standard error 1.28), and trades inside a member's committee area did 2.77 points worse | Wei and Zhou, NBER w34524; Chen and Sacerdote, NBER w35041 (figures as read by the Codex agent; I confirmed the w35041 wording in its saved copy) |
 | The Pelosi household beats the market | It beat the S&P 500 and tied the Nasdaq-100. $1 in a basket rebuilt from the annual reports grew to $6.21 from the end of 2015 to November 27, 2026; the same $1 grew to $4.25 in SPY and $6.28 in QQQ. 101 of 197 reported trades involve options, and 183 are the spouse's | Dave Manuel's rebuild from House Clerk filings (secondary, not re-derived here) |
 | Copying the filings works | For that household, the typical three-month result from the filing date was close to zero. The two funds that copy disclosures: NANC returned 33% against about 27% for SPY in the year to June 2024 with a 0.95 correlation to its benchmark; KRUZ lagged | Dave Manuel; etf.com, stockanalysis.com |
 | Net worth multiplies in office | The largest dollar gains belong to people who arrived rich (a tracker's top five gained $99M to $205M each). Those fortunes are businesses, spouses' assets and a rising market, measured from disclosure brackets | GovGreed tracker (secondary) |
@@ -44,16 +48,15 @@ and staff, which is the part no public feed reproduces.
 
 ## 2. Each channel and its nearest public source
 
-Sources marked "fetched" returned data today without a key or an account. The others are from the published record
-and are covered in more detail in the agents' reports below.
+Every source in this table returned data today without a key or an account, to me or to one of the agents.
 
 | What a leader has | Nearest lawful public source | Status | How close it gets |
 |---|---|---|---|
 | Knows what the President will sign and when | White House feed of presidential actions (`whitehouse.gov/presidential-actions/feed/`, timestamped to the second) | Fetched | Same fact, same second it is official. Measured in section 3 |
 | Knows what will be published as law or rule | Federal Register API: documents with signing dates, and the public-inspection desk with the filing time (`/api/v1/public-inspection-documents/…`) | Fetched | One to five days ahead of publication; behind the White House post for executive orders (order 14439: posted Nov 20 at 9:31 pm Eastern, on public inspection Nov 24 at 11:15 am, published Nov 25) |
-| Controls the floor and committee schedule | Majority leader's weekly schedule, Rules Committee postings, committee notices, discharge petitions | Fetched by the Gemini agent | See the agents' reports |
+| Controls the floor and committee schedule | Majority leader's weekly schedule, Rules Committee postings, committee notices, discharge petitions | Fetched by both agents | Days ahead for the schedule; a House hearing was posted 7 days 15 hours before it began. On the day of a vote, live video is ahead of every record |
 | Sees bill text and amendments early | Congress.gov and Rules Committee prints | Fetched by the Gemini agent | Hours to days after insiders, before most coverage |
-| Knows contract and grant decisions | Pentagon daily contract announcements (5 pm Eastern), USAspending | Fetched by the Gemini agent | Published studies report 5% to 7% a year for contract-award signals in small firms (industry source) |
+| Knows contract and grant decisions | Pentagon daily contract announcements (5 pm Eastern), USAspending | Fetched by both agents | The law gives committees a head start: at least 30 days for one transport grant program (49 U.S.C. § 6701(k)), 3 business days for other large transport awards (49 U.S.C. § 311). After the public announcement there is little left: military awards moved shares 3.67% on the day and −0.21% over the next four (1990 to 1998 sample). Spending databases lag, by up to 90 days for defense contracts |
 | Talks to regulated companies | Lobbying filings, campaign contributions | Fetched by the Gemini agent | Quarterly; a published study reports 6% to 8% a year for high- against low-lobbying firms |
 | Hears things in closed briefings | Nothing | | Not reproducible, and trading on it is illegal for them too |
 
@@ -155,6 +158,60 @@ pulled; I cannot confirm the order, and the test failed in any case. The two 202
 for trading on advance knowledge of speeches, and a former congressman paid $35,000 for manipulating a contract on
 his own attendance. The second is a manipulation case, not an insider-information case.
 
+## 3c. What the Codex agent added, and how it checked out
+
+Full report: [`congress-codex.md`](congress-codex.md). It leaned on measurement, and the figures I re-fetched matched.
+
+**How common is a large gain?** Matching the same 303 members across 2004 and 2012 in a published compilation of
+disclosure estimates (inflation-adjusted bracket midpoints, a secondary source):
+
+| Group | Members | At least doubled | At least 5 times | At least 10 times |
+|---|---|---|---|---|
+| Positive starting wealth | 303 | 63 (20.8%) | 20 (6.6%) | 8 (2.6%) |
+| Started above $1m | 153 | 16 (10.5%) | 2 (1.3%) | 0 |
+
+The median gain over the eight years was 7.4%, and 137 lost ground. The tenfold cases started small. I did not
+re-run this panel.
+
+**What individual filings show.** Mullin's reported assets rose from $4.2m to $15.0m (2016) to $31.6m to $75.9m
+(2021), with over $5m of business income reported: a family business, not trading. The Pelosi household's
+midpoint estimate rose 3.26 times from 2016 to 2025 while $1 in the S&P 500 became $3.52 and $1 in a technology
+fund became $6.54 (both re-fetched and matched). A reported $6m to $30m in an Omar spouse's businesses was amended
+to "None" for the same year, so a series built from first filings invents a fortune that the record later removes.
+
+**How fast do disclosures arrive?** From all 510 House trade reports filed in 2025 (444 readable forms, 7,620
+transaction rows, 96 filers): the median row was filed 28 days after the trade, the middle half 21 to 40 days,
+3.0% within three days, and 16.1% after more than 45 days. One member (Greene) had a median of 3 days. I confirmed
+the totals against the agent's output file and read one form; I did not re-parse the 510.
+
+**Funds against a benchmark with the same sector mix** (fiscal years to September 30; my price check of the fund
+and index columns matched within 0.4 points):
+
+| Year | NANC | Same sectors | GOP (formerly KRUZ) | Same sectors | S&P 500 |
+|---|---|---|---|---|---|
+| 2024 | 40.10% | 32.05% | 28.39% | 29.27% | 36.35% |
+| 2025 | 20.04% | 17.53% | 16.65% | 14.01% | 17.60% |
+| 2026 | 17.24% | 18.55% | 23.17% | 13.58% | 15.74% |
+
+The funds beat their sector mix in four of six fund-years. The sector benchmark is the agent's construction and I
+did not rebuild it; six fund-years cannot separate skill from chance, and the Gemini agent's since-inception
+comparison (section 3b) shows no gain against the indexes.
+
+**A test on a thin market.** A House discharge petition needs 218 signatures, and Kalshi listed a market on one
+reaching it. The Clerk's page showed 216 on September 16, 2026. In the next day's window the market had no trades
+at all; the last print before was 94 cents for 1.34 contracts on September 10, the next was 64 cents on October 1,
+and the market settled yes after the 218th signature on November 11. The whole market traded 2,978 contracts. I
+re-fetched the tape and it matches. The public signal was there and nobody was trading, so nothing can be said
+about profit; the 64-cent print two weeks later suggests the price did not follow the count, but one print is not
+a test. Another petition stands at 214 now with a live market (`KXAFGHANTPSSIGS`), which is the agent's first
+proposed forward test.
+
+**Two legal points I had missed.** Federal law bars using members' financial disclosure reports "for any commercial
+purpose" other than news reporting (5 U.S.C. § 13107(c); text confirmed). Whether trading for your own account on
+them counts is not something I can settle; building a product on them plainly raises it. And the Senate adopted a
+rule on April 30, 2026 restricting senators and staff from prediction markets (S. Res. 708; I confirmed the
+document exists and concerns prediction markets, not its details).
+
 ## 4. What this means for the project
 
 - Reading official feeds is necessary and not sufficient. On a feed this well known the race is already run at
@@ -167,8 +224,11 @@ his own attendance. The second is a manipulation case, not an insider-informatio
   Pass rule to fix before the first week: in at least 10 orders, the recorded public signal precedes the crossing
   by 10 minutes or more in at least half. If the price moves first in most, the early movers are not reading
   those sources.
-- The same measurement applies to any series that settles on a timestamped public record. Candidates are in the
-  agents' reports.
+- Thin markets are the other opening. The petition market had the answer in a public count and no trading at all.
+  The agents propose eight forward tests between them (petition counts, Rules Committee postings, Senate time
+  agreements, FDA advisory votes, the Federal Register's public-inspection list, regulatory reviews, Supreme Court
+  releases), each with a pass rule. All need quotes recorded live, because a last trade is not a price you could
+  have had. None has been run.
 
 ## 5. The legal line
 
