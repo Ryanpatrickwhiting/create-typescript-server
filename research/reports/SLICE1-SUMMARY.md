@@ -279,7 +279,10 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
   in 19, and in the 7 it surprised a program traded within 3 seconds in 6 ($7,608 in the trades after the post,
   $876 left after 2 seconds, $5 after a minute). Funds that copy members' disclosures do not beat a matching
   benchmark. A petition market had the answer in a public count and no trading at all. Eight forward tests are
-  written down, none run. [`congress-info.md`](congress-info.md), with the two agents' reports beside it.
+  written down. Two are now recording (rules committed first): public pre-signals against the executive-order
+  market, and the signature count of a live discharge petition against its market
+  (`PredictionMarketPresignalRecorder`, `data/presignal/`). [`congress-info.md`](congress-info.md), with the two
+  agents' reports beside it.
 - **Collection gap:** the machine shut down unexpectedly at about 17:43 UTC on Dec 5 and came back at 19:27 UTC on
   Dec 7; nothing was recorded in between. The database passed a read-only integrity check afterwards.
 - **Two recordings started**, with the scoring rules committed first: Kalshi books around each hour-end for the

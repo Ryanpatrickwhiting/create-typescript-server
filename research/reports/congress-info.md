@@ -230,6 +230,32 @@ document exists and concerns prediction markets, not its details).
   releases), each with a pass rule. All need quotes recorded live, because a last trade is not a price you could
   have had. None has been run.
 
+## 4b. Recording for the first two forward tests (started 2026-12-07 21:25 UTC)
+
+The rules are in [`src/presignal/rules.ts`](../src/presignal/rules.ts), committed (`8eacf33`) before the recorder
+wrote a line. The recorder is [`src/presignal/recorder.ts`](../src/presignal/recorder.ts), running as the scheduled
+task `PredictionMarketPresignalRecorder`. It is read-only, writes `data/presignal/`, and does not touch the
+database. Remove it with `scriptsegister-presignal-recorder-task.ps1 -Unregister`.
+
+| Recorded | How often |
+|---|---|
+| Order books of every open executive-order market and the petition market, in one request | 30 seconds |
+| White House presidential-actions feed (a line when a new item appears) | 60 seconds |
+| The President's public schedule as compiled by Roll Call (a line when an entry appears or changes) | 5 minutes |
+| News headlines from a search feed for executive-order signings | 5 minutes |
+| House Clerk's page for petition 28: the signature count, and the page itself when the count changes | 10 minutes |
+
+- **Executive-order test.** Signal: a schedule entry naming an executive order, or a fresh headline saying one is
+  about to be signed. Entry: the offered price of the next undecided strike in the first book at least a minute
+  later. Pass needs 10 entered signals, a mean profit above 2 cents with t of 2.5 or more clustered by week,
+  both halves positive, and the signal at least 10 minutes ahead of the market in half of the decided cases.
+- **Petition test.** Signal: the recorder sees the count rise while it is between 200 and 217. Petition 28 stood at
+  214 when recording began, so only signatures from here on count. The pass rule needs 30 petitions, which will
+  take years. What this recording can show soon is narrower and descriptive: whether there was a price to take
+  when a signature appeared, and whether it moved.
+
+Scoring code is not written yet; it will read these files and Kalshi's public tape once there are events to score.
+
 ## 5. The legal line
 
 Stated from the statutes and cases as generally understood; I did not re-read each one today, and this is not
