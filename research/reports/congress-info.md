@@ -51,10 +51,10 @@ and are covered in more detail in the agents' reports below.
 |---|---|---|---|
 | Knows what the President will sign and when | White House feed of presidential actions (`whitehouse.gov/presidential-actions/feed/`, timestamped to the second) | Fetched | Same fact, same second it is official. Measured in section 3 |
 | Knows what will be published as law or rule | Federal Register API: documents with signing dates, and the public-inspection desk with the filing time (`/api/v1/public-inspection-documents/…`) | Fetched | One to five days ahead of publication; behind the White House post for executive orders (order 14439: posted Nov 20 at 9:31 pm Eastern, on public inspection Nov 24 at 11:15 am, published Nov 25) |
-| Controls the floor and committee schedule | Majority leader's weekly schedule, Rules Committee postings, committee notices, discharge petitions | Not fetched by me | See the agents' reports |
-| Sees bill text and amendments early | Congress.gov and Rules Committee prints | Not fetched by me | Hours to days after insiders, before most coverage |
-| Knows contract and grant decisions | Pentagon daily contract announcements (5 pm Eastern), USAspending | Not fetched by me | Published studies report 5% to 7% a year for contract-award signals in small firms (industry source) |
-| Talks to regulated companies | Lobbying filings, campaign contributions | Not fetched by me | Quarterly; a published study reports 6% to 8% a year for high- against low-lobbying firms |
+| Controls the floor and committee schedule | Majority leader's weekly schedule, Rules Committee postings, committee notices, discharge petitions | Fetched by the Gemini agent | See the agents' reports |
+| Sees bill text and amendments early | Congress.gov and Rules Committee prints | Fetched by the Gemini agent | Hours to days after insiders, before most coverage |
+| Knows contract and grant decisions | Pentagon daily contract announcements (5 pm Eastern), USAspending | Fetched by the Gemini agent | Published studies report 5% to 7% a year for contract-award signals in small firms (industry source) |
+| Talks to regulated companies | Lobbying filings, campaign contributions | Fetched by the Gemini agent | Quarterly; a published study reports 6% to 8% a year for high- against low-lobbying firms |
 | Hears things in closed briefings | Nothing | | Not reproducible, and trading on it is illegal for them too |
 
 ## 3. The test: the White House feed against Kalshi's executive-order market
@@ -103,6 +103,57 @@ price it. (`eo-fetch-recent-tapes.mjs`, `eo-after-period.mjs`.)
 **Limits.** One series, six months, 29 orders, and two of them carry $6,586 of the $7,608. The feed's timestamp is
 the site's publish time; the one-to-two-second gaps in six cases suggest it is accurate, but a program could also
 be reading a faster copy of the same page.
+
+## 3b. What the Gemini agent added, and how it checked out
+
+Full report: [`congress-gemini.md`](congress-gemini.md). It ran the same executive-order comparison independently on
+the five October and November orders and got the same picture (two silent evening posts swept 1.08 and 1.64 seconds
+after the feed; the others priced 83 to 540 minutes before it). I re-fetched the items below myself.
+
+**Funds that sell this idea, since inception to 2026-12-07 (dividend-adjusted, Yahoo's public price history).**
+My own fetch matched each figure within 0.2 points.
+
+| Fund | What it follows | Fund | Benchmark | Difference |
+|---|---|---|---|---|
+| NANC (from 2023-02-07) | Democratic members' disclosed trades | +86.9% | S&P 500 (SPY) +82.0% | +4.9 points, with a beta of 1.08 |
+| NANC | | +86.9% | Nasdaq-100 (QQQ) +112.2% | −25.4 points |
+| GOP, formerly KRUZ (from 2023-02-07) | Republican members' disclosed trades | +62.0% | SPY +82.0% | −19.9 points |
+| SAGP (from 2022-01-25) | Companies ranked by lobbying intensity | +60.8% | World index (ACWI) +64.5% | −3.7 points |
+
+None beat a benchmark that matches what it holds. The agent's alpha estimates (−0.37% and −0.49% a year against
+SPY) are its own regression and I did not recompute them.
+
+**Lead times on other kinds of government action.**
+
+| Action | Public record | When Kalshi moved | Checked |
+|---|---|---|---|
+| Senate confirmation (Hegseth, January 24, 2025; market on one senator's vote) | Senate roll-call XML: vote opened 8:57 pm, record posted 10:00 pm Eastern | 98 cents on 6,799 contracts at 9:09 pm, 51 minutes before the record | Senate XML and Kalshi tape re-fetched; matches |
+| Supreme Court tariff ruling (February 20, 2026) | Opinion released on the 10:00 am hour; the site shows only the date | 21 to 15 cents on 24,947 contracts in the minute starting 10:01, 2 cents by 10:02 | Tape re-fetched. The agent's report puts this a minute later than the tape shows |
+| Funding bill signed (April 30, 2026) | Public-law feeds update hours to weeks later | 99.9 cents the same afternoon | Not re-fetched |
+| Contract cancellation (Moderna, May 28, 2025) | Spending databases lag by weeks; press reported it first | 8 to 86 cents within minutes of the press report, on about 140 contracts | Not re-fetched |
+
+The pattern is the same as in section 3. The official record is the settlement source and is slow; live video,
+press and the agency's own first post are what move the price.
+
+**The source map.** The agent fetched 37 federal endpoints without a key. Working: Senate and House roll-call XML,
+Senate hearing schedule, House floor and Rules Committee pages, CBO's feed, the lobbying API at `lda.gov`
+(84,367 filings for 2026 on my re-fetch; latest posted minutes earlier), foreign-agent registrations, the House
+Clerk's disclosure index (1,898 filings for 2026, 495 of them trade reports; re-counted from its download), the
+Pentagon's daily contract feed, USAspending, the Federal Register's public-inspection list, the regulatory review
+dashboard at `reginfo.gov`, FDA, Federal Reserve, SEC and sanctions pages, and Supreme Court slip opinions. Behind a
+free key or a click-through agreement, and so not used: Congress.gov's API, the FEC API, Regulations.gov, SAM.gov,
+CourtListener, and the Senate's disclosure search.
+
+**Where it says an edge could still be.** Earlier in the pipeline and on feeds fewer people watch: regulatory
+reviews concluding at the White House budget office, the Federal Register's 8:45 am public-inspection list, House
+Rules Committee postings, and court dockets. It proposes four tests with pass rules. None has been run.
+
+**Corrections and caveats.** Its count of Kalshi series by settlement source (for example 335 citing the White
+House) is its own keyword match and I did not recount it. It says its pass rule was fixed before the tapes were
+pulled; I cannot confirm the order, and the test failed in any case. The two 2026 CFTC cases it cites are real
+(checked against the CFTC's releases 9276-26 and 9289-26): a former White House teleprompter operator paid $172,539
+for trading on advance knowledge of speeches, and a former congressman paid $35,000 for manipulating a contract on
+his own attendance. The second is a manipulation case, not an insider-information case.
 
 ## 4. What this means for the project
 
