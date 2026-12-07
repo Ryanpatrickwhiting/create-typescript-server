@@ -263,6 +263,11 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
 - **Delayed reaction between related markets.** The gasoline future's move reaches AAA's retail average a week
   later (slope 0.325, t 5.9), and Kalshi's weekly gas contract has already priced about 90% of it; no lead under
   the pre-declared rule ([`leadlag-gas.md`](leadlag-gas.md)).
+- **Dec 7 follow-up on ForecastEx:** the discount continued on Dec 5 to 7, and Kalshi's tape shows someone selling
+  YES there in matching size within 2 seconds of the ForecastEx prints. It reads as a market maker's margin that is
+  already hedged, not a price a newcomer can take (detail in [`venues-main.md`](venues-main.md)).
+- **Collection gap:** the machine shut down unexpectedly at about 17:43 UTC on Dec 5 and came back at 19:27 UTC on
+  Dec 7; nothing was recorded in between. The database passed a read-only integrity check afterwards.
 - **Two recordings started**, with the scoring rules committed first: Kalshi books around each hour-end for the
   same-fixing hedge, and long-shot books every 10 minutes for the resting-order study (`src/maker/`). The first
   full hour-end window had no hedge profitable after fees in 425 snapshots.

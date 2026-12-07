@@ -139,6 +139,35 @@ What this is and is not:
 
 The one check that settles it needs an account: watch ForecastEx's live book for these strikes next to Kalshi's.
 
+#### Update 2026-12-07: the gap is most likely a market maker's spread that is already being hedged on Kalshi
+
+Three more daily files (Dec 5, 6, 7) show the same thing on the $40,000 strike, weekend included: 144 of 163, 42 of
+46 and 74 of 83 matched prints had ForecastEx YES cheaper after fees ($1,618, $328 and $1,135 implied). Seven days
+running is too persistent for stale orders, so `scripts/venues-main/forecastex-who-is-hedging.mjs` asked who is on
+the other side. For each ForecastEx print it takes Kalshi's last trade before the print and, where Kalshi traded
+within 2 seconds, which side Kalshi's taker was on.
+
+| File, strike | Kalshi − ForecastEx, prints with a Kalshi trade within 2 s | same, prints without | Kalshi volume within 2 s: taker sold YES / bought YES | ForecastEx contracts in those prints |
+|---|---|---|---|---|
+| Dec 3, $50,000 | median 7.0c (n 80) | median 5.0c (n 277) | 56,729 / 7,585 | 41,764 |
+| Dec 4, $45,000 | median 6.0c (n 33) | median 3.0c (n 71) | 78,662 / 13,298 | 39,005 |
+| Dec 5, $40,000 | median 7.0c (n 161) | median 9.0c (n 267) | 39,321 / 19,334 | 41,094 |
+| Dec 6, $40,000 | median 5.0c (n 38) | median 4.0c (n 126) | 23,139 / 3,559 | 12,365 |
+| Dec 7, $40,000 | median 5.0c (n 78) | median 3.0c (n 37) | 49,766 / 1,937 | 47,286 |
+
+Two things follow. The discount is on the whole ForecastEx tape, not only on the prints that coincide with a Kalshi
+trade. And within 2 seconds of those prints someone sells YES on Kalshi in about the same size as the ForecastEx
+print (Dec 7: 49,766 against 47,286). That is the footprint of one participant buying YES on ForecastEx and selling
+it on Kalshi at once. Between 0% and 19% of prints a day are more than 2 cents above Kalshi; on Dec 7 the last prints
+on this strike were $0.32, $0.39, $0.41 and $0.39 while Kalshi traded $0.35 to $0.36.
+
+The reading that fits all of it: ForecastEx's book on these strikes is quoted by a market maker several cents either
+side of Kalshi's price, most ForecastEx customers have been buying NO, and the maker lays each fill off on Kalshi.
+The gap in the prints is that maker's margin. Someone arriving to buy YES on ForecastEx would pay the maker's offer,
+which the prints put above Kalshi, not the low prints. This is an inference from two trade tapes; ForecastEx's book
+is still not public. The only way in would be to rest a better bid on ForecastEx than the maker's and hedge fills on
+Kalshi, which is competing with the maker and not an arbitrage.
+
 ### What the agents found otherwise
 
 - **Gemini** ([venues-gemini.md](venues-gemini.md)): 13 exchanges file event contracts with the CFTC; besides Kalshi
