@@ -168,6 +168,32 @@ which the prints put above Kalshi, not the low prints. This is an inference from
 is still not public. The only way in would be to rest a better bid on ForecastEx than the maker's and hedge fills on
 Kalshi, which is competing with the maker and not an arbitrage.
 
+### Gemini against Kalshi, every twin contract (2026-12-07)
+
+Gemini's exchange copies many Kalshi questions outright: same title, same thresholds, often the same number of
+contracts (its "S&P close price end of 2026?" has the same 27 ranges as Kalshi's). Of its 838 active events, 608 are
+sports, 104 crypto, 70 daily temperatures and 56 everything else. `scripts/venues-main/gemini-families.ts` pairs
+contracts whose labels carry the same numbers or names inside a hand-written table of event families and prices
+every pair whose top-of-book quotes cross on live books with both taker fees.
+
+| Group | Pairs compared | Crossed at the top | Above both thresholds |
+|---|---|---|---|
+| 17 non-sports families (index year-end ranges and extremes, 2026 GDP, Rotten Tomatoes scores, Game Awards, federal charges, French and Israeli elections, Hormuz, Alito, Stripe IPO, Fed decision, Greenland, Moon landing) | 170 | 15 | 1 (Greenland, $63.26) |
+| 44 daily-temperature events in 22 US cities | 251 | 0 | 0 |
+
+Eleven of the other 14 crossed pairs have the same shape: Kalshi sells a near-impossible outcome for under a cent
+while Gemini's lowest bids sit at 1 to 4 cents, so Kalshi YES plus Gemini NO costs about $0.99. The other three run
+the opposite way by a cent or two (Fed "Hike 25bps" two days before the decision, Bardella, Greenland by 2029). The
+fills were $0.01 to $32.78 and none reached 15% a year except four of under $1 (the largest dollar figure, $32.78 on "Barack Obama
+charged with a federal crime in 2026", ties up $11,690 for 0.28%). Gemini's temperature quotes sit just outside
+Kalshi's on both sides, which looks like one maker quoting off Kalshi's prices.
+
+So the Greenland bid is an outlier, not the visible tip of a pattern. What the table does give is a cheap repeatable
+check: the whole comparison takes about three minutes and would catch the next resting order of that kind.
+
+Not checked: the rule texts of the 14 small pairs (not worth reading at those sizes), and Gemini's sports and
+short-dated crypto contracts, which the agent's report covers.
+
 ### What the agents found otherwise
 
 - **Gemini** ([venues-gemini.md](venues-gemini.md)): 13 exchanges file event contracts with the CFTC; besides Kalshi

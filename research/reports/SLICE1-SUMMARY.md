@@ -266,6 +266,12 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
 - **Dec 7 follow-up on ForecastEx:** the discount continued on Dec 5 to 7, and Kalshi's tape shows someone selling
   YES there in matching size within 2 seconds of the ForecastEx prints. It reads as a market maker's margin that is
   already hedged, not a price a newcomer can take (detail in [`venues-main.md`](venues-main.md)).
+- **Dec 7, Gemini against Kalshi in full:** 421 twin contracts priced on live books (17 non-sports families and 44
+  daily-temperature events). Only the Greenland pair clears the thresholds ($63.26 on 2,087 contracts at 19:43 UTC);
+  the next largest is $32.78 at 4% a year.
+- **Dec 7, long-shot resting orders, first scored run:** 136 settled markets, 1.33 cents per filled contract with
+  t = 0.52 and 17 events; no finding, and one Denver event lost more than the sample earned.
+- **Dec 7, hour-end hedge after 40 windows:** one candidate of $26.68 that was gone a second later; none counted.
 - **Collection gap:** the machine shut down unexpectedly at about 17:43 UTC on Dec 5 and came back at 19:27 UTC on
   Dec 7; nothing was recorded in between. The database passed a read-only integrity check afterwards.
 - **Two recordings started**, with the scoring rules committed first: Kalshi books around each hour-end for the
