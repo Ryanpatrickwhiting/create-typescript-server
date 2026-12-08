@@ -298,7 +298,9 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
 - **Collection gaps:** the machine shut down unexpectedly at about 17:43 UTC on Dec 5 and came back at 19:27 UTC on
   Dec 7; nothing was recorded in between. The database passed a read-only integrity check afterwards. It restarted
   without a clean shutdown again at 03:23 UTC on Dec 8, and the recorders, which start at logon, resumed at 15:52
-  UTC; that is a second gap of 12.5 hours.
+  UTC; that is a second gap of 12.5 hours. A third, of 13 minutes from 16:24 UTC on Dec 8, came from the recorders
+  running at the task scheduler's default below-normal priority while other work used every processor; the four
+  tasks now run at normal priority.
 - **Two recordings started**, with the scoring rules committed first: Kalshi books around each hour-end for the
   same-fixing hedge, and long-shot books every 10 minutes for the resting-order study (`src/maker/`). The first
   full hour-end window had no hedge profitable after fees in 425 snapshots.
