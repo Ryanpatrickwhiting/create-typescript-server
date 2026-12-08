@@ -89,3 +89,33 @@ A first look (26 events) had resting orders earning 1.3 cents a contract when ta
   against smaller ones (large trades reach the orders at the back of the queue).
 - A pass shows where resting orders are paid as a group. A newcomer's fills depend on queue position, which the
   tape does not show; the forward recorder in `src/maker/` measures that.
+
+## Test L3: a newcomer's rewards and fills, measured forward (added 2026-12-08, before any book was recorded)
+
+Kalshi's filing of 2026-07-15 with the CFTC, and the amendment filed 2026-10-14, give the scoring procedure exactly:
+walk down from the best bid adding every order at each price until the cumulative size reaches the target; the
+reference price is the first level where it reaches a fifth of the target; an order scores `0.5^ticks below the
+reference × size`; scores are normalized per side. So a newcomer's share can be computed from a recorded book, and
+its fills from the public tape. The recorder (`src/lip/recorder.ts`) stores the books; nothing below may change
+once it starts.
+
+- **Sample:** at each hourly refresh of the active program listing, the 400 markets with a program running whose
+  tickers have the lowest SHA-1. Books every 5 minutes.
+- **The hypothetical newcomer:** after each snapshot, 250 contracts rest on each side at that side's reference
+  price until the next snapshot, then are re-placed at the new reference price. An order that stays at the same
+  price keeps its place in the queue; one that moves goes to the back. A side that already holds 500 contracts of
+  net inventory in that market is not quoted. An interval longer than 10 minutes is a gap: no order, no reward.
+- **Reward per interval:** `pool per day × (share on the YES side + share on the NO side) / 2 × interval / 1 day`,
+  with the shares computed on the recorded book plus the newcomer's orders, and zero unless both sides reach the
+  target with them. Payments below $1.00 per market-period are counted as zero, as the program pays nothing below it.
+- **Fills:** from Kalshi's public tape inside the interval. Takers hitting the order's side at its price count first
+  against the size displayed at that price when the order joined (cancellations ahead are ignored, which is
+  conservative); the order fills with the volume beyond that. A trade through the price fills it completely.
+- **Result of a fill:** marked at settlement if the market has settled when scored, otherwise at the midpoint of
+  the last recorded book. Maker fee 0.0175·p·(1−p) where the series charges one.
+- **Unit:** event-day (all sampled markets of one event on one UTC day), clustered by event.
+- **Collateral:** time-average of `250 × (YES reference price + NO reference price)` plus the cost of inventory held.
+- **Pass:** at least 5 days recorded, at least 100 events, mean result per event-day above zero with event-clustered
+  t ≥ 2.5, and total result at least 0.1% per day of average collateral. **Fail** otherwise.
+- **Pre-declared cuts:** by the market's 24-hour volume at the first snapshot of the day (0; 1 to 1,000; above
+  1,000); by whether either reference price is 85 cents or more.
