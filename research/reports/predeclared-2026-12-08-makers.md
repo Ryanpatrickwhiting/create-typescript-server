@@ -1,0 +1,91 @@
+# Pre-declared rules: three tests of resting-order strategies (written 2026-12-08, before any outcome data)
+
+Every taker rule tested so far lost to fees and spread. These three tests ask whether the other side of the trade,
+the resting order, makes money. The rules below were fixed before any trade tape, settlement or fill was pulled for
+them. Anything computed outside these rules is labelled post hoc in the reports.
+
+Common to all three: public unauthenticated endpoints only, `User-Agent: research-readonly/1.0`, at least 1,000 ms
+between requests per job, 6 s pause on HTTP 429, no orders, no accounts. The live database is opened read-only.
+
+## Test L: Kalshi's liquidity rewards against what resting orders lose to takers
+
+Kalshi's Liquidity Incentive Program (help page dated 2026-11-04; listing at `/incentive_programs`) pays a fixed
+pool per market per period, split by each account's share of the first 1,000 resting contracts on each side
+(`target_size_fp` 1000, `discount_factor_bps` 5000: orders below the reference price count 0.5 per tick). A snapshot
+counts only when both sides hold 1,000 contracts. An account holding share s of the qualifying depth on both sides
+earns s × pool and, to a first approximation, takes share s of the taker flow. So the aggregate question is whether
+the pool is larger than what all resting orders together lose to takers.
+
+- **Sample:** programs listed with `status=paid_out`, `incentive_type=liquidity`, whose period ended between
+  2026-11-24 00:00 UTC and 2026-12-08 00:00 UTC (or the whole `paid_out` listing if it reaches back less far).
+  If more than 2,000 distinct markets, keep the 2,000 with the lowest SHA-1 of the market ticker.
+- **Unit:** one market-period. Events (`event_ticker`) are the clusters.
+- **Trades:** every public trade in the market with `created_time` inside the period.
+- **Maker trading result:** minus the takers' gross result. Each trade is marked at the market's settlement value
+  if it has settled when scored, otherwise at the midpoint of the best bid and ask at scoring time (last price if
+  either side is empty). No maker fee is charged unless the series' `fee_type` has maker fees, in which case
+  0.0175·p·(1−p) per contract.
+- **Reward:** `period_reward / 10000` dollars, the full pool (an upper bound: excluded snapshots reduce it, and the
+  listing does not say by how much; `paid_out=true` only says a payment run happened).
+- **Statistic:** total = reward + maker trading result, summed per event. `retention` = Σ total / Σ reward.
+- **Pass:** at least 100 events, retention ≥ 0.5, and t ≥ 2.5 for the mean per-event total.
+  **Fail** otherwise. A pass says rewards exceed adverse selection for makers as a group; it does not say a
+  newcomer's share, which Test L2 measures.
+- **Pre-declared secondary cuts:** by `incentive_description` (`series_lip`, `new_event`); by tercile of contracts
+  traded in the period; by series for series with at least 20 events.
+
+### Test L2: what a newcomer's share would be (snapshot, descriptive)
+
+One pass over every active program's order book. For each market: whether both sides hold 1,000 contracts, the
+reference price per side (first level where cumulative size reaches 200), each side's total raw score, and the share
+a newcomer would hold by adding 250 contracts at the reference price on both sides. Reported as reward dollars per
+day and per dollar of collateral (250 × bid price + 250 × (1 − ask price)). No pass rule: it sizes the opportunity
+that Test L either supports or does not.
+
+## Test M: rest on one venue, hedge on the other (Kalshi and Polymarket US)
+
+The two US venues quote the same contracts on the same 1-cent grid and never crossed for a taker on both legs.
+A resting order pays no spread on its own leg.
+
+- **Sample:** catalog pairs with both a Kalshi and a Polymarket US book in the stored snapshots, not rated
+  `materially_different`, from 2026-12-03 18:51:53 UTC (when Polymarket US snapshots began carrying the quote's own
+  time) to 2026-12-08 23:59:59 UTC. Out-of-sample re-run on Dec 9–10 afterwards with nothing changed.
+- **Strategy A (rest on Kalshi, hedge on Polymarket US):** at each snapshot, for each pair and each side (YES, NO),
+  if `edge = hedge bid on Polymarket US for the same side − Kalshi best bid for that side − Polymarket US taker fee
+  − Kalshi maker fee (if the series has one) ≥ 0.005`, a hypothetical order joins Kalshi's best bid for
+  `min(100, size at the Polymarket US hedge bid)` contracts, behind everything displayed at that price. It stays
+  while the condition holds at each later snapshot at the same price; otherwise it is cancelled and loses its place.
+- **Fill:** from Kalshi's public tape. Trades at the order's price by takers hitting that side count against the
+  queue ahead (displayed size at joining); the order fills only with volume beyond it. A trade through the price
+  fills it completely.
+- **Hedge:** sell on Polymarket US at the first snapshot whose quote time is at least 2 s after the fill, walking
+  the displayed bids, at whatever price is there, even at a loss. Fills with no such snapshot within 120 s are hedged
+  at the next one and counted separately.
+- **Strategy B:** the mirror (rest on Polymarket US, fill from its public tape, hedge as a taker on Kalshi with fee
+  0.07·p·(1−p), rounded up to the cent per order).
+- **Fees:** Polymarket US taker 0.0695·p·(1−p) (primary). The 70% rebate that ends 2026-12-31 is a secondary run.
+- **Result per fill:** `hedge price − entry price − fees` per contract, both legs held to settlement.
+- **Pass:** under the primary fee, A and B together have at least 30 fills on at least 5 pairs and 3 calendar days,
+  total net ≥ $20, mean net ≥ 0.3 cents per contract, and a positive net on at least two thirds of the days with
+  fills. **Fail** otherwise, including when there are too few fills.
+
+## Test S: who profits from long shots, at scale, on a discovery and a confirmation period
+
+A first look (26 events) had resting orders earning 1.3 cents a contract when takers bought at 1–15 cents.
+
+- **Universe:** Kalshi series with `fee_type` `quadratic` (no maker fee), category not Crypto. Take the 40 series
+  with the most settled events closing between 2026-09-01 and 2026-12-05 (counted from listings, before any tape).
+- **Events:** per series and period, at most 60 events, those with the lowest SHA-1 of the event ticker.
+  **Discovery:** events closing 2026-09-01 to 2026-10-31. **Confirmation:** 2026-11-01 to 2026-12-05.
+- **Trades:** each market's public tape, at most 20,000 trades per market (newest first); truncated markets flagged.
+- **Cell:** series × band of the price the taker paid for the taker's own side: 1–5, 6–15, 16–35, 36–64, 65–84,
+  85–94, 95–99 cents. Maker result per contract = taker's price − (1 if the taker's side won, else 0).
+- **Selected in discovery:** a cell with at least 20 events, at least 5,000 contracts, contract-weighted maker mean
+  ≥ 1.0 cent, and event-clustered t ≥ 2.0.
+- **Pass:** on the confirmation period, pooled over the selected cells, maker mean ≥ 1.0 cent a contract with
+  event-clustered t ≥ 2.5, and at least half of the selected cells individually positive. **Fail** otherwise,
+  including when no cell is selected.
+- **Pre-declared secondary:** all series pooled, bands 1–5 and 6–15, each period; trades of 500 contracts or more
+  against smaller ones (large trades reach the orders at the back of the queue).
+- A pass shows where resting orders are paid as a group. A newcomer's fills depend on queue position, which the
+  tape does not show; the forward recorder in `src/maker/` measures that.
