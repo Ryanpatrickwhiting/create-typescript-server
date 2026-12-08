@@ -283,8 +283,22 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
   market, and the signature count of a live discharge petition against its market
   (`PredictionMarketPresignalRecorder`, `data/presignal/`). [`congress-info.md`](congress-info.md), with the two
   agents' reports beside it.
-- **Collection gap:** the machine shut down unexpectedly at about 17:43 UTC on Dec 5 and came back at 19:27 UTC on
-  Dec 7; nothing was recorded in between. The database passed a read-only integrity check afterwards.
+- **Dec 8, three delayed-reaction tests, all failed** (rules committed before the data in each case):
+  - *Weather readings against daily temperature markets:* in 1,429 markets already decided by an hourly station
+    report, the winning side was never bought below 95 cents afterwards except in one market, where the official
+    figure contradicted the station and the rule lost $3,186. The market reaches 95 cents a median of 4.4 hours
+    before the deciding report. [`weather-lag.md`](weather-lag.md).
+  - *Game results against playoff contracts:* after a pro football game is decided, the team's playoff contract
+    drifts a further 1.3 cents with the result over 24 hours (224 signals, 13 weeks), against 3.6 cents of fees and
+    spread. [`game-lag.md`](game-lag.md).
+  - *The Cleveland Fed's daily inflation nowcast against the CPI market:* 1.0 cent of drift after an update (86
+    signals), and betting the final nowcast against the final price lost 1.7 cents a contract over 57 months. The
+    market's last price is the better forecast (Brier score 0.143 against 0.192).
+    [`nowcast-lag.md`](nowcast-lag.md).
+- **Collection gaps:** the machine shut down unexpectedly at about 17:43 UTC on Dec 5 and came back at 19:27 UTC on
+  Dec 7; nothing was recorded in between. The database passed a read-only integrity check afterwards. It restarted
+  without a clean shutdown again at 03:23 UTC on Dec 8, and the recorders, which start at logon, resumed at 15:52
+  UTC; that is a second gap of 12.5 hours.
 - **Two recordings started**, with the scoring rules committed first: Kalshi books around each hour-end for the
   same-fixing hedge, and long-shot books every 10 minutes for the resting-order study (`src/maker/`). The first
   full hour-end window had no hedge profitable after fees in 425 snapshots.
