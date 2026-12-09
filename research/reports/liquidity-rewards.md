@@ -4,15 +4,19 @@ Written 2026-12-09 (UTC). Read-only research on public data. Nothing here was tr
 
 ## Result
 
-**Not confirmed, and the best lead weakened on a third sample.** Kalshi pays about $100,000 a day to people who
-keep orders resting in about 6,000 markets. Across all rewarded markets the people resting orders lost more to
-incoming trades than the rewards were worth in two samples and kept about half in the other, so the overall test
-fails. One narrower rule looked promising: on days that follow a day with no trading in that market, makers as a
-group kept 0.72 of the reward in the replication. It then kept 0.46 on events not seen before and 0.28 in an
-earlier fortnight, both below the 0.5 bar and neither statistically firm. What survives is weaker than a rule:
-resting orders in quiet rewarded markets were not net losers in any sample, but the margin is unreliable and comes
-with rare large losses. A forward test that follows one hypothetical newcomer's orders is recording now; it needs
-at least five days of books.
+**Not confirmed. No rule about which rewarded markets are safe to rest in has survived a fresh sample.** Kalshi
+pays about $100,000 a day to people who keep orders resting in about 6,000 markets. Measured on everyone resting
+orders together, the share of the reward kept after trading losses was 0.48, -0.64, -0.39 and 0.89 in four
+samples of 2,000 markets: it turns on a handful of heavily traded markets each time. Two narrower rules each looked
+good where they were found and failed on data pulled afterwards: days following a day with no trades (0.72 on the
+replication, then 0.46 and 0.28 on unseen events; 0.54 in the fourth sample), and quiet markets more than 30 days
+from expiration (0.76 to 0.86 where found, 0.32 on the fourth sample). Quiet rewarded markets were never net
+losers as a group, but the margin is unreliable and comes with rare large losses.
+
+What remains open is the newcomer's own position, which the history cannot show. A snapshot implies large rewards
+for small orders in thinly contested markets ($359 a day on $10,000 at one moment, already down to about $270 two
+and a half hours later). Forward tests that follow one hypothetical newcomer's orders are recording now and need at
+least five days of books.
 
 | Test | Sample | Events | Rewards | Makers' trading result | Share of reward kept | t | Verdict |
 |---|---|---|---|---|---|---|---|
@@ -23,6 +27,7 @@ at least five days of books.
 | R2d (same, new events only) | replication | 192 | $24,013 | −$13,055 | 0.46 | 2.42 | fail, narrowly |
 | R3 (previous day had no trades) | Nov 10–24, 2,000 new markets | 741 | $51,043 | −$36,980 | 0.28 | 1.45 | fail |
 | R3d (same, new events only) | Nov 10–24 | 720 | $48,544 | −$35,258 | 0.27 | 1.38 | fail |
+| R4 (quiet and over 30 days to expiration, new events) | Oct 27–Nov 10, 2,000 new markets | 205 | $12,395 | −$8,438 | 0.32 | 1.23 | fail |
 
 Test L is shown with the two marking corrections from the independent review. As first scored it was 922 events,
 $276,267, −$146,702, 0.47, t 2.26: the same verdict.
@@ -155,8 +160,11 @@ problems. None changes a verdict. All were fixed before the replication was scor
 
 Looking afterwards at all three samples, the quiet-day losses are in markets near their expected expiration. Quiet
 market-days with more than 30 days to run kept 0.86 in the Test L sample, 0.76 on the replication's unseen events
-and 0.85 on R3's unseen events. That split was found by looking, so it is not evidence; Test R4 checks it on a
-fourth sample pulled afterwards (result below when scored). The expiration field was checked for hindsight: of 74
+and 0.85 on R3's unseen events. That split was found by looking, so it is not evidence, and **Test R4, on a
+fourth sample pulled afterwards, failed it**: 750 such market-days in 205 events kept 0.32 of $12,395 (t 1.23).
+One software-company market that settled early cost $2,196 of the $8,438 loss although its listed expiration was
+144 days away, so the expiration field does not say when news arrives. In that same fourth sample the quiet days
+within 30 days of expiration kept 0.68 and all markets together kept 0.84, the reverse of the earlier samples. The expiration field was checked for hindsight: of 74
 markets that closed more than ten days before the date in their ticker, none had it moved to the actual close.
 
 In the snapshot of 2026-12-08 23:06 UTC, 1,989 counted markets had no 24-hour volume and closed more than 30 days

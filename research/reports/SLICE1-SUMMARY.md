@@ -310,25 +310,35 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
 Every rule that takes displayed prices has failed on fees. This round tested resting orders, with the rules in
 [`predeclared-2026-12-08-makers.md`](predeclared-2026-12-08-makers.md) committed before the data.
 
-- **Kalshi's liquidity rewards (Tests L, L2, L3): not confirmed, forward test recording.** Kalshi pays about
-  $100,000 a day to resting orders in about 6,000 markets. Across all rewarded markets, resting orders kept 0.48 of
-  the rewards after trading losses in the first 2,000-market sample (bar 0.5; t 2.36 against 2.5) and lost more
-  than the rewards in the replication (−0.64), where one market cost them $631,695 against a $50 reward. A narrower
-  rule, days following a day with no trades in that market, kept 0.72 (t 6.23, 810 events) in the replication,
-  0.46 (t 2.42) on its events not seen before, and 0.28 (t 1.45, 741 events) in an earlier fortnight pulled as a
-  third check: one pass and two fails, so it does not stand. Quiet rewarded markets were not net losers in any
-  sample, but about one quiet day in twenty loses more than it earns and a handful of days carry most of the loss.
-  These figures are for all
-  resting orders together, not for a newcomer, and the program is scheduled to end January 1, 2027. A recorder
-  started 2026-12-09 00:25 UTC for a forward test of one hypothetical newcomer's orders; it can be scored from
-  December 14. Codex reviewed the test and reproduced its figures; its six findings were fixed before the affected
-  data was scored. [`liquidity-rewards.md`](liquidity-rewards.md),
-  [`review-liquidity-rewards.md`](review-liquidity-rewards.md).
+- **Kalshi's liquidity rewards (Tests L, L2, R1 to R4; forward tests L3, L3x, L5 recording): not confirmed.**
+  Kalshi pays about $100,000 a day to resting orders in about 6,000 markets. For everyone resting orders together,
+  the share of the reward kept after trading losses was 0.48, -0.64, -0.39 and 0.89 in four samples of 2,000
+  markets; one market alone cost resting orders $631,695 against a $50 reward. Two narrower rules (days after a
+  day with no trades; quiet markets more than 30 days from expiration) each looked good where found and failed on
+  data pulled afterwards (0.28 and 0.32 kept, against a bar of 0.5). A snapshot implies $359 a day on $10,000 for a
+  newcomer's small orders in thinly contested quiet markets; Codex reproduced it and found it already diluted to
+  about $270 two and a half hours later, with a stress loss near $6,200. Whether a newcomer keeps any of it is what
+  the forward tests measure: recording began 2026-12-09 (400 markets from 00:25 UTC, 1,600 from 01:38 UTC),
+  scoring from December 14. The program is scheduled to end January 1, 2027.
+  [`liquidity-rewards.md`](liquidity-rewards.md), [`review-liquidity-rewards.md`](review-liquidity-rewards.md),
+  [`review-liquidity-rewards-portfolio.md`](review-liquidity-rewards-portfolio.md).
 - **Rest on one US venue, hedge on the other (Test M, by Codex): fails.** $17.49 on 96 fills over four days
   against a $20 bar, with $13.19 of it from one pair quoted at 1–3 cents. If a resting order is filled only up to
   the size of the print that traded through it, the figure is $9.75. A re-run on December 9–10 data with nothing
   changed is still to do. [`maker-taker.md`](maker-taker.md).
-- **Resting orders against long-shot buyers at scale (Test S, by Gemini):** running at the time of writing.
+- **Resting orders by price band at scale (Test S, by Gemini): fails on the half scored so far.** 21 series-band
+  cells looked profitable for resting orders in September and October (+9.0c a contract pooled); the same cells
+  lost 0.94c a contract in November (t -0.60). That is on 20 of the 40 pre-declared series, because the request
+  cap I set was too small; the rest is downloading and the test will be re-scored on all 40. I recomputed the
+  verdict with separate code and re-downloaded one tape; both match. [`maker-scale.md`](maker-scale.md).
+- **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
+  venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
+  game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.
+  [`sports-maker-feasibility.md`](sports-maker-feasibility.md).
+- **Other venues' maker rewards (survey by Gemini).** Gemini Predictions pays daily pools to two-sided quotes
+  under a filed rule running to October 2027 and publishes pools, books and a tape with the taker side; Polymarket
+  US and ForecastEx have programs that public data cannot fully test. Test G (a forward test of Gemini's program)
+  is pre-declared; its recorder is being built. [`maker-incentives-survey.md`](maker-incentives-survey.md).
 
 ## What I'd do next (in order)
 
