@@ -305,6 +305,28 @@ Full write-up: [`structural-scan.md`](structural-scan.md).
   same-fixing hedge, and long-shot books every 10 minutes for the resting-order study (`src/maker/`). The first
   full hour-end window had no hedge profitable after fees in 425 snapshots.
 
+## Update: resting orders instead of taking (2026-12-08 to 12-09)
+
+Every rule that takes displayed prices has failed on fees. This round tested resting orders, with the rules in
+[`predeclared-2026-12-08-makers.md`](predeclared-2026-12-08-makers.md) committed before the data.
+
+- **Kalshi's liquidity rewards (Tests L, L2, L3): not confirmed, forward test recording.** Kalshi pays about
+  $100,000 a day to resting orders in about 6,000 markets. Across all rewarded markets, resting orders kept 0.48 of
+  the rewards after trading losses in the first 2,000-market sample (bar 0.5; t 2.36 against 2.5) and lost more
+  than the rewards in the replication (−0.64), where one market cost them $631,695 against a $50 reward. A narrower
+  rule, days following a day with no trades in that market, kept 0.72 (t 6.23, 810 events) in the replication
+  and 0.46 (t 2.42, 192 events) on the events not seen before: a pass and a narrow fail. These figures are for all
+  resting orders together, not for a newcomer, and the program is scheduled to end January 1, 2027. A recorder
+  started 2026-12-09 00:25 UTC for a forward test of one hypothetical newcomer's orders; it can be scored from
+  December 14. Codex reviewed the test and reproduced its figures; its six findings were fixed before the affected
+  data was scored. [`liquidity-rewards.md`](liquidity-rewards.md),
+  [`review-liquidity-rewards.md`](review-liquidity-rewards.md).
+- **Rest on one US venue, hedge on the other (Test M, by Codex): fails.** $17.49 on 96 fills over four days
+  against a $20 bar, with $13.19 of it from one pair quoted at 1–3 cents. If a resting order is filled only up to
+  the size of the print that traded through it, the figure is $9.75. A re-run on December 9–10 data with nothing
+  changed is still to do. [`maker-taker.md`](maker-taker.md).
+- **Resting orders against long-shot buyers at scale (Test S, by Gemini):** running at the time of writing.
+
 ## What I'd do next (in order)
 
 1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.

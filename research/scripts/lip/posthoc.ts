@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { MAKER_FEE, REWARD_UNIT, makerResult, tStat } from "../../src/lip/rules.js";
-import { readJson, type Market, type Program } from "./lib.js";
+import { readJson, writeJson, type Market, type Program } from "./lib.js";
 
 const dir = process.argv[2];
 const programs = readJson<Program[]>(join(dir, "programs-paid.json"));
@@ -116,3 +116,4 @@ cut("the rest (prev known)", withPrev.filter((r) => !((r.prev as number) <= 1000
 const worst = [...withPrev.filter((r) => (r.prev as number) <= 1000 && r.toClose > 7)].sort((a, b) => a.maker - b.maker).slice(0, 8);
 console.log("worst quiet-and-far market-days:");
 for (const r of worst) console.log(`  ${r.ticker.padEnd(38)} ${new Date(r.day * DAY).toISOString().slice(0, 10)} reward $${r.reward.toFixed(0)} maker $${r.maker.toFixed(0)} contracts ${r.contracts.toFixed(0)} prev ${r.prev}`);
+writeJson(join(dir, excluded.size ? "days-disjoint.json" : "days.json"), rows);
