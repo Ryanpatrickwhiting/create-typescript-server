@@ -101,6 +101,10 @@ for (const t of tickers) {
     }
     cursor = j.cursor ?? "";
     if (!cursor || (j.trades ?? []).length === 0) break;
+    if (page === 499) {
+      console.log(`tape ${t} did not finish paging: not saved`);
+      failed = true;
+    }
   }
   if (!failed) {
     writeJson(file, rows);

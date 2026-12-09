@@ -23,6 +23,11 @@ test("side score counts levels until the target is reached, the completing level
   close(s.raw, 17 + 500 + 300); // the 60c level lies beyond the first 1,000 contracts
   const thin = sideScore([{ cents: 50, size: 300 }], 1000, 0.5);
   assert.equal(thin.reaches, false);
+  assert.equal(thin.raw, 0);
+  // fractional sizes that sum to exactly the target stop the walk there (0.01 + 965.31 + 34.68 = 1,000)
+  const exact = [{ cents: 50, size: 0.01 }, { cents: 49, size: 965.31 }, { cents: 48, size: 34.68 }, { cents: 47, size: 500 }];
+  assert.equal(sideScore(exact, 1000, 0.5).reaches, true);
+  assert.equal(shareWith(exact.slice(0, 3), 47, 500, 1000, 0.5), 0);
 });
 
 test("a newcomer's share at the reference price, and one tick better", () => {

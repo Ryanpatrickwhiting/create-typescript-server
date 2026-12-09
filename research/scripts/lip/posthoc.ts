@@ -13,28 +13,34 @@ const series = readJson<Record<string, { fee_type: string }>>(join(dir, "series.
 const { markets: marketList } = readJson<{ markets: Market[] }>(join(dir, "markets.json"));
 const markets = new Map(marketList.map((m) => [m.ticker, m]));
 const DAY = 86_400_000;
+const exArg = process.argv.indexOf("--exclude-events-of");
+const excluded = new Set<string>(exArg > 0 ? readJson<{ rows: { event: string }[] }>(join(process.argv[exArg + 1], "score.json")).rows.map((r) => r.event) : []);
 
 const byMarket = new Map<string, Program[]>();
 for (const p of programs) byMarket.set(p.market_ticker, [...(byMarket.get(p.market_ticker) ?? []), p]);
 
 interface Row { ticker: string; event: string; day: number; reward: number; maker: number; contracts: number; prev: number | null; toClose: number; price: number | null; settled: boolean }
 const rows: Row[] = [];
+const unmarked = new Set<string>();
 for (const t of tickers) {
   const m = markets.get(t);
   const file = join(dir, "tapes", `${t}.json`);
   if (!m || !existsSync(file)) continue;
-  const settled = m.result === "yes" || m.result === "no";
-  let value: number;
-  if (settled) value = m.result === "yes" ? 1 : 0;
+  let value: number | null = null;
+  const settledValue = (m as unknown as { settlement_value_dollars?: string }).settlement_value_dollars;
+  const decided = ["finalized", "settled", "determined"].includes(m.status);
+  const settled = m.result === "yes" || m.result === "no" || (decided && settledValue !== undefined && settledValue !== "");
+  if (m.result === "yes" || m.result === "no") value = m.result === "yes" ? 1 : 0;
+  else if (decided && settledValue !== undefined && settledValue !== "" && Number.isFinite(Number(settledValue))) value = Number(settledValue);
   else {
     const bid = Number(m.yes_bid_dollars);
     const ask = Number(m.yes_ask_dollars);
     const last = Number(m.last_price_dollars);
     if (bid > 0 && ask > 0 && ask < 1) value = (bid + ask) / 2;
     else if (last > 0) value = last;
-    else continue;
   }
   const ps = byMarket.get(t) ?? [];
+  if (ps.length && excluded.has(ps[0].event_ticker)) continue;
   const fee = (series[ps[0]?.series_ticker ?? ""]?.fee_type ?? "").includes("maker_fees") ? MAKER_FEE : 0;
   const spans = ps.map((p) => ({ a: Date.parse(p.start_date), b: Date.parse(p.end_date), r: p.period_reward / REWARD_UNIT }));
   const days = new Map<number, Row>();
@@ -56,12 +62,20 @@ for (const t of tickers) {
     if (!firstPrice.has(d)) firstPrice.set(d, yes);
     const row = days.get(d);
     if (!row || !spans.some((s) => ms >= s.a && ms < s.b)) continue;
+    if (value === null) {
+      unmarked.add(t);
+      continue;
+    }
     row.maker += makerResult({ yes, count, taker: takerYes ? "yes" : "no" }, value, fee);
     row.contracts += count;
   }
+  if (unmarked.has(t)) continue; // traded but no mark: left out, as in score.ts
+  // The previous day's volume is known only when the tape covers that whole UTC day, and the tape runs from the
+  // first period's start to the last period's end: require the day before to lie inside that span in full.
+  const tapeFrom = Math.min(...spans.map((x) => x.a));
+  const tapeTo = Math.max(...spans.map((x) => x.b));
   for (const [d, row] of days) {
-    // The previous day's volume is known only when the tape covers it (the day before had a program too).
-    if (days.has(d - 1)) row.prev = perDay.get(d - 1) ?? 0;
+    if (tapeFrom <= (d - 1) * DAY && tapeTo >= d * DAY) row.prev = perDay.get(d - 1) ?? 0;
     rows.push(row);
   }
 }

@@ -9,6 +9,8 @@
  * Output: <out>/lip-books/YYYY-MM-DD.jsonl
  *   {"k":"pools","t":ms,"pools":{ticker:{e:event,s:series,d:pool dollars per day,g:target,f:discount,
  *                                         p:[[period start ms, period end ms, period reward dollars]]}}}  hourly
+ *   {"k":"details","t":ms,"m":{ticker:[status, 24-hour volume, price level structure, expected expiration,
+ *                                    close time]}}  hourly, so the schedule is archived as it stood at the time
  *   {"k":"snap","t0":ms,"t1":ms,"books":{ticker:{y:[[cents,size]],n:[[cents,size]],dy:depth,dn:depth}}}  per batch
  * y and n are the resting bids of each side, best first, down to the level that completes the target plus three
  * more; dy and dn are each side's whole displayed depth. One request at a time, at least --gap ms apart, and a 6 s
@@ -161,6 +163,14 @@ async function main() {
     tickers = hashSample([...running.keys()], sampleSize);
     pools = new Map(tickers.map((t) => [t, running.get(t)!]));
     write({ k: "pools", t: now, running: running.size, pools: Object.fromEntries(pools) });
+    const details: Record<string, [string, number, string, string, string]> = {};
+    for (let i = 0; i < tickers.length; i += 80) {
+      const r = await get<{ markets?: { ticker: string; status: string; volume_24h_fp: string; price_level_structure: string; expected_expiration_time: string; close_time: string }[] }>(
+        `/markets?limit=1000&tickers=${tickers.slice(i, i + 80).map(encodeURIComponent).join(",")}`,
+      );
+      for (const m of r?.body.markets ?? []) details[m.ticker] = [m.status, Number(m.volume_24h_fp), m.price_level_structure, m.expected_expiration_time, m.close_time];
+    }
+    write({ k: "details", t: Date.now(), m: details });
     return true;
   }
 

@@ -38,11 +38,14 @@ const merged = (levels: Level[]): Level[] => {
   return [...m].map(([cents, size]) => ({ cents, size })).sort((a, b) => b.cents - a.cents);
 };
 
+/** Sizes are compared in whole hundredths of a contract, so that fractional sizes cannot miss a threshold by rounding. */
+const h = (x: number) => Math.round(x * 100);
+
 export function referencePrice(levels: Level[], target: number): number | null {
   let cum = 0;
   for (const l of merged(levels)) {
-    cum += l.size;
-    if (cum >= target * REFERENCE_FRACTION) return l.cents;
+    cum += h(l.size);
+    if (cum >= h(target * REFERENCE_FRACTION)) return l.cents;
   }
   return null;
 }
@@ -59,17 +62,19 @@ export function multiplier(cents: number, ref: number, discount: number): number
  */
 export function sideScore(levels: Level[], target: number, discount: number): SideScore {
   const ls = merged(levels);
-  const depth = ls.reduce((s, l) => s + l.size, 0);
+  const depthH = ls.reduce((s, l) => s + h(l.size), 0);
+  const depth = depthH / 100;
   const ref = referencePrice(ls, target);
-  if (ref === null) return { depth, reaches: false, ref, raw: 0 };
+  // A side that never reaches the target has no qualifying bids, so no score.
+  if (ref === null || depthH < h(target)) return { depth, reaches: false, ref, raw: 0 };
   let cum = 0;
   let raw = 0;
   for (const l of ls) {
-    if (cum >= target) break;
+    if (cum >= h(target)) break;
     raw += l.size * multiplier(l.cents, ref, discount);
-    cum += l.size;
+    cum += h(l.size);
   }
-  return { depth, reaches: depth >= target, ref, raw };
+  return { depth, reaches: true, ref, raw };
 }
 
 /**
@@ -79,17 +84,17 @@ export function sideScore(levels: Level[], target: number, discount: number): Si
 export function shareWith(levels: Level[], cents: number, size: number, target: number, discount: number): number {
   const ls = merged([...levels, { cents, size }]);
   const ref = referencePrice(ls, target);
-  const depth = ls.reduce((s, l) => s + l.size, 0);
-  if (ref === null || depth < target) return 0;
+  const depth = ls.reduce((s, l) => s + h(l.size), 0);
+  if (ref === null || depth < h(target)) return 0;
   let cum = 0;
   let raw = 0;
   let own = 0;
   for (const l of ls) {
-    if (cum >= target) break;
+    if (cum >= h(target)) break;
     const m = multiplier(l.cents, ref, discount);
     raw += l.size * m;
     if (l.cents === cents) own = size * m;
-    cum += l.size;
+    cum += h(l.size);
   }
   return raw > 0 ? own / raw : 0;
 }

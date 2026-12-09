@@ -1,4 +1,4 @@
-// Test L scoring. Usage: node --import tsx scripts/lip/score.ts <data dir>
+// Test L scoring. Usage: node --import tsx scripts/lip/score.ts <data dir> [--exclude-events-of <other data dir>]
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { MAKER_FEE, REWARD_UNIT, makerResult, tStat, verdict, type EventTotal } from "../../src/lip/rules.js";
@@ -12,6 +12,8 @@ const series = readJson<Record<string, { fee_type: string; category: string }>>(
 const { takenAt, markets: marketList } = readJson<{ takenAt: string; markets: Market[] }>(join(dir, "markets.json"));
 const markets = new Map(marketList.map((m) => [m.ticker, m]));
 
+const exArg = process.argv.indexOf("--exclude-events-of");
+const excluded = new Set<string>(exArg > 0 ? readJson<{ rows: { event: string }[] }>(join(process.argv[exArg + 1], "score.json")).rows.map((r) => r.event) : []);
 const byMarket = new Map<string, Program[]>();
 for (const p of programs) byMarket.set(p.market_ticker, [...(byMarket.get(p.market_ticker) ?? []), p]);
 
@@ -30,7 +32,7 @@ interface MarketRow {
   value: number;
 }
 const rows: MarketRow[] = [];
-const skipped = { noTape: 0, noMarket: 0, noValue: 0 };
+const skipped = { noTape: 0, noMarket: 0, noValue: 0, sharedEvent: 0 };
 for (const t of tickers) {
   const file = join(dir, "tapes", `${t}.json`);
   const m = markets.get(t);
@@ -43,19 +45,25 @@ for (const t of tickers) {
     continue;
   }
   const ps = byMarket.get(t) ?? [];
-  let value: number;
-  const settled = m.result === "yes" || m.result === "no";
-  if (settled) value = m.result === "yes" ? 1 : 0;
+  if (ps.length && excluded.has(ps[0].event_ticker)) {
+    skipped.sharedEvent++;
+    continue;
+  }
+  // Mark: settlement for a decided market (settlement_value_dollars when the result is scalar), otherwise the
+  // midpoint of the quote at scoring time, otherwise the last price. A market with no mark is kept only if it
+  // had no trade in its periods (its trading result is then zero whatever the mark).
+  let value: number | null = null;
+  const settledValue = (m as unknown as { settlement_value_dollars?: string }).settlement_value_dollars;
+  const decided = ["finalized", "settled", "determined"].includes(m.status);
+  const settled = m.result === "yes" || m.result === "no" || (decided && settledValue !== undefined && settledValue !== "");
+  if (m.result === "yes" || m.result === "no") value = m.result === "yes" ? 1 : 0;
+  else if (decided && settledValue !== undefined && settledValue !== "" && Number.isFinite(Number(settledValue))) value = Number(settledValue);
   else {
     const bid = Number(m.yes_bid_dollars);
     const ask = Number(m.yes_ask_dollars);
     const last = Number(m.last_price_dollars);
     if (bid > 0 && ask > 0 && ask < 1) value = (bid + ask) / 2;
     else if (last > 0) value = last;
-    else {
-      skipped.noValue++;
-      continue;
-    }
   }
   // Union of the market's periods, so a trade under two overlapping programs counts once.
   const spans = ps.map((p) => [Date.parse(p.start_date), Date.parse(p.end_date)] as [number, number]).sort((a, b) => a[0] - b[0]);
@@ -70,9 +78,13 @@ for (const t of tickers) {
   let maker = 0;
   let contracts = 0;
   let trades = 0;
-  for (const [ms, yes, count, takerYes] of readJson<[number, number, number, 0 | 1][]>(file)) {
-    if (!inside(ms)) continue;
-    maker += makerResult({ yes, count, taker: takerYes ? "yes" : "no" }, value, fee);
+  const inPeriod = readJson<[number, number, number, 0 | 1][]>(file).filter(([ms]) => inside(ms));
+  if (value === null && inPeriod.length > 0) {
+    skipped.noValue++;
+    continue;
+  }
+  for (const [, yes, count, takerYes] of inPeriod) {
+    maker += makerResult({ yes, count, taker: takerYes ? "yes" : "no" }, value ?? 0, fee);
     contracts += count;
     trades++;
   }
@@ -88,7 +100,7 @@ for (const t of tickers) {
     contracts,
     maker,
     settled,
-    value,
+    value: value ?? -1,
   });
 }
 
@@ -141,4 +153,4 @@ for (const l of allSeries.slice(0, 10)) show(l);
 const ev = eventsOf(rows).map((e) => e.reward + e.maker);
 console.log(`per-event total: p5 ${quantile(ev, 0.05).toFixed(0)} p25 ${quantile(ev, 0.25).toFixed(0)} median ${quantile(ev, 0.5).toFixed(0)} p75 ${quantile(ev, 0.75).toFixed(0)} p95 ${quantile(ev, 0.95).toFixed(0)} min ${Math.min(...ev).toFixed(0)} max ${Math.max(...ev).toFixed(0)}; share positive ${(ev.filter((x) => x > 0).length / ev.length).toFixed(2)}`);
 console.log(`t of maker trading result alone by event: ${tStat(eventsOf(rows).map((e) => e.maker)).toFixed(2)}`);
-writeJson(join(dir, "score.json"), { takenAt, skipped, primary, cuts, series: seriesLines, rows });
+writeJson(join(dir, exArg > 0 ? "score-disjoint.json" : "score.json"), { takenAt, skipped, primary, cuts, series: seriesLines, rows });

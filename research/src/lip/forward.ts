@@ -1,6 +1,7 @@
 /**
- * Test L3 (pre-declared in reports/predeclared-2026-12-08-makers.md): the hypothetical newcomer's rewards and fills
- * on recorded books. Pure simulation of one market; the script in scripts/lip/forward.ts feeds it.
+ * Test L3 (pre-declared in reports/predeclared-2026-12-08-makers.md, with the clarifications added after the
+ * independent review): the hypothetical newcomer's rewards and fills on recorded books. Pure simulation of one
+ * market; scripts/lip/forward.ts feeds it.
  */
 import { NEWCOMER_SIZE, referencePrice, shareWith, type Level } from "./rules.js";
 
@@ -18,8 +19,8 @@ export interface Snap {
   no: Level[];
   depthYes: number;
   depthNo: number;
-  /** Pool dollars per day, target size and discount in force at this snapshot; null when no program is running. */
-  pool: { perDay: number; target: number; discount: number } | null;
+  /** Target size and discount in force at this snapshot; null when no program is running or the market is not open. */
+  pool: { target: number; discount: number } | null;
 }
 
 export interface Print {
@@ -30,10 +31,15 @@ export interface Print {
   taker: "yes" | "no";
 }
 
-interface Order {
-  cents: number;
+/** Part of an order with its own place in the queue. */
+interface Tranche {
   ahead: number;
   remaining: number;
+}
+
+export interface Order {
+  cents: number;
+  tranches: Tranche[];
 }
 
 export interface Fill {
@@ -47,10 +53,9 @@ export interface Fill {
 export interface Interval {
   from: number;
   to: number;
-  reward: number;
-  /** Half the sum of the newcomer's two normalized side scores (its share of the pool), zero if the snapshot is excluded. */
+  /** Half the sum of the newcomer's two normalized side scores on the size still resting at the end of the interval; zero if the snapshot is excluded. */
   score: number;
-  /** Collateral behind the resting orders during the interval, dollars. */
+  /** Collateral behind the orders resting at the start of the interval, dollars. */
   resting: number;
 }
 
@@ -59,24 +64,37 @@ export interface Simulation {
   fills: Fill[];
 }
 
+export const resting = (o: Order | null) => (o ? o.tranches.reduce((s, t) => s + t.remaining, 0) : 0);
+
 /**
- * How much of an order a print fills. `capThrough` limits a trade-through fill to the print's size (a labelled
- * secondary); the pre-declared rule fills the order completely.
+ * How much of an order a print fills. A YES bid is hit by takers selling YES (taker side "no"), a NO bid by takers
+ * buying YES. At the order's price the print first works through the queue ahead of each tranche; a print through
+ * the price fills the order completely (pre-declared), or up to the print's size when `capThrough` is set (a
+ * labelled secondary).
  */
 export function applyPrint(order: Order, side: "yes" | "no", print: Print, capThrough = false): { filled: number; through: boolean } {
-  // A YES bid is hit by takers selling YES (taker side "no"); a NO bid by takers buying YES.
   if (print.taker === side) return { filled: 0, through: false };
   const price = side === "yes" ? print.cents : 100 - print.cents;
   if (price < order.cents) {
-    const filled = capThrough ? Math.min(order.remaining, print.count) : order.remaining;
-    order.remaining -= filled;
-    order.ahead = 0;
+    let left = capThrough ? print.count : Infinity;
+    let filled = 0;
+    for (const t of order.tranches) {
+      const f = Math.min(t.remaining, left);
+      t.remaining -= f;
+      t.ahead = 0;
+      left -= f;
+      filled += f;
+    }
     return { filled, through: true };
   }
   if (price === order.cents) {
-    const filled = Math.min(order.remaining, Math.max(0, print.count - order.ahead));
-    order.ahead = Math.max(0, order.ahead - print.count);
-    order.remaining -= filled;
+    let filled = 0;
+    for (const t of order.tranches) {
+      const f = Math.min(t.remaining, Math.max(0, print.count - t.ahead - filled));
+      t.ahead = Math.max(0, t.ahead - print.count);
+      t.remaining -= f;
+      filled += f;
+    }
     return { filled, through: false };
   }
   return { filled: 0, through: false };
@@ -89,50 +107,57 @@ export function simulate(snaps: Snap[], prints: Print[], capThrough = false): Si
   const intervals: Interval[] = [];
   const fills: Fill[] = [];
   const orders: { yes: Order | null; no: Order | null } = { yes: null, no: null };
-  const inventory = { yes: 0, no: 0 };
+  let net = 0; // YES held minus NO held
   let pi = 0;
   for (let i = 0; i + 1 < snaps.length; i++) {
     const s = snaps[i];
     const next = snaps[i + 1];
-    const gap = next.t - s.t > MAX_INTERVAL_MS;
     while (pi < prints.length && prints[pi].t <= s.t) pi++;
-    if (gap || !s.pool) {
+    if (next.t - s.t > MAX_INTERVAL_MS || !s.pool) {
+      // A gap or no program: nothing rests, nothing accrues, and queue places are lost.
       orders.yes = null;
       orders.no = null;
       while (pi < prints.length && prints[pi].t <= next.t) pi++;
       continue;
     }
-    const { target, discount, perDay } = s.pool;
+    const { target, discount } = s.pool;
     for (const side of ["yes", "no"] as const) {
       const levels = side === "yes" ? s.yes : s.no;
-      const ref = inventory[side] >= INVENTORY_CAP ? null : referencePrice(levels, target);
-      const live = orders[side];
-      if (ref === null) orders[side] = null;
-      else if (!live || live.remaining <= 0 || live.cents !== ref) orders[side] = { cents: ref, ahead: sizeAt(levels, ref), remaining: NEWCOMER_SIZE };
+      const capped = side === "yes" ? net >= INVENTORY_CAP : net <= -INVENTORY_CAP;
+      const ref = capped ? null : referencePrice(levels, target);
+      let o = orders[side];
+      if (ref === null) {
+        orders[side] = null;
+        continue;
+      }
+      if (!o || o.cents !== ref) o = { cents: ref, tranches: [] };
+      o.tranches = o.tranches.filter((t) => t.remaining > 0);
+      const have = resting(o);
+      // Top up to the full size; the added part queues behind everything displayed at that price.
+      if (have < NEWCOMER_SIZE) o.tranches.push({ ahead: sizeAt(levels, ref), remaining: NEWCOMER_SIZE - have });
+      orders[side] = o;
     }
-    const share = (side: "yes" | "no") => {
-      const o = orders[side];
-      return o ? shareWith(side === "yes" ? s.yes : s.no, o.cents, o.remaining, target, discount) : 0;
-    };
-    // Both sides must reach the target, counting the newcomer's own orders.
-    const reaches = s.depthYes + (orders.yes?.remaining ?? 0) >= target && s.depthNo + (orders.no?.remaining ?? 0) >= target;
-    const score = reaches ? (share("yes") + share("no")) / 2 : 0;
-    const reward = (perDay * score * (next.t - s.t)) / 86_400_000;
-    const resting = ((orders.yes ? orders.yes.cents * orders.yes.remaining : 0) + (orders.no ? orders.no.cents * orders.no.remaining : 0)) / 100;
-    intervals.push({ from: s.t, to: next.t, reward, score, resting });
+    const collateral = ((orders.yes ? orders.yes.cents * resting(orders.yes) : 0) + (orders.no ? orders.no.cents * resting(orders.no) : 0)) / 100;
     for (; pi < prints.length && prints[pi].t <= next.t; pi++) {
       const p = prints[pi];
       for (const side of ["yes", "no"] as const) {
         const o = orders[side];
-        if (!o || o.remaining <= 0) continue;
-        const cents = o.cents;
+        if (!o || resting(o) <= 0) continue;
         const r = applyPrint(o, side, p, capThrough);
         if (r.filled > 0) {
-          fills.push({ t: p.t, side, cents, count: r.filled, through: r.through });
-          inventory[side] += r.filled;
+          fills.push({ t: p.t, side, cents: o.cents, count: r.filled, through: r.through });
+          net += side === "yes" ? r.filled : -r.filled;
         }
       }
     }
+    // Reward on what is still resting at the end of the interval, on the book seen at its start.
+    const left = { yes: resting(orders.yes), no: resting(orders.no) };
+    const share = (side: "yes" | "no") => {
+      const o = orders[side];
+      return o && left[side] > 0 ? shareWith(side === "yes" ? s.yes : s.no, o.cents, left[side], target, discount) : 0;
+    };
+    const reaches = s.depthYes + left.yes >= target && s.depthNo + left.no >= target;
+    intervals.push({ from: s.t, to: next.t, score: reaches ? (share("yes") + share("no")) / 2 : 0, resting: collateral });
   }
   return { intervals, fills };
 }
@@ -144,12 +169,22 @@ export function fillResult(f: Fill, value: number, makerFee = 0): number {
   return f.count * (gross - makerFee * p * (1 - p));
 }
 
-/**
- * Reward actually payable. A program period pays only if the account's amount for the whole period reaches $1.00;
- * a period recorded in part is judged on its accrued amount scaled up to the whole period, and pays the accrued part.
- */
-export function payable(periods: { accrued: number; covered: number }[]): number {
-  let total = 0;
-  for (const p of periods) if (p.covered > 0 && p.accrued / p.covered >= MIN_PAYOUT) total += p.accrued;
-  return total;
+/** Reward payable for one program period: nothing below $1.00 actually accrued, otherwise rounded down to the cent. */
+export function payable(accrued: number): number {
+  return accrued >= MIN_PAYOUT ? Math.floor(accrued * 100 + 1e-9) / 100 : 0;
+}
+
+/** t statistic of the mean of `rows[].x` with standard errors clustered by `rows[].cluster`. */
+export function clusteredT(rows: { cluster: string; x: number }[]): { mean: number; t: number; clusters: number } {
+  const n = rows.length;
+  if (n === 0) return { mean: 0, t: 0, clusters: 0 };
+  const mean = rows.reduce((s, r) => s + r.x, 0) / n;
+  const sums = new Map<string, number>();
+  for (const r of rows) sums.set(r.cluster, (sums.get(r.cluster) ?? 0) + (r.x - mean));
+  const g = sums.size;
+  if (g < 2) return { mean, t: 0, clusters: g };
+  let ss = 0;
+  for (const v of sums.values()) ss += v * v;
+  const variance = (g / (g - 1)) * (ss / (n * n));
+  return { mean, t: variance > 0 ? mean / Math.sqrt(variance) : 0, clusters: g };
 }
