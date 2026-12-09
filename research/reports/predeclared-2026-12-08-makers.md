@@ -119,3 +119,19 @@ once it starts.
   t ≥ 2.5, and total result at least 0.1% per day of average collateral. **Fail** otherwise.
 - **Pre-declared cuts:** by the market's 24-hour volume at the first snapshot of the day (0; 1 to 1,000; above
   1,000); by whether either reference price is 85 cents or more.
+
+## Test L replication (added 2026-12-09 00:20 UTC, after Test L was scored and before any replication tape was pulled)
+
+Test L narrowly failed its primary rule (retention 0.47 against 0.5, t 2.26 against 2.5, 922 events). A post hoc cut
+that uses only information available in advance looked strong: market-days whose previous UTC day had no trade at
+all (retention 0.65, t 6.0, 868 events). A second post hoc cut, by time to the listed close, turned out to use a
+field that is rewritten when a market closes early; with the unrewritten expected expiration it showed nothing
+reliable and is dropped. The replication tests the first cut on markets that Test L did not use.
+
+- **Sample:** the same listing and window as Test L; the markets ranked 2,001 to 4,000 by SHA-1 of the ticker.
+- **Scoring:** identical to Test L. Unit for the cut: market-day (UTC), reward prorated by the overlap of each
+  program period with the day, trades of that day inside a program period, clustered by event.
+- **Rule R1 (the primary statistic again):** at least 100 events, retention ≥ 0.5, t ≥ 2.5.
+- **Rule R2 (quiet the day before):** over market-days whose previous UTC day is covered by a program period of
+  the same market and had zero contracts traded: at least 100 events, retention ≥ 0.5, t ≥ 2.5.
+- Each rule passes or fails on its own. Nothing else from the replication counts as a finding.
