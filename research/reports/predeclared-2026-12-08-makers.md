@@ -219,3 +219,25 @@ exceptional outcome (cancellation, postponement, walkover) that each venue settl
 settlement terms cannot be shown. Test M2 is therefore **not run**. Polymarket US's public book was 14 to 24
 seconds old on receipt and its public tape runs hours behind without the taker side, so a two-second hedge could
 not have been established from public data in any case. See [`sports-maker-feasibility.md`](sports-maker-feasibility.md).
+
+## Tests L3x and L5: a wider forward sample and a $10,000 portfolio (added 2026-12-09, before any forward book is scored)
+
+The snapshot of 2026-12-08 23:06 UTC implies that the highest-yield quiet, far-dated rewarded markets would pay a
+newcomer about $359 a day on $10,000 of resting orders before fills (63 markets), because in those markets few
+resting orders score fully. One snapshot's arithmetic is not a result. The forward recorder is widened from 400 to
+1,600 markets (lowest SHA-1, so the 400 of Test L3 are among them) to measure it. Nothing recorded so far has been
+scored; the pipeline check printed coverage counts only.
+
+- **Test L3** is unchanged and is scored on its 400 markets (`--sample 400`).
+- **Test L3x:** the same rules and cuts on the 1,600 markets, from the time the wider recording starts. Reported as
+  an extension; same pass bars.
+- **Test L5 (portfolio), on the 1,600:** each UTC day, among markets whose 24-hour volume was zero at the day's
+  first snapshot and whose archived expected expiration was more than 30 days away, rank by the yield the day's
+  first interval implies (pool per day × the newcomer's score ÷ collateral resting) and take markets in that order
+  while they fit in $10,000 of collateral. Hold each for the day under the Test L3 rules (250 contracts a side at
+  the reference price, fills from the tape, top-ups, the $1 minimum per program period, marks at settlement or the
+  last recorded midpoint). **Pass:** at least 5 days of coverage and 5 portfolio days, total result above zero,
+  at least four fifths of days positive, and a mean of at least $50 a day (0.5% of $10,000). **Fail** otherwise.
+  The implied figure at the start of each day is reported beside what was realized.
+- Not modelled, and stated with any result: other participants reacting to the newcomer's orders, changes Kalshi
+  makes to pools or eligibility, and the program's scheduled end on January 1, 2027.

@@ -1,8 +1,11 @@
 // Test L3 scoring: the hypothetical newcomer on the recorded books.
-// Usage: node --import tsx scripts/lip/forward.ts <books dir> <work dir> [--smoke]
+// Usage: node --import tsx scripts/lip/forward.ts <books dir> <work dir> [--smoke] [--sample N]
 //   <books dir>  the recorder's output (data/lip-books), read only
 //   <work dir>   where tapes and market results are cached and score-forward.json is written
 //   --smoke      print coverage counts only, no results (to check the pipeline before the test is due)
+//   --sample N   score the N markets with the lowest SHA-1 at each refresh (default 400, Test L3 as declared;
+//                1600 is the labelled extension L3x, on which the portfolio test L5 is scored)
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_INTERVAL_MS, MIN_DAYS, MIN_EVENTS, MIN_T, MIN_YIELD_PER_DAY, clusteredT, fillResult, payable, simulate, type Print, type Snap } from "../../src/lip/forward.js";
@@ -16,6 +19,10 @@ if (!booksDir || !workDir) throw new Error("usage: forward.ts <books dir> <work 
 ensureDir(workDir);
 ensureDir(join(workDir, "tapes"));
 const DAY = 86_400_000;
+const sampleArg = process.argv.indexOf("--sample");
+const SAMPLE = sampleArg > 0 ? Number(process.argv[sampleArg + 1]) : 400;
+const PORTFOLIO = 10_000; // Test L5: dollars of resting collateral
+const sha = (x: string) => createHash("sha1").update(x).digest("hex");
 
 interface PoolRec { e: string; s: string; d: number; g: number; f: number; p: [number, number, number][] }
 type Detail = [status: string, vol24: number, structure: string, expected: string, close: string];
@@ -37,7 +44,9 @@ for (const f of readdirSync(booksDir).filter((n) => /^\d{4}-\d{2}-\d{2}\.jsonl$/
       continue; // a line cut short by a crash
     }
     if (rec.k === "pools" && rec.pools) {
-      pools = rec.pools;
+      // Only the SAMPLE markets with the lowest SHA-1 among those the recorder holds at this refresh.
+      const keep = new Set(Object.keys(rec.pools).sort((a, b) => sha(a).localeCompare(sha(b))).slice(0, SAMPLE));
+      pools = Object.fromEntries(Object.entries(rec.pools).filter(([t]) => keep.has(t)));
       for (const [t, p] of Object.entries(pools)) {
         const m = meta.get(t) ?? { event: p.e, series: p.s, periods: new Map(), structures: new Set<string>() };
         for (const per of p.p ?? []) m.periods.set(per.join("-"), per);
@@ -48,7 +57,7 @@ for (const f of readdirSync(booksDir).filter((n) => /^\d{4}-\d{2}-\d{2}\.jsonl$/
       for (const [t, d] of Object.entries(details)) meta.get(t)?.structures.add(d[2]);
     } else if (rec.k === "snap" && rec.books && rec.t1) {
       times.push(rec.t1);
-      for (const [t, b] of Object.entries(rec.books)) raw.set(t, [...(raw.get(t) ?? []), { t: rec.t1, y: b.y, n: b.n, dy: b.dy, dn: b.dn, pool: pools[t], detail: details[t] }]);
+      for (const [t, b] of Object.entries(rec.books)) if (pools[t]) raw.set(t, [...(raw.get(t) ?? []), { t: rec.t1, y: b.y, n: b.n, dy: b.dy, dn: b.dn, pool: pools[t], detail: details[t] }]);
     }
   }
 }
@@ -104,7 +113,7 @@ writeJson(seriesFile, series);
 console.log(`tapes and results ready; requests ${requests}`);
 
 // 3. Simulate each market.
-interface DayRow { ticker: string; event: string; day: number; reward: number; fills: number; filled: number; collateral: number; vol24: number | null; highRef: boolean; daysToExpiry: number | null }
+interface DayRow { ticker: string; event: string; day: number; reward: number; fills: number; filled: number; collateral: number; vol24: number | null; highRef: boolean; daysToExpiry: number | null; startYield: number | null; startCollateral: number }
 function run(capThrough: boolean): DayRow[] {
   const out: DayRow[] = [];
   for (const t of tickers) {
@@ -139,7 +148,7 @@ function run(capThrough: boolean): DayRow[] {
     const row = (d: number) => {
       let r = days.get(d);
       if (!r) {
-        r = { ticker: t, event: info.event, day: d, reward: 0, fills: 0, filled: 0, collateral: 0, vol24: null, highRef: false, daysToExpiry: null };
+        r = { ticker: t, event: info.event, day: d, reward: 0, fills: 0, filled: 0, collateral: 0, vol24: null, highRef: false, daysToExpiry: null, startYield: null, startCollateral: 0 };
         days.set(d, r);
       }
       return r;
@@ -148,7 +157,14 @@ function run(capThrough: boolean): DayRow[] {
     const perPeriod = new Map<string, { accrued: number; byDay: Map<number, number> }>();
     for (const iv of sim.intervals) {
       const d = Math.floor(iv.from / DAY);
-      row(d).collateral += (iv.resting * (iv.to - iv.from)) / DAY;
+      const r0 = row(d);
+      if (r0.startYield === null) {
+        // What the day's first interval implies per day: used to choose markets before the day's outcome is known.
+        const perDay = [...info.periods.values()].filter(([a, z]) => a <= iv.from && iv.from < z).reduce((x, [a, z, reward]) => x + (reward * DAY) / (z - a), 0);
+        r0.startCollateral = iv.resting;
+        r0.startYield = iv.resting > 0 ? (perDay * iv.score) / iv.resting : 0;
+      }
+      r0.collateral += (iv.resting * (iv.to - iv.from)) / DAY;
       for (const [key, [a, z, reward]] of info.periods) {
         const overlap = Math.min(iv.to, z) - Math.max(iv.from, a);
         if (overlap <= 0) continue;
@@ -223,10 +239,30 @@ if (smoke) {
     summarize("24-hour volume 1 to 1,000", primaryRows.filter((r) => r.vol24 !== null && r.vol24 > 0 && r.vol24 <= 1000)),
     summarize("24-hour volume above 1,000", primaryRows.filter((r) => r.vol24 !== null && r.vol24 > 1000)),
     summarize("R4 forward: volume 0 and over 30 days to expiry", primaryRows.filter((r) => r.vol24 === 0 && r.daysToExpiry !== null && r.daysToExpiry > FAR_DAYS)),
+    summarize("first interval implies 1% a day or more", primaryRows.filter((r) => r.startYield !== null && r.startYield >= 0.01)),
     summarize("a reference price of 85c or more", primaryRows.filter((r) => r.highRef)),
     summarize("no reference price of 85c or more", primaryRows.filter((r) => !r.highRef)),
   ];
   for (const l of lines)
     console.log(`${l.label.padEnd(52)} event-days ${l.eventDays} events ${l.events} reward $${l.reward.toFixed(2)} fills $${l.fills.toFixed(2)} total $${l.total.toFixed(2)} yield/day ${(100 * l.yieldPerDay).toFixed(3)}% mean/event-day $${l.meanPerEventDay.toFixed(3)} t ${l.t.toFixed(2)} ${l.pass ? "PASS" : "fail"}`);
-  writeJson(join(workDir, "score-forward.json"), { recordedDays, lines, rows: primaryRows });
+  // Test L5: each UTC day, the quiet far-dated markets with the highest implied yield at their first interval, taken
+  // in that order while they fit in PORTFOLIO dollars of collateral, and held for the day.
+  const byDay = new Map<number, DayRow[]>();
+  for (const r of primaryRows) if (r.vol24 === 0 && r.daysToExpiry !== null && r.daysToExpiry > FAR_DAYS && r.startYield !== null && r.startYield > 0) byDay.set(r.day, [...(byDay.get(r.day) ?? []), r]);
+  const portfolio = [...byDay.entries()].sort((a, b) => a[0] - b[0]).map(([day, rs]) => {
+    let used = 0;
+    const picked: DayRow[] = [];
+    for (const r of rs.sort((a, b) => (b.startYield as number) - (a.startYield as number))) {
+      if (used + r.startCollateral > PORTFOLIO) continue;
+      used += r.startCollateral;
+      picked.push(r);
+    }
+    return { day: new Date(day * DAY).toISOString().slice(0, 10), markets: picked.length, collateral: used, implied: picked.reduce((x, r) => x + (r.startYield as number) * r.startCollateral, 0), reward: picked.reduce((x, r) => x + r.reward, 0), fills: picked.reduce((x, r) => x + r.fills, 0) };
+  });
+  const total = portfolio.reduce((x, d) => x + d.reward + d.fills, 0);
+  const positive = portfolio.filter((d) => d.reward + d.fills > 0).length;
+  const l5 = { days: portfolio.length, total, positive, meanPerDay: portfolio.length ? total / portfolio.length : 0, pass: recordedDays >= MIN_DAYS && portfolio.length >= 5 && total > 0 && positive >= 0.8 * portfolio.length && total / Math.max(1, portfolio.length) >= 0.005 * PORTFOLIO };
+  console.log(`Test L5 portfolio (sample ${SAMPLE}): ${JSON.stringify(l5)}`);
+  for (const d of portfolio) console.log(`  ${d.day} markets ${d.markets} collateral $${d.collateral.toFixed(0)} implied at start $${d.implied.toFixed(2)} reward $${d.reward.toFixed(2)} fills $${d.fills.toFixed(2)}`);
+  writeJson(join(workDir, `score-forward-${SAMPLE}.json`), { recordedDays, sample: SAMPLE, lines, l5, portfolio, rows: primaryRows });
 }
