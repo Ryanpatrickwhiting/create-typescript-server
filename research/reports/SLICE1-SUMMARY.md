@@ -334,6 +334,11 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   scorer re-run. I recomputed the verdict with separate code and re-downloaded a tape from each half; all match.
   One exploratory pattern came out of it (favourites in live esports map markets) and is now Test F.
   [`maker-scale.md`](maker-scale.md).
+- **Favourites in live esports map markets (Test F, by Gemini): fails.** The one pattern left over from Test S.
+  Buying the favourite at the quoted ask a minute after it enters 85 to 94 cents, on 1,000 events not seen before:
+  665 entries, 87.1% wins at a mean price of 90.3c, -3.83c a contract after fees (t -3.10), negative in both
+  series; -1.45c even with no delay. My own implementation, written before the result, gives the same figures,
+  and two re-downloaded markets match. [`esports-favourites.md`](esports-favourites.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.
