@@ -274,7 +274,7 @@ trade tape that gives the taker side. That is enough to follow a hypothetical ne
 - **Pre-declared cuts:** by series; by event length (an hour or less; longer); by the published number of
   qualifying makers at the start of the interval (0 to 1; 2 to 4; 5 or more).
 
-## Test F: favourites in live esports map markets, at quoted prices (declared 2026-12-09, about 04:50 UTC)
+## Test F: favourites in live esports map markets, at quoted prices (declared 2026-12-09, committed 04:33 UTC)
 
 **Where it comes from (exploratory).** Test S failed, but in its tape the two esports map series showed the side
 priced as the favourite to be the better side to hold in most cells: in `KXCS2MAP`, takers paying 85 to 94 cents
