@@ -352,6 +352,14 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   401 on both public hosts). The members quoting these markets see it several times a second; they trade over
   100,000 contracts per 15-minute window at a one-cent spread. Codex's wider study of futures-linked angles
   stopped at its usage limit; the rest is still to do. [`futures-angles.md`](futures-angles.md).
+- **Markets less traditional than Kalshi and Polymarket (survey by Gemini, Dec 9).** Three things came out of it.
+  Coinbase's US perpetual-style bitcoin future was paying 12.3% a year in funding on notional when checked (a
+  carry with basis and margin risk, on about 1.5 times the notional in cash; needs forward recording to test).
+  Novig, a US sports exchange, publishes its order books, trades and a daily archive without a key, but not its
+  settled results, so only a forward comparison with Kalshi is possible, and on eight live games the two agreed to
+  a quarter of a cent. Play-money forecasts as a signal on thin Kalshi contracts is testable and unlikely. Pick'em
+  apps, on-chain books, PredictIt, the Iowa markets, horse-racing pools and collectibles are blocked, closed to US
+  persons, capped or fee-bound. [`markets-beyond-gemini.md`](markets-beyond-gemini.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.
