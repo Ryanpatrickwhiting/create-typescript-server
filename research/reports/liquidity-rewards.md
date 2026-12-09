@@ -151,13 +151,47 @@ problems. None changes a verdict. All were fixed before the replication was scor
 5. The forward scoring charged collateral and applied the $1 minimum loosely. Rewritten.
 6. Two rounding edge cases in the share calculation. Fixed.
 
-## The forward test (Test L3), running
+## Where the quiet-day losses sit, and a portfolio figure (exploratory)
 
-A recorder stores the top of book for 400 rewarded markets every five minutes, with each market's status, 24-hour
+Looking afterwards at all three samples, the quiet-day losses are in markets near their expected expiration. Quiet
+market-days with more than 30 days to run kept 0.86 in the Test L sample, 0.76 on the replication's unseen events
+and 0.85 on R3's unseen events. That split was found by looking, so it is not evidence; Test R4 checks it on a
+fourth sample pulled afterwards (result below when scored). The expiration field was checked for hindsight: of 74
+markets that closed more than ten days before the date in their ticker, none had it moved to the actual close.
+
+In the snapshot of 2026-12-08 23:06 UTC, 1,989 counted markets had no 24-hour volume and closed more than 30 days
+out. A newcomer with 250 contracts a side in all of them would have been paid $2,743 a day on $468,900 before
+fills. Taking the highest yield first, **$10,000 over 63 markets implied $359 a day (3.6%)**. In those markets much
+of the resting size sits well below the reference price and scores little, so a small order at the reference price
+holds a large share. This is one moment's arithmetic, not a result.
+
+Codex attacked that figure ([`review-liquidity-rewards-portfolio.md`](review-liquidity-rewards-portfolio.md)):
+
+- It reproduced both numbers and confirmed the reading of the rules: no minimum size or resting time, no limit on
+  distance from the best price, no cap per member, and a member's share is the mean of its two side shares.
+- **The yield was already being diluted.** At 01:40 UTC, two and a half hours later, orders left at their original
+  prices in the top 20 markets would have earned half as much ($38 a day against $80). Re-pricing to the new
+  reference prices and re-selecting gave $270 a day on $9,973 over 56 markets. Thirteen of the top 20 were award
+  markets whose programs had started five minutes before the snapshot.
+- **Stress loss about $6,200** on the 63-market book if, in every market, only the side that ends up losing were
+  filled once. The 63 markets span 34 events.
+- Resting bids need their full value in cash; rewards under $1.00 per market-period are not paid (61 of the 63
+  would clear it); what members were actually paid is not public; Kalshi can withhold rewards for orders it
+  investigates as abusive.
+
+## The forward tests (L3, L3x, L5), running
+
+A recorder stores the top of book for rewarded markets every five minutes, with each market's status, 24-hour
 volume and schedule every hour. The scoring follows one newcomer with 250 contracts a side at the reference price:
-queue position, fills from the public tape, inventory limit, the $1 minimum, time-weighted collateral. Pass needs
-five days of coverage, 100 events, a positive mean with clustered t of 2.5, and 0.1% a day on collateral. The
-recording that counts started 2026-12-09 00:25 UTC, so the earliest scoring date is December 14.
+queue position, fills from the public tape, inventory limit, the $1 minimum, time-weighted collateral.
+
+- **L3** (400 markets): pass needs five days of coverage, 100 events, a positive mean with clustered t of 2.5, and
+  0.1% a day on collateral. Recording started 2026-12-09 00:25 UTC; earliest scoring December 14.
+- **L3x** (1,600 markets, the 400 among them): the same rules, from 2026-12-09 01:38 UTC.
+- **L5** (portfolio, on the 1,600): each day, the quiet far-dated markets with the highest implied yield, up to
+  $10,000 of collateral, held for the day. Pass needs five days, a positive total, four fifths of days positive and
+  at least $50 a day. It reports what the first snapshot implied beside what was realized, which is the measure of
+  how fast the yield is competed away.
 
 The recorder is a process of this session, not a scheduled task. It stops if the app closes or the machine
 restarts, and the test then needs that many more days.
