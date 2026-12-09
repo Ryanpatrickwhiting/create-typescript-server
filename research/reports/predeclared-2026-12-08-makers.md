@@ -455,3 +455,49 @@ several venues while the rebuild uses Coinbase's own; a gap of one basis point b
 points a year, which is why the correction exists. Margin rates and fees are fixed at today's levels. A pass would
 describe a carry with margin-call risk in a period that included a strong market, not an arbitrage, and says
 nothing certain about the next year. Nothing here is an instruction to trade.
+
+## Test B: Bitnomial's perpetual futures pay the short side a fixed rate (declared 2026-12-09, before any price comparison)
+
+**Where it comes from.** Gemini's futures study found, and I confirmed from Bitnomial's public funding endpoint
+and rule page, that its bitcoin perpetual `BTCUR` paid the same funding in all 288 eight-hour intervals from
+September 4 to December 9, 2026: 0.01% an interval, 10.95% a year, from longs to shorts. The rule explains it:
+funding is a fixed 0.01% unless the order book sits more than about 4 basis points below or 6 above the index.
+The rule page also says positions are settled to the index price at the end of every interval. So someone short
+the perpetual and holding the coin is paid 10.95% a year, provided the index moves with the coin.
+
+**What I have looked at before writing this.** The 288 funding rows for `BTCUR` (all 0.0001), the index value in
+the first and last row, a trailing volume figure, and the rule text. I have not compared the index with the
+price of bitcoin at any time, which is the one thing that decides whether the hedge works.
+
+**Question.** From the first to the last published interval, what did a short position in the perpetual, settled
+to the index as the rule says, plus the same value of the coin bought on Coinbase, return?
+
+**Data.** Bitnomial's public funding history for `BTCUR` and `ETHUL` (interval, funding rate, index price), and
+Coinbase's one-minute candles for `BTC-USD` and `ETH-USD` already being downloaded for Test C. The coin's price at
+an interval boundary is the close of the last minute before it. Whether a row's index belongs to the start or the
+end of its interval is settled by which alignment gives the steadier ratio of index to coin; a wrong alignment is
+off by whole percents, so this is a matter of reading the file, not of choice.
+
+**Position.** $10,000 of the coin at the first boundary and a short perpetual of the same value, held to the last
+boundary. Result = funding received at every interval on the position's value at the index, plus the coin's
+gain, minus the perpetual's loss as the index rises, with the perpetual's size fixed at entry.
+
+**Costs and cash, which are assumptions.** Bitnomial has no public order book and I have not read a broker's fee
+or margin schedule. Primary case: the perpetual is sold 5 basis points below the index and bought back 5 above;
+fees of 8 basis points for the perpetual and 36 for the coin over the round trip; cash tied up of 1.5 times the
+position (the coin, 25% margin, 25% reserve). Also reported: no costs at all, and cash of 1.25 and 1.75 times.
+
+**Pass rule.** For each of the two coins: (1) the ratio of index to coin at every boundary stays within 25 basis
+points of its first value, (2) the net result, less the federal funds rate on the cash tied up, is at least
++4.0 points a year on that cash, and (3) the result less the funds rate is above zero in at least 10 of the 13
+whole weeks. With 14 weeks of one regime this can show that the published numbers add up; it cannot show the
+prices were obtainable. A pass is therefore reported as "adds up on published numbers, not shown to be
+executable", and the open items (a broker that carries the contract, its fees and margin, the order book) stay
+open. **Fail** if any of the three does not hold for either coin.
+
+**Reported but not deciding.** The older contract `BTCUC`, whose funding departed from 0.01% twice; the largest
+rise of the index over any 8 hours and any 7 days (what the reserve has to cover); the ratio's drift from first
+to last boundary.
+
+**Limits known in advance.** One 14-week period in which the price of bitcoin fell, so the short side was never
+squeezed. The exchange can change the fixed rate. Nothing here is an instruction to trade.
