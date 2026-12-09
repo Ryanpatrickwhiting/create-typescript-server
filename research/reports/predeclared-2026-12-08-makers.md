@@ -157,7 +157,7 @@ verdict. The fixes below are fixed here before any of the affected data is score
   scored (the recorder stores whole cents). The five-day minimum is measured on recorded coverage. The statistic is
   the mean of event-day results with standard errors clustered by event.
 
-## Test R3: the quiet-day reward rule on an earlier fortnight (added 2026-12-09 about 00:55 UTC, before any of its data was pulled)
+## Test R3: the quiet-day reward rule on an earlier fortnight (added 2026-12-09 00:47 UTC, before any of its data was pulled)
 
 R2 passed on the replication (kept 0.72, t 6.23) and narrowly failed on the events not shared with Test L (0.46,
 t 2.42, 192 events). An earlier window has no overlap in time with either sample and settles which it is.
@@ -171,7 +171,7 @@ t 2.42, 192 events). An earlier window has no overlap in time with either sample
   fails on its own.
 - The all-markets line is reported for description only; it has failed twice and is not re-tested.
 
-## Test M2: rest on one US venue, hedge on the other, in sports game markets (added 2026-12-09 about 00:55 UTC)
+## Test M2: rest on one US venue, hedge on the other, in sports game markets (added 2026-12-09 00:47 UTC)
 
 Test M earned $17.49 against a $20 bar on 27 macro pairs with little flow, and $9.75 when a fill is capped at the
 size of the print. Game markets trade far more on both venues. Rules as Test M except where stated:
@@ -190,7 +190,7 @@ size of the print. Game markets trade far more on both venues. Rules as Test M e
 - **Pass:** ≥ 30 fills, ≥ 10 games, ≥ 3 UTC days, net ≥ $20, mean ≥ 0.3c per contract, positive on at least two
   thirds of days, and no single game more than half of the net. **Fail** otherwise.
 
-## Test R4: quiet rewarded markets a long way from expiration (added 2026-12-09 about 01:50 UTC, before any of its data was pulled)
+## Test R4: quiet rewarded markets a long way from expiration (added 2026-12-09 01:35 UTC, before any of its data was pulled)
 
 R3 failed: the quiet-day rule kept 0.28. Looking afterwards at where the quiet-day losses sit (exploratory, on all
 three samples, so not evidence), they are in markets close to their expected expiration; quiet market-days with

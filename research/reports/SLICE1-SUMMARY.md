@@ -314,8 +314,11 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   $100,000 a day to resting orders in about 6,000 markets. Across all rewarded markets, resting orders kept 0.48 of
   the rewards after trading losses in the first 2,000-market sample (bar 0.5; t 2.36 against 2.5) and lost more
   than the rewards in the replication (−0.64), where one market cost them $631,695 against a $50 reward. A narrower
-  rule, days following a day with no trades in that market, kept 0.72 (t 6.23, 810 events) in the replication
-  and 0.46 (t 2.42, 192 events) on the events not seen before: a pass and a narrow fail. These figures are for all
+  rule, days following a day with no trades in that market, kept 0.72 (t 6.23, 810 events) in the replication,
+  0.46 (t 2.42) on its events not seen before, and 0.28 (t 1.45, 741 events) in an earlier fortnight pulled as a
+  third check: one pass and two fails, so it does not stand. Quiet rewarded markets were not net losers in any
+  sample, but about one quiet day in twenty loses more than it earns and a handful of days carry most of the loss.
+  These figures are for all
   resting orders together, not for a newcomer, and the program is scheduled to end January 1, 2027. A recorder
   started 2026-12-09 00:25 UTC for a forward test of one hypothetical newcomer's orders; it can be scored from
   December 14. Codex reviewed the test and reproduced its figures; its six findings were fixed before the affected

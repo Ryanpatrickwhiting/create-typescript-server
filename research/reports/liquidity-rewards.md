@@ -4,12 +4,15 @@ Written 2026-12-09 (UTC). Read-only research on public data. Nothing here was tr
 
 ## Result
 
-**Not confirmed.** Kalshi pays about $100,000 a day to people who keep orders resting in about 6,000 markets.
-Across all rewarded markets the people resting orders lost more to incoming trades than the rewards were worth in
-one sample and kept about half in the other, so the overall test fails. One narrower rule held up on the full
-replication sample and narrowly missed on the stricter one: on days that follow a day with no trading in that
-market, makers as a group kept 46% to 75% of the reward. A forward test that follows one hypothetical newcomer's
-orders is recording now and is the deciding test; it needs at least five days of books.
+**Not confirmed, and the best lead weakened on a third sample.** Kalshi pays about $100,000 a day to people who
+keep orders resting in about 6,000 markets. Across all rewarded markets the people resting orders lost more to
+incoming trades than the rewards were worth in two samples and kept about half in the other, so the overall test
+fails. One narrower rule looked promising: on days that follow a day with no trading in that market, makers as a
+group kept 0.72 of the reward in the replication. It then kept 0.46 on events not seen before and 0.28 in an
+earlier fortnight, both below the 0.5 bar and neither statistically firm. What survives is weaker than a rule:
+resting orders in quiet rewarded markets were not net losers in any sample, but the margin is unreliable and comes
+with rare large losses. A forward test that follows one hypothetical newcomer's orders is recording now; it needs
+at least five days of books.
 
 | Test | Sample | Events | Rewards | Makers' trading result | Share of reward kept | t | Verdict |
 |---|---|---|---|---|---|---|---|
@@ -18,6 +21,8 @@ orders is recording now and is the deciding test; it needs at least five days of
 | R1d (replication, new events only) | 392 markets | 233 | $62,648 | −$433,343 | −5.92 | −0.88 | fail |
 | R2 (previous day had no trades) | replication | 810 | $126,605 | −$35,284 | 0.72 | 6.23 | **pass** |
 | R2d (same, new events only) | replication | 192 | $24,013 | −$13,055 | 0.46 | 2.42 | fail, narrowly |
+| R3 (previous day had no trades) | Nov 10–24, 2,000 new markets | 741 | $51,043 | −$36,980 | 0.28 | 1.45 | fail |
+| R3d (same, new events only) | Nov 10–24 | 720 | $48,544 | −$35,258 | 0.27 | 1.38 | fail |
 
 Test L is shown with the two marking corrections from the independent review. As first scored it was 922 events,
 $276,267, −$146,702, 0.47, t 2.26: the same verdict.
@@ -100,6 +105,19 @@ against 0.5, t 2.42 against 2.5) on a fifth of the data. In all three, about one
 than it earns, and the ten worst days hold half to four fifths of the whole loss (for example 15,494 contracts
 through `KXMLBNEXTTEAM-26SIMANAGA18-TEX` on the day of a signing).
 
+## Test R3: an earlier fortnight
+
+Declared after the replication and before its data was pulled, with the code unchanged: programs that ended between
+2026-11-10 and 2026-11-24, 2,000 markets not in either earlier sample.
+
+**R3 and R3d fail.** On 3,468 quiet market-days the group kept 0.28 of $51,043 (t 1.45). The shape is the same as
+before: 16% of quiet days had any trade, 5.0% lost more than they earned, and the ten worst days hold $23,770 of
+the $36,980 loss (a weekly shipping-count market, three auction-price markets, a currency market). Without the five
+worst days the figure is 0.62; with them it is 0.28. All markets together kept −0.39 in this window.
+
+Taking the two samples that share no events with the one the rule was found in (R2d and R3d), the group kept
+$24,244 of $72,557, a third.
+
 ## What this does and does not show
 
 - **It measures the group, not a newcomer.** Rewards go by share of score; losses go to whoever is filled. Someone
@@ -111,9 +129,10 @@ through `KXMLBNEXTTEAM-26SIMANAGA18-TEX` on the day of a signing).
   resting bettors are in the tape and cannot be separated.
 - **The losses are rare and large.** A quiet market pays a few dollars a day (about $13 per market-day for the
   whole group) until news arrives, and then one day can take back months of it.
-- **Arithmetic, not a forecast:** the snapshot's 0.57% a day in zero-volume markets, times 0.46 to 0.75 kept,
-  would be about 0.26% to 0.43% a day on resting collateral for a newcomer who was filled no worse than the group.
-  That last condition is the unproven part.
+- **Arithmetic, not a forecast:** the snapshot's 0.57% a day in zero-volume markets, times the 0.27 to 0.46 kept in
+  the two independent samples, would be about 0.15% to 0.26% a day on resting collateral for a newcomer who was
+  filled no worse than the group. That last condition is the unproven part, and neither sample's figure is
+  statistically distinguishable from zero at the bar set beforehand.
 - **The program is scheduled to end on January 1, 2027.**
 
 ## Independent review
@@ -147,7 +166,7 @@ restarts, and the test then needs that many more days.
 
 ```
 node --import tsx scripts/lip/snapshot.ts <dir>            # Test L2
-node --import tsx scripts/lip/fetch.ts <dir> [--offset 2000]
+node --import tsx scripts/lip/fetch.ts <dir> [--offset 2000] [--first ISO --last ISO --exclude-sample dir,dir]
 node --import tsx scripts/lip/score.ts <dir> [--exclude-events-of <other dir>]
 node --import tsx scripts/lip/posthoc.ts <dir> [--exclude-events-of <other dir>]
 node --import tsx scripts/lip/forward.ts data/lip-books <work dir> [--smoke]
