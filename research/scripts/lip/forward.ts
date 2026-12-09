@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_INTERVAL_MS, MIN_DAYS, MIN_EVENTS, MIN_T, MIN_YIELD_PER_DAY, clusteredT, fillResult, payable, simulate, type Print, type Snap } from "../../src/lip/forward.js";
 import { MAKER_FEE, referencePrice } from "../../src/lip/rules.js";
+const FAR_DAYS = 30; // Test R4's forward version: quiet and more than this many days to the archived expected expiration
 import { ensureDir, get, getMarkets, readJson, requests, writeJson, type Market } from "./lib.js";
 
 const [booksDir, workDir] = process.argv.slice(2);
@@ -103,7 +104,7 @@ writeJson(seriesFile, series);
 console.log(`tapes and results ready; requests ${requests}`);
 
 // 3. Simulate each market.
-interface DayRow { ticker: string; event: string; day: number; reward: number; fills: number; filled: number; collateral: number; vol24: number | null; highRef: boolean }
+interface DayRow { ticker: string; event: string; day: number; reward: number; fills: number; filled: number; collateral: number; vol24: number | null; highRef: boolean; daysToExpiry: number | null }
 function run(capThrough: boolean): DayRow[] {
   const out: DayRow[] = [];
   for (const t of tickers) {
@@ -138,7 +139,7 @@ function run(capThrough: boolean): DayRow[] {
     const row = (d: number) => {
       let r = days.get(d);
       if (!r) {
-        r = { ticker: t, event: info.event, day: d, reward: 0, fills: 0, filled: 0, collateral: 0, vol24: null, highRef: false };
+        r = { ticker: t, event: info.event, day: d, reward: 0, fills: 0, filled: 0, collateral: 0, vol24: null, highRef: false, daysToExpiry: null };
         days.set(d, r);
       }
       return r;
@@ -180,6 +181,8 @@ function run(capThrough: boolean): DayRow[] {
         const refNo = referencePrice(firstOfDay.n.map(([cents, size]) => ({ cents, size })), target);
         r.highRef = (refYes ?? 0) >= 85 || (refNo ?? 0) >= 85;
         r.vol24 = firstOfDay.detail ? firstOfDay.detail[1] : null;
+        const exp = firstOfDay.detail ? Date.parse(firstOfDay.detail[3]) : NaN;
+        r.daysToExpiry = Number.isFinite(exp) ? (exp - firstOfDay.t) / DAY : null;
       }
       out.push(r);
     }
@@ -219,6 +222,7 @@ if (smoke) {
     summarize("24-hour volume 0 at the day's first snapshot", primaryRows.filter((r) => r.vol24 === 0)),
     summarize("24-hour volume 1 to 1,000", primaryRows.filter((r) => r.vol24 !== null && r.vol24 > 0 && r.vol24 <= 1000)),
     summarize("24-hour volume above 1,000", primaryRows.filter((r) => r.vol24 !== null && r.vol24 > 1000)),
+    summarize("R4 forward: volume 0 and over 30 days to expiry", primaryRows.filter((r) => r.vol24 === 0 && r.daysToExpiry !== null && r.daysToExpiry > FAR_DAYS)),
     summarize("a reference price of 85c or more", primaryRows.filter((r) => r.highRef)),
     summarize("no reference price of 85c or more", primaryRows.filter((r) => !r.highRef)),
   ];

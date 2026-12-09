@@ -102,6 +102,9 @@ cut("prev 1-100", withPrev.filter((r) => (r.prev as number) > 0 && (r.prev as nu
 cut("prev 100-1000", withPrev.filter((r) => (r.prev as number) > 100 && (r.prev as number) <= 1000));
 cut("prev 1000-10000", withPrev.filter((r) => (r.prev as number) > 1000 && (r.prev as number) <= 10000));
 cut("prev > 10000", withPrev.filter((r) => (r.prev as number) > 10000));
+console.log("-- Rule R4: previous day had no trades and more than 30 days to the expected expiration time");
+cut("quiet and more than 30 days", withPrev.filter((r) => r.prev === 0 && r.toClose > 30));
+cut("quiet and 30 days or less", withPrev.filter((r) => r.prev === 0 && r.toClose <= 30));
 console.log("-- by days from the start of the day to the expected expiration time (close_time is rewritten when a market closes early, so it cannot be used)");
 cut("expires within 1 day", rows.filter((r) => r.toClose <= 1));
 cut("1-3 days", rows.filter((r) => r.toClose > 1 && r.toClose <= 3));

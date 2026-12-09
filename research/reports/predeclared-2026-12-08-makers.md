@@ -189,3 +189,33 @@ size of the print. Game markets trade far more on both venues. Rules as Test M e
 - **Sample:** the first 72 hours of recording after the recorder starts, whatever they show.
 - **Pass:** ≥ 30 fills, ≥ 10 games, ≥ 3 UTC days, net ≥ $20, mean ≥ 0.3c per contract, positive on at least two
   thirds of days, and no single game more than half of the net. **Fail** otherwise.
+
+## Test R4: quiet rewarded markets a long way from expiration (added 2026-12-09 about 01:50 UTC, before any of its data was pulled)
+
+R3 failed: the quiet-day rule kept 0.28. Looking afterwards at where the quiet-day losses sit (exploratory, on all
+three samples, so not evidence), they are in markets close to their expected expiration; quiet market-days with
+more than 30 days to run kept 0.86 in the Test L sample, 0.76 on the replication's unseen events and 0.85 on R3's
+unseen events. The expected expiration field was checked against 74 markets that closed more than ten days before
+the date in their ticker: none had it moved to the actual close, so the split does not use hindsight in that way.
+A rule found by looking needs data it has not seen:
+
+- **Sample:** `paid_out` liquidity programs whose period ended in [2026-10-27, 2026-11-10) UTC; the 2,000 markets
+  with the lowest SHA-1 of the ticker among those in none of the three earlier samples.
+- **Scoring:** `scripts/lip/score.ts` and `posthoc.ts` as committed with this text.
+- **Rule R4 (primary):** market-days whose previous UTC day was covered in full by the market's program periods and
+  had no trades, and whose start is more than 30 days before the market's expected expiration time, restricted to
+  events in none of the three earlier samples: at least 100 events, share of reward kept ≥ 0.5, event-level
+  t ≥ 2.5. **Fail** otherwise.
+- The same line without the event restriction, and the complementary line (quiet, 30 days or less), are reported
+  beside it for description.
+- **Forward version (added to Test L3 as a secondary, before any forward book is scored):** event-days of markets
+  whose 24-hour volume was zero at the day's first snapshot and whose expected expiration, as archived by the
+  recorder at that time, was more than 30 days away. Same pass bars as L3.
+
+## Test M2: outcome (2026-12-09)
+
+Codex built the matcher, recorder and scorer. No pair passes the matching rule as written: every candidate has an
+exceptional outcome (cancellation, postponement, walkover) that each venue settles at its own fair price, so equal
+settlement terms cannot be shown. Test M2 is therefore **not run**. Polymarket US's public book was 14 to 24
+seconds old on receipt and its public tape runs hours behind without the taker side, so a two-second hedge could
+not have been established from public data in any case. See [`sports-maker-feasibility.md`](sports-maker-feasibility.md).
