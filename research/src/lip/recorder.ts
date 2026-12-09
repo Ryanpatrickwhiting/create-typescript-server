@@ -7,7 +7,8 @@
  *        [--gap 1000] [--duration 0] [--min-free-gb 9]
  *
  * Output: <out>/lip-books/YYYY-MM-DD.jsonl
- *   {"k":"pools","t":ms,"pools":{ticker:{e:event,s:series,d:pool dollars per day,g:target,f:discount}}}  hourly
+ *   {"k":"pools","t":ms,"pools":{ticker:{e:event,s:series,d:pool dollars per day,g:target,f:discount,
+ *                                         p:[[period start ms, period end ms, period reward dollars]]}}}  hourly
  *   {"k":"snap","t0":ms,"t1":ms,"books":{ticker:{y:[[cents,size]],n:[[cents,size]],dy:depth,dn:depth}}}  per batch
  * y and n are the resting bids of each side, best first, down to the level that completes the target plus three
  * more; dy and dn are each side's whole displayed depth. One request at a time, at least --gap ms apart, and a 6 s
@@ -32,6 +33,8 @@ export interface Pool {
   d: number;
   g: number;
   f: number;
+  /** The running programs behind `d`: [period start ms, period end ms, period reward in dollars]. */
+  p: [number, number, number][];
 }
 
 interface ProgramRow {
@@ -53,8 +56,9 @@ export function runningPools(programs: ProgramRow[], now: number): Map<string, P
     const start = Date.parse(p.start_date);
     const end = Date.parse(p.end_date);
     if (p.incentive_type !== "liquidity" || !(start <= now && now < end)) continue;
-    const e = pools.get(p.market_ticker) ?? { e: p.event_ticker, s: p.series_ticker, d: 0, g: Number(p.target_size_fp), f: p.discount_factor_bps / 10_000 };
+    const e = pools.get(p.market_ticker) ?? { e: p.event_ticker, s: p.series_ticker, d: 0, g: Number(p.target_size_fp), f: p.discount_factor_bps / 10_000, p: [] };
     e.d += p.period_reward / REWARD_UNIT / ((end - start) / 86_400_000);
+    e.p.push([start, end, p.period_reward / REWARD_UNIT]);
     pools.set(p.market_ticker, e);
   }
   return pools;

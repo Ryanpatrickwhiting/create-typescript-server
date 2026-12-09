@@ -30,6 +30,10 @@ test("running pools sum a market's programs per day and skip ones not running", 
   assert.ok(Math.abs(pools.get("A")!.d - 140) < 1e-9); // $100 a day plus $280 over 7 days
   assert.equal(pools.get("A")!.g, 1000);
   assert.equal(pools.get("A")!.f, 0.5);
+  assert.deepEqual(pools.get("A")!.p, [
+    [Date.parse("2026-12-08T05:00:00Z"), Date.parse("2026-12-09T05:00:00Z"), 100],
+    [Date.parse("2026-12-05T05:00:00Z"), Date.parse("2026-12-12T05:00:00Z"), 280],
+  ]);
 });
 
 test("hash sample is deterministic and independent of input order", () => {
