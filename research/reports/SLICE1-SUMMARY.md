@@ -367,6 +367,12 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   have no public prices; ForecastEx publishes trades but no order book. The one thing testable now is the
   funding on Coinbase's perpetual-style futures, whose history can be rebuilt from public minute prices: declared
   as Test C, not yet scored. [`futures-angles-gemini.md`](futures-angles-gemini.md).
+- **Collecting funding on Coinbase's US perpetual-style futures (Test C, by Gemini): fails, provisionally.**
+  Short the future, hold the coin, only while a week of funding has been high: 1.03 points a year *below* the
+  funds rate on the cash tied up (t −2.53), 15 positions in bitcoin and ether over 62 weeks; my own scorer gives
+  −1.07. Funding ran at 4% to 8% a year, and the position needs about 6% to match the funds rate before costs.
+  Provisional until 72 hours of published funding are logged (about December 12); the correction would have to
+  be about 20 points a year to change the verdict. [`funding-carry.md`](funding-carry.md).
 - **Bitnomial's perpetual futures pay shorts a fixed 10.95% a year (Test B, mine): fails.** The published
   numbers hold: 0.01% every eight hours in all 288 intervals since September 4, and the index follows the coin
   to a few basis points. But the position ties up about one and a half times its value in cash that would earn
