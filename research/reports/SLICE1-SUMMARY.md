@@ -367,6 +367,12 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   have no public prices; ForecastEx publishes trades but no order book. The one thing testable now is the
   funding on Coinbase's perpetual-style futures, whose history can be rebuilt from public minute prices: declared
   as Test C, not yet scored. [`futures-angles-gemini.md`](futures-angles-gemini.md).
+- **Bitnomial's perpetual futures pay shorts a fixed 10.95% a year (Test B, mine): fails.** The published
+  numbers hold: 0.01% every eight hours in all 288 intervals since September 4, and the index follows the coin
+  to a few basis points. But the position ties up about one and a half times its value in cash that would earn
+  3.9% anyway, so after assumed costs it left about 1.5 points a year over the funds rate (about $60 in 14 weeks
+  on $15,000), against a bar of 4. Fees, margin and the order book are not public.
+  [`bitnomial-fixed-funding.md`](bitnomial-fixed-funding.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.
