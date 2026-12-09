@@ -14,7 +14,7 @@ const { markets: marketList } = readJson<{ markets: Market[] }>(join(dir, "marke
 const markets = new Map(marketList.map((m) => [m.ticker, m]));
 const DAY = 86_400_000;
 const exArg = process.argv.indexOf("--exclude-events-of");
-const excluded = new Set<string>(exArg > 0 ? readJson<{ rows: { event: string }[] }>(join(process.argv[exArg + 1], "score.json")).rows.map((r) => r.event) : []);
+const excluded = new Set<string>(exArg > 0 ? process.argv[exArg + 1].split(",").flatMap((d) => readJson<{ rows: { event: string }[] }>(join(d, "score.json")).rows.map((r) => r.event)) : []);
 
 const byMarket = new Map<string, Program[]>();
 for (const p of programs) byMarket.set(p.market_ticker, [...(byMarket.get(p.market_ticker) ?? []), p]);

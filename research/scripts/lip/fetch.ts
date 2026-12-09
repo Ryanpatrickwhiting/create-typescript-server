@@ -8,11 +8,17 @@ import { MAX_MARKETS, SAMPLE_FIRST_MS, SAMPLE_LAST_MS } from "../../src/lip/rule
 import { ensureDir, get, getMarkets, listPrograms, readJson, requests, writeJson, type Market, type Program } from "./lib.js";
 
 const dir = process.argv[2];
-if (!dir) throw new Error("usage: fetch.ts <data dir> [--budget N]");
+if (!dir) throw new Error("usage: fetch.ts <data dir> [--budget N] [--offset N] [--first ISO --last ISO] [--exclude-sample dir,dir]");
 const budgetArg = process.argv.indexOf("--budget");
 const budget = budgetArg > 0 ? Number(process.argv[budgetArg + 1]) : 12_000;
 const offsetArg = process.argv.indexOf("--offset");
 const offset = offsetArg > 0 ? Number(process.argv[offsetArg + 1]) : 0;
+const argOf = (name: string) => (process.argv.indexOf(name) > 0 ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+// The window and exclusions default to Test L's; other pre-declared samples pass their own.
+const FIRST = argOf("--first") ? Date.parse(argOf("--first")!) : SAMPLE_FIRST_MS;
+const LAST = argOf("--last") ? Date.parse(argOf("--last")!) : SAMPLE_LAST_MS;
+if (!Number.isFinite(FIRST) || !Number.isFinite(LAST) || FIRST >= LAST) throw new Error("bad --first/--last");
+const earlier = new Set<string>((argOf("--exclude-sample") ?? "").split(",").filter(Boolean).flatMap((d) => readJson<{ tickers: string[] }>(join(d, "sample.json")).tickers));
 ensureDir(dir);
 ensureDir(join(dir, "tapes"));
 const sha = (s: string) => createHash("sha1").update(s).digest("hex");
@@ -24,7 +30,7 @@ if (existsSync(listFile)) programs = readJson<Program[]>(listFile);
 else {
   // The listing is ordered by start date, newest first, and a period lasts at most 31 days: stop once a whole page
   // started more than 31 days before the window.
-  const horizon = SAMPLE_FIRST_MS - 31 * 86_400_000;
+  const horizon = FIRST - 31 * 86_400_000;
   const all = await listPrograms("paid_out", 400, (page) => page.every((p) => Date.parse(p.start_date) < horizon));
   let firstEnd = Infinity;
   let lastEnd = -Infinity;
@@ -34,10 +40,10 @@ else {
     if (e > lastEnd) lastEnd = e;
   }
   console.log(`paid_out listing: ${all.length} programs read, period ends ${new Date(firstEnd).toISOString()} to ${new Date(lastEnd).toISOString()}`);
-  programs = all.filter((p) => p.incentive_type === "liquidity" && Date.parse(p.end_date) >= SAMPLE_FIRST_MS && Date.parse(p.end_date) < SAMPLE_LAST_MS);
+  programs = all.filter((p) => p.incentive_type === "liquidity" && Date.parse(p.end_date) >= FIRST && Date.parse(p.end_date) < LAST);
   writeJson(listFile, programs);
 }
-const allTickers = [...new Set(programs.map((p) => p.market_ticker))];
+const allTickers = [...new Set(programs.map((p) => p.market_ticker))].filter((t) => !earlier.has(t));
 const tickers = [...allTickers].sort((a, b) => sha(a).localeCompare(sha(b))).slice(offset, offset + MAX_MARKETS);
 console.log(`programs in window ${programs.length}; distinct markets ${allTickers.length}; sampled ${tickers.length}`);
 writeJson(join(dir, "sample.json"), { distinctMarkets: allTickers.length, tickers });

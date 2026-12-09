@@ -156,3 +156,36 @@ verdict. The fixes below are fixed here before any of the affected data is score
   is time-weighted, and inventory cost counts from the fill onwards. Only markets on the plain 1-cent grid are
   scored (the recorder stores whole cents). The five-day minimum is measured on recorded coverage. The statistic is
   the mean of event-day results with standard errors clustered by event.
+
+## Test R3: the quiet-day reward rule on an earlier fortnight (added 2026-12-09 about 00:55 UTC, before any of its data was pulled)
+
+R2 passed on the replication (kept 0.72, t 6.23) and narrowly failed on the events not shared with Test L (0.46,
+t 2.42, 192 events). An earlier window has no overlap in time with either sample and settles which it is.
+
+- **Sample:** `paid_out` liquidity programs whose period ended in [2026-11-10, 2026-11-24) UTC; the 2,000 markets
+  with the lowest SHA-1 of the ticker among those not in the Test L or replication samples.
+- **Scoring:** the code as committed at this point (`scripts/lip/score.ts`, `posthoc.ts`), nothing changed.
+- **Rule R3:** market-days whose previous UTC day was covered in full by the same market's program periods and had
+  no trades: at least 100 events, share of reward kept ≥ 0.5, event-level t ≥ 2.5.
+- **Rule R3d:** the same on markets whose event is in neither earlier sample. Reported beside R3; each passes or
+  fails on its own.
+- The all-markets line is reported for description only; it has failed twice and is not re-tested.
+
+## Test M2: rest on one US venue, hedge on the other, in sports game markets (added 2026-12-09 about 00:55 UTC)
+
+Test M earned $17.49 against a $20 bar on 27 macro pairs with little flow, and $9.75 when a fill is capped at the
+size of the print. Game markets trade far more on both venues. Rules as Test M except where stated:
+
+- **Pairs:** Kalshi and Polymarket US markets on the same game with the same settlement terms (same teams, same
+  date, same treatment of overtime, draws and cancellations, checked from each venue's published rules). A pair
+  whose terms cannot be shown to match is left out. The pair list is fixed before recording starts and extended
+  only by the same matching code for games listed later.
+- **Recording:** both books for every pair at one fixed cadence, read-only, public endpoints.
+- **Quote rule, order size, hedge, fees:** as Test M (rest when the other venue's bid locks ≥ 0.5c after fees,
+  order min(100, hedge size), hedge at the first snapshot at least 2 s after the fill, both fee scenarios).
+- **Fills (changed, and fixed here):** back of the queue from the public tape; a trade through the price fills the
+  order only up to the size of that print. The Test M rule (fills completely) is reported as a labelled secondary.
+  Strategy B (resting on Polymarket US) is scored only if its tape gives the taker side; otherwise it is left out.
+- **Sample:** the first 72 hours of recording after the recorder starts, whatever they show.
+- **Pass:** ≥ 30 fills, ≥ 10 games, ≥ 3 UTC days, net ≥ $20, mean ≥ 0.3c per contract, positive on at least two
+  thirds of days, and no single game more than half of the net. **Fail** otherwise.

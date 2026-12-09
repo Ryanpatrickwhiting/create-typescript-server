@@ -1,4 +1,4 @@
-// Test L scoring. Usage: node --import tsx scripts/lip/score.ts <data dir> [--exclude-events-of <other data dir>]
+// Test L scoring. Usage: node --import tsx scripts/lip/score.ts <data dir> [--exclude-events-of <dir>[,<dir>]]
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { MAKER_FEE, REWARD_UNIT, makerResult, tStat, verdict, type EventTotal } from "../../src/lip/rules.js";
@@ -13,7 +13,7 @@ const { takenAt, markets: marketList } = readJson<{ takenAt: string; markets: Ma
 const markets = new Map(marketList.map((m) => [m.ticker, m]));
 
 const exArg = process.argv.indexOf("--exclude-events-of");
-const excluded = new Set<string>(exArg > 0 ? readJson<{ rows: { event: string }[] }>(join(process.argv[exArg + 1], "score.json")).rows.map((r) => r.event) : []);
+const excluded = new Set<string>(exArg > 0 ? process.argv[exArg + 1].split(",").flatMap((d) => readJson<{ rows: { event: string }[] }>(join(d, "score.json")).rows.map((r) => r.event)) : []);
 const byMarket = new Map<string, Program[]>();
 for (const p of programs) byMarket.set(p.market_ticker, [...(byMarket.get(p.market_ticker) ?? []), p]);
 
