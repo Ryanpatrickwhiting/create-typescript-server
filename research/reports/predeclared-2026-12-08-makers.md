@@ -120,7 +120,7 @@ once it starts.
 - **Pre-declared cuts:** by the market's 24-hour volume at the first snapshot of the day (0; 1 to 1,000; above
   1,000); by whether either reference price is 85 cents or more.
 
-## Test L replication (added 2026-12-09 00:20 UTC, after Test L was scored and before any replication tape was pulled)
+## Test L replication (added 2026-12-09 about 00:05 UTC, after Test L was scored and before any replication tape was pulled)
 
 Test L narrowly failed its primary rule (retention 0.47 against 0.5, t 2.26 against 2.5, 922 events). A post hoc cut
 that uses only information available in advance looked strong: market-days whose previous UTC day had no trade at
@@ -135,3 +135,24 @@ reliable and is dropped. The replication tests the first cut on markets that Tes
 - **Rule R2 (quiet the day before):** over market-days whose previous UTC day is covered by a program period of
   the same market and had zero contracts traded: at least 100 events, retention ≥ 0.5, t ≥ 2.5.
 - Each rule passes or fails on its own. Nothing else from the replication counts as a finding.
+
+### Amendments after the independent review (2026-12-09 about 00:25 UTC; no replication tape scored and no forward book read yet)
+
+The review ([`review-liquidity-rewards.md`](review-liquidity-rewards.md)) found faults in the code, not in the Test L
+verdict. The fixes below are fixed here before any of the affected data is scored.
+
+- **Scoring (Test L and the replication):** finalized markets are marked at `settlement_value_dollars` when the
+  result is not yes or no; a market with no trade in its periods needs no mark and is kept. Test L is reported both
+  as first scored and with this correction.
+- **Rule R2:** the previous UTC day must be covered *in full* by the same market's program periods, since the tape
+  is only pulled from the first period's start (the first version counted a partly covered day as quiet).
+- **Event-disjoint versions (R1d, R2d):** the replication shares events with Test L (same event, different market).
+  R1d and R2d apply R1 and R2 to the replication's markets whose event has no market in the Test L sample. They are
+  the cleaner test and are reported beside R1 and R2; each passes or fails on its own.
+- **Test L3 clarifications:** inventory is net (YES held minus NO held); the YES side is not quoted at +500 or
+  more, the NO side at −500 or less. At each snapshot the order is topped back up to 250, the added part behind the
+  displayed size. Reward accrues on the size still resting at the end of each interval. A program period pays only
+  if the amount actually accrued in the recorded part of it is at least $1.00, rounded down to the cent. Collateral
+  is time-weighted, and inventory cost counts from the fill onwards. Only markets on the plain 1-cent grid are
+  scored (the recorder stores whole cents). The five-day minimum is measured on recorded coverage. The statistic is
+  the mean of event-day results with standard errors clustered by event.
