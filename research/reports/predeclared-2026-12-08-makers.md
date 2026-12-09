@@ -273,3 +273,56 @@ trade tape that gives the taker side. That is enough to follow a hypothetical ne
   the total, and at least 0.1% a day on average collateral. **Fail** otherwise.
 - **Pre-declared cuts:** by series; by event length (an hour or less; longer); by the published number of
   qualifying makers at the start of the interval (0 to 1; 2 to 4; 5 or more).
+
+## Test F: favourites in live esports map markets, at quoted prices (declared 2026-12-09, about 04:50 UTC)
+
+**Where it comes from (exploratory).** Test S failed, but in its tape the two esports map series showed the side
+priced as the favourite to be the better side to hold in most cells: in `KXCS2MAP`, takers paying 85 to 94 cents
+gained 8.5c and 8.1c a contract in the two periods, and in `KXDOTA2MAP` 6.5c in the second. I chose this pattern
+after seeing it, and tape averages are weighted to the moments when better-informed traders chose to trade, so
+they do not show what someone without a faster feed would get. This test asks that question on events not seen
+before, at quoted prices, with a one-minute delay.
+
+**What I have looked at before writing this.** The Test S sample (60 events per series and period). The series
+records of `KXCS2MAP` and `KXDOTA2MAP` (fee type quadratic, multiplier 1). The market record and one-minute price
+history of two markets that are in the Test S sample (`KXDOTA2MAP-26DEC020930FRO1WIN-1-1WIN`,
+`KXCS2MAP-26OCT0410001WING2-1-1WIN`), to learn the format: each minute has the opening, high, low and closing
+best bid and best ask; minutes are missing when the quote did not change (true across all 192 gaps in the two).
+No price history or result of any event outside the Test S sample.
+
+**Universe.** Series `KXCS2MAP` and `KXDOTA2MAP`. Events whose markets closed from 2026-11-01 00:00 UTC to
+2026-12-08 00:00 UTC, settled yes or no, on the 1-cent price grid, and **not** in `sample.json` of Test S. In each
+series the events are ordered by the SHA-1 of the event ticker and the first 500 are taken (all, if fewer).
+An event is dropped, and counted, if its scheduled start cannot be read from the ticker or disagrees with the
+time in the market's rules text.
+
+**Minute series.** For each market, the one-minute price history from open to close. A missing minute carries the
+previous minute's closing bid and ask, and that carried ask also counts as its high. Only minutes at or after the
+scheduled start of the match (from the event ticker, New York time) are used in the primary test.
+
+**Signal.** A minute `t` in which the closing yes ask is from 0.85 to 0.94, the closing yes bid is above zero and
+the closing bid is within 5 cents of the closing ask.
+
+**Entry.** Buy one yes contract at the **highest** yes ask of minute `t+1`, if that is 0.96 or less. If it is
+higher, or the market has no minute `t+1` before its close, there is no trade and the market waits for its next
+signal. One entry per market, the first. Hold to settlement.
+
+**Cost.** Taker fee of `0.07 × p × (1 − p)` per contract, charged as on an order of 100 contracts and rounded up to
+the cent on that order. Result per contract = settlement (1 or 0) − entry price − fee.
+
+**Statistic.** One observation per entry. The t-statistic is clustered by match (the event ticker without its
+map number).
+
+**Pass rule.** At least 300 entries in at least 120 matches; mean result at least +1.0c a contract; t at least 2.5;
+and a mean above zero in each of the two series separately. If the market is fairly priced the expected result is
+about minus half the spread minus the fee, roughly −1.5c to −2.5c.
+
+**Reported but not deciding.** (1) The same rule with the signal band 0.65 to 0.84 and an entry cap of 0.86.
+(2) Entry at the closing ask of minute `t` itself, to show how much of any result is quote staleness.
+(3) Signals that also had at least 500 contracts traded in minute `t` with the price closing above its open.
+(4) By series, by map number, and by entry price (0.85 to 0.89, 0.90 to 0.96). (5) Signals before the scheduled
+start.
+
+**Limits known in advance.** Price history has no sizes, so a pass says nothing about how many contracts were
+available; that would need recorded books. A pass on November events is a reason for a forward test, not a
+result. Nothing here is an instruction to trade.

@@ -1,6 +1,49 @@
 # Test S: Resting-Order Profitability Across Price Bands at Scale (Kalshi Zero-Maker-Fee Series)
 
-## Verdict
+## Final result on all 40 series (added by the main agent, 2026-12-09)
+
+**FAIL.** The download of ranks 20 to 40 finished on 2026-12-09 at 04:24 UTC and the unchanged scorer was re-run on
+the whole pre-declared sample. This section is the verdict that counts; everything below it, written by Gemini, is
+the interim result on the first 20 series and is kept as written.
+
+- **Coverage:** 40 of 40 series, 4,620 of 4,620 events (2,340 discovery, 2,280 confirmation), 27,611 markets
+  (16,485 with no volume, 11 cut at the 20,000-trade cap), 5,040,621 trades, 350,437,646 contracts. 17,340 requests,
+  no HTTP 429 or 5xx.
+- **Discovery (events closing 2026-09-01 to 10-31):** 37 of 237 eligible cells were selected. Pooled, resting orders
+  in them made +8.53c a contract (t 3.12; $1,932,269 on 22,644,215 contracts in 1,334 events).
+- **Confirmation (2026-11-01 to 12-05), same 37 cells:** -0.304c a contract (SE 1.455c, **t -0.21**; -$84,743 on
+  27,838,015 contracts in 1,397 events). 22 of 37 cells were positive.
+
+| Pre-declared criterion | Threshold | Observed | Met? |
+| --- | --- | --- | --- |
+| Selected cells | at least 1 | 37 | Yes |
+| Pooled confirmation mean | at least +1.0c | -0.304c | **No** |
+| Pooled confirmation t, clustered by event | at least 2.5 | -0.21 | **No** |
+| Selected cells positive | at least half | 22 of 37 | Yes |
+
+- **Whole tape:** resting orders lost $275,462 in discovery and made $266,644 in confirmation, -$8,818 in all on
+  350 million contracts. Before any queue or selection effect, resting in these series is a break-even activity.
+- **Secondary cut, 1 to 5 cents, all series:** +1.16c (t 3.03) in discovery, +0.23c (t 0.38) in confirmation. The
+  positive reading on the first 20 series (+0.71c) did not hold on all 40.
+- **Secondary cut, print size, selected cells in confirmation:** -0.12c under 500 contracts, -0.47c at 500 or more.
+- One selected cell (`KXMLBINNINGTOTAL`, 65 to 84 cents) had no events in the confirmation period.
+- Leaving out the 11 capped markets (not pre-declared): +0.07c, t 0.05. Same verdict.
+
+**My check of the full result.** Separate code over `markets.jsonl` gives the same 37 cells, 1,397 events,
+27,838,015 contracts, -$84,743, -0.304c, t -0.21 and 22 positive cells. A fresh download of one market from the
+newly covered series (`KXNCAAWBGAME-26DEC02MIAFLA-MIA`, 1,567 trades) matches the stored contracts and resting-side
+result in all seven price bands.
+
+**Not a result, a lead (exploratory).** Five selected cells were positive in both periods with t above 4 in
+confirmation. Four are 1 to 5 cent cells with a few thousand dollars at stake across all resting orders and almost
+no long-shot wins in the sample, so their t-statistics say little. The fifth is `KXDOTA2MAP` at 16 to 35 cents
+(+16.6c then +16.8c). Looking at the esports map series across all bands, the side priced as the favourite was the
+better side to hold in most cells: in `KXCS2MAP`, takers paying 85 to 94 cents gained 8.5c and 8.1c a contract in
+the two periods (t about 7 both times). I picked this pattern out after seeing the data, and tape prices are
+weighted to the moments when better-informed traders chose to trade. It is tested on fresh events, at quoted prices
+rather than tape prices, as Test F in the pre-declaration.
+
+## Interim verdict on the first 20 series (superseded by the section above)
 
 **FAIL** against the pre-declared rule in [predeclared-2026-12-08-makers.md](predeclared-2026-12-08-makers.md).
 
@@ -219,7 +262,7 @@ node --import tsx scripts/maker-scale/score.ts C:\Users\Ryanp\Projects\research-
   events, 21,292,355 contracts, −$199,634, −0.938c, t −0.60; 11 of 21 cells positive. Identical to the report.
 - I re-downloaded the tape of a market of my choosing (`KXITFMATCH-26DEC02ORLROD-ROD`, 2,464 trades): contracts and
   resting-side result match the stored figures in all seven price bands.
-- **The verdict covers 20 of the 40 pre-declared series.** The 9,000-request cap was mine, and the sample needed
+- *(Superseded: the full 40-series result is at the top of this report.)* **The verdict covers 20 of the 40 pre-declared series.** The 9,000-request cap was mine, and the sample needed
   more. The fetch for ranks 20 to 40 was resumed on 2026-12-09 about 02:00 UTC with the same script and sample
   file; the test will be re-scored on all 40 when it finishes, and that is the verdict that counts. On the covered
   half the result is a clear fail, and nothing in it suggests the other half would reverse it.

@@ -326,11 +326,14 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   against a $20 bar, with $13.19 of it from one pair quoted at 1–3 cents. If a resting order is filled only up to
   the size of the print that traded through it, the figure is $9.75. A re-run on December 9–10 data with nothing
   changed is still to do. [`maker-taker.md`](maker-taker.md).
-- **Resting orders by price band at scale (Test S, by Gemini): fails on the half scored so far.** 21 series-band
-  cells looked profitable for resting orders in September and October (+9.0c a contract pooled); the same cells
-  lost 0.94c a contract in November (t -0.60). That is on 20 of the 40 pre-declared series, because the request
-  cap I set was too small; the rest is downloading and the test will be re-scored on all 40. I recomputed the
-  verdict with separate code and re-downloaded one tape; both match. [`maker-scale.md`](maker-scale.md).
+- **Resting orders by price band at scale (Test S, by Gemini): fails on all 40 series.** 37 series-band cells
+  looked profitable for resting orders in September and October (+8.5c a contract pooled, t 3.1); the same cells
+  lost 0.30c a contract in November (t -0.21; 1,397 events, 27.8 million contracts). Over the whole tape of 350
+  million contracts, resting orders came out $8,818 behind: break-even before queue position. The first run covered
+  20 series because my request cap was too small; the rest was downloaded with the same script and the unchanged
+  scorer re-run. I recomputed the verdict with separate code and re-downloaded a tape from each half; all match.
+  One exploratory pattern came out of it (favourites in live esports map markets) and is now Test F.
+  [`maker-scale.md`](maker-scale.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.
