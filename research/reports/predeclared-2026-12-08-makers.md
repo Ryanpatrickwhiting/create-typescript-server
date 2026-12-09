@@ -378,3 +378,80 @@ have won, the quotes that lost, or the requests declined, and requesters choose 
 means the sellers as a group kept a margin, not that a new seller would. Four 20-second windows a day is a thin
 slice of each day; days are the unit because combinations on one day share the same games. Nothing here is an
 instruction to trade.
+
+## Test C: collecting funding on Coinbase's US perpetual-style futures (declared 2026-12-09, before any return was computed)
+
+**Where it comes from.** Gemini's two surveys ([`markets-beyond-gemini.md`](markets-beyond-gemini.md),
+[`futures-angles-gemini.md`](futures-angles-gemini.md)). Coinbase Derivatives lists futures on bitcoin and ether
+that pay or charge "funding" every hour, set by how far the future trades above or below the coin. When the future
+trades above, the holder of a short position is paid. Someone who is short the future and holds the same amount
+of the coin has no exposure to the price and collects the funding. Coinbase does not publish past funding rates,
+but the rate can be rebuilt from public one-minute prices of the future and the coin.
+
+**What I have looked at before writing this.** Gemini's reports, including 25 hours of rebuilt funding for bitcoin
+ending 21:00 UTC December 9. My own rebuild of 30 hours for bitcoin, ether and solana ending at the same time
+(nine of those hours fall inside the test period): bitcoin ranged from −6% to +19% a year and averaged about 6%.
+Average daily volume by month, and the number of minutes with a trade on six sample days. No return of any
+holding rule has been computed by anyone.
+
+**Hypothesis.** A slow rule that is short the future and long the coin only while funding has been high earns at
+least 4 points a year more than the federal funds rate on all the cash it ties up, after costs.
+
+**Markets and period.** `BIP-20DEC30-CDE` against `BTC-USD` and `ETP-20DEC30-CDE` against `ETH-USD`, one-minute
+candles from Coinbase's public market endpoints. The test period is 2025-10-01 00:00 UTC to 2026-12-09 00:00 UTC:
+434 days, 62 whole weeks. It starts in October 2025 because the futures were thin before then. The seven days
+before it are used only to warm up the averages. Halves: the first 31 weeks (to 2026-05-06) and the last 31.
+
+**Rebuilt funding.** For each hour, the sixty minutes are grouped into twenty 3-minute buckets. In a bucket, the
+price of the future and of the coin is each the volume-weighted average of `(high + low + close) / 3` over the
+minutes that have a candle. The bucket's premium is `(future − coin) / coin / 24`, counted only if both have a
+candle. The hour's premium is the mean over its buckets; with fewer than five buckets the hour's funding repeats
+the previous hour's. Otherwise `funding = 0.75 × premium + 0.25 × previous funding`, starting from zero at the
+start of the warm-up. The short side receives `funding × quantity × coin price at the end of the hour` for every
+hour-end after its entry and up to its exit.
+
+**Rule (decides the test).** For each coin separately, once a day at 00:00 UTC: take the mean rebuilt funding of
+the last 168 hours and multiply by 8,760 to put it on a yearly basis. Compare it with the latest effective federal
+funds rate published by the New York Fed for an earlier date. If flat and the funding is at least the funds rate
+plus 6 points, enter. If in a position and the funding is below the funds rate plus 1 point, exit. Entry and exit
+are at the opening prices of the first minute at or after 00:01 UTC in which both the future and the coin have a
+candle; if there is none by 00:30 the action waits a day. Each entry is $10,000 of the coin and the same quantity
+of the future short. Anything open at the end of the period is closed there, with costs.
+
+**Costs.** 50 basis points of the position's value for each round trip, covering both legs: 0.18% a side for the
+coin at a low-fee US venue, 5 basis points a side for the future, and the spreads. These fee levels are
+assumptions, not rates read from an account. The result is also reported at 14 basis points (no fee on the coin)
+and at 110 basis points (Coinbase's retail rates for the coin).
+
+**Cash tied up.** For each dollar of position: one dollar for the coin, the exchange's overnight margin for the
+short future as read on December 9 (0.257 for bitcoin, 0.304 for ether), and a reserve of 0.25 for margin calls
+when the price rises. So $15,070 and $15,540 for the two $10,000 positions. If the future's hourly close rises
+25% above its entry price, the reserve is gone: the position is closed in the next minute, costs are charged, and
+it may be entered again the next day.
+
+**Statistic.** The unit is the week, 62 of them from October 1, 2025. A week's result is, summed over the two
+coins: funding received, plus the change in value of the pair of positions (marked at hourly closes), minus costs
+(half charged at entry, half at exit), minus the federal funds rate on the cash tied up for the time it was tied
+up. It is divided by $30,610, the cash for both positions, whether or not a position was open. The yearly figure
+is the weekly mean times 365.25 / 7; the t-statistic is from the 62 weekly figures.
+
+**Correction for the rebuild.** From tonight I record Coinbase's published funding rate every hour. Once at least
+72 hours exist, the mean gap between rebuilt and published funding, per coin, is subtracted from every hour of
+rebuilt funding and the test is scored again. The corrected figure decides. If the corrected and uncorrected
+results disagree on pass or fail, the verdict is **inconclusive**. Before 72 hours exist the uncorrected result is
+reported as provisional.
+
+**Pass rule.** Yearly net result at least +4.0 points over the funds rate on the cash tied up; t at least 2.0;
+above zero in each half; and at least three entries across the two coins. **Fail** otherwise.
+
+**Reported but not deciding.** (1) Always in: enter on October 1, 2025 and hold to the end. (2) Gemini's faster
+rule: checked hourly, enter when the last 24 hours of funding are at least the funds rate plus 6 points, exit after
+12 consecutive hours below the funds rate plus 1 point. (3) Each coin alone. (4) Mean rebuilt funding by calendar
+month. (5) Share of time in a position, number of round trips, forced closes, the largest price rise while short,
+and the worst week.
+
+**Limits known in advance.** The funding is rebuilt, not published, and the exchange's reference price blends
+several venues while the rebuild uses Coinbase's own; a gap of one basis point between them is worth about 3.7
+points a year, which is why the correction exists. Margin rates and fees are fixed at today's levels. A pass would
+describe a carry with margin-call risk in a period that included a strong market, not an arbitrage, and says
+nothing certain about the next year. Nothing here is an instruction to trade.

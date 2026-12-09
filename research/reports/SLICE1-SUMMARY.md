@@ -360,6 +360,13 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   a quarter of a cent. Play-money forecasts as a signal on thin Kalshi contracts is testable and unlikely. Pick'em
   apps, on-chain books, PredictIt, the Iowa markets, horse-racing pools and collectibles are blocked, closed to US
   persons, capped or fee-bound. [`markets-beyond-gemini.md`](markets-beyond-gemini.md).
+- **Traditional futures and the border with event markets (study by Gemini, Dec 9).** For a small account the
+  textbook futures trades are either closed (micro against full-size, futures against funds: no gap at retail
+  fees) or are risk premia with large drawdowns (calendar spreads, short volatility). The bitcoin basis on CME
+  was worth about 2.75% a year after costs on the cash tied up, below Treasury bills. CME's own event contracts
+  have no public prices; ForecastEx publishes trades but no order book. The one thing testable now is the
+  funding on Coinbase's perpetual-style futures, whose history can be rebuilt from public minute prices: declared
+  as Test C, not yet scored. [`futures-angles-gemini.md`](futures-angles-gemini.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.
