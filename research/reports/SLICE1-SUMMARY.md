@@ -339,6 +339,13 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   665 entries, 87.1% wins at a mean price of 90.3c, -3.83c a contract after fees (t -3.10), negative in both
   series; -1.45c even with no delay. My own implementation, written before the result, gives the same figures,
   and two re-downloaded markets match. [`esports-favourites.md`](esports-favourites.md).
+- **Selling Kalshi's combination (parlay) markets (Test P, by Codex): fails.** Any member may answer requests for
+  a price on these markets, and the product is very large, so the question was whether buyers overpay as they do
+  at sportsbooks. On four random 20-second slices of tape a day for 57 days (163,749 trades, $5.43 million of
+  premium), buyers were paid back $5.49 million: sellers lost 1.3% of premium before fees and 5.5% after the
+  taker fee (t -1.62), with both halves negative. My own scorer gives the same figures, and a re-downloaded
+  window and eight market records match. [`parlay-feasibility.md`](parlay-feasibility.md),
+  [`parlay-margin.md`](parlay-margin.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.
