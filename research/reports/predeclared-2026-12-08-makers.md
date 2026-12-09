@@ -326,3 +326,55 @@ start.
 **Limits known in advance.** Price history has no sizes, so a pass says nothing about how many contracts were
 available; that would need recorded books. A pass on November events is a reason for a forward test, not a
 result. Nothing here is an instruction to trade.
+
+## Test P: is there a margin in being short Kalshi's combination (parlay) markets? (declared 2026-12-09)
+
+**Where it comes from.** Sportsbooks keep a large margin on parlays. Kalshi's combination markets (tickers starting
+`KXMVE`) are priced by members answering requests for a price, and Codex's feasibility study
+([`parlay-feasibility.md`](parlay-feasibility.md)) found that rule 5.3(b) lets any member answer, that the public
+tape carries these trades, and that the product is very large. The study was barred from looking at any outcome
+and reports none.
+
+**What I have looked at before writing this.** Codex's feasibility report and its request ledger: counts of trades,
+contracts and premium on three dates, four market records with their settlement values removed, fee types, rule
+text. No settlement of any combination, and no trade joined to a result.
+
+**Hypothesis.** The buyer of a combination overpays: summed over traded contracts, the yes price paid exceeds what
+the combination pays out, by more than the fee a seller would pay.
+
+**Sample of trades.** Every UTC day from 2026-10-10 to 2026-12-05 (57 days; all after the archive boundary of
+October 9). Each day is cut into four six-hour blocks; in each block the 1,080 non-overlapping 20-second windows
+are ranked by SHA-256 with the fixed seed `test-p-v1` and the first is taken, so four windows a day. For each
+window the public tape is read to the end of its cursor and every `KXMVE` trade inside it is kept. The window
+list is written to disk before any request.
+
+**Markets.** For each distinct ticker, the market record. A trade is **in scope** if the market's scheduled
+expiration (`expected_expiration_time`; if absent, the latest scheduled time the record gives) is before
+2026-12-07 00:00 UTC. This rule is needed because a combination settles early as soon as one leg loses, so
+long-dated combinations that are already settled are all losers. An in-scope trade is **scored** if its market is
+finalized, using the yes settlement value in dollars (which may be between 0 and 1). In-scope trades that are not
+finalized are counted with their premium; if they are more than 2% of in-scope premium the test is
+**inconclusive**, not passed.
+
+**Result per contract, for the seller of yes.** `yes price − settlement value − fee`, with the fee at the dearer
+taker rate, `0.07 × p × (1 − p)`, unrounded. Premium is `contracts × yes price`. The margin on premium is the sum of
+results over the sum of premium.
+
+**Statistic.** The unit is the UTC day. Pooled margin = total result ÷ total premium, with a t-statistic from the
+day totals (ratio estimate, days as clusters).
+
+**Pass rule.** At least 45 days with scored trades; pooled net margin at least 2% of premium; t at least 2.5;
+net result above zero on at least 60% of days; and net margin above zero in each half (October 10 to November 6,
+November 7 to December 5). **Fail** otherwise.
+
+**Reported but not deciding.** (1) At the lower maker fee, `0.035 × p × (1 − p)`, and before fees. (2) By the side
+the tape marks as resting and as taking. (3) By collection, by number of legs, and standard against
+miss-tolerant combinations. (4) By yes price: under 2c, 2 to 5c, 5 to 15c, 15 to 50c, above 50c. (5) Saturdays
+and Sundays against other days. (6) The single largest day and single largest market, and the result without
+them.
+
+**Limits known in advance.** The tape shows trades that happened. It does not show the requests a newcomer would
+have won, the quotes that lost, or the requests declined, and requesters choose the legs and the moment. A pass
+means the sellers as a group kept a margin, not that a new seller would. Four 20-second windows a day is a thin
+slice of each day; days are the unit because combinations on one day share the same games. Nothing here is an
+instruction to trade.
