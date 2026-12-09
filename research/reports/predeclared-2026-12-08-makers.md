@@ -501,3 +501,44 @@ to last boundary.
 
 **Limits known in advance.** One 14-week period in which the price of bitcoin fell, so the short side was never
 squeezed. The exchange can change the fixed rate. Nothing here is an instruction to trade.
+
+## Test N (pilot): do Kalshi and Novig ever cross on the same game? (declared 2026-12-09 about 22:45 UTC, before any book was recorded)
+
+**Where it comes from.** Gemini's survey ([`markets-beyond-gemini.md`](markets-beyond-gemini.md)) found that
+Novig, a US sports exchange, publishes its order books without a key, cached for five seconds. No cross-venue
+test in this project has used it. A historical test is not possible (settled results need a key), so this is a
+forward recording of one evening.
+
+**What I have looked at before writing this.** The survey's probe of eight games before they started (the two
+venues' midpoints agreed to a quarter of a cent, no cross), Novig's fee page, and one page of its market list.
+No in-game book on either venue.
+
+**Markets.** Game-winner markets with exactly two outcomes that are open on both venues for games starting
+between 2026-12-09 23:00 UTC and 2026-12-10 04:00 UTC in the NBA, the NHL and men's college basketball, plus any
+other league where the pairing is certain. Pairs are made from the teams and the start time and written to disk
+before any book is read. A pair is dropped if the two venues' rules on overtime or the winner differ.
+
+**Recording.** For at most three hours, sweep the paired markets on both venues in turn, one request at a time,
+at least 1.2 seconds apart on each host, keeping every level of depth returned, the market's status (before the
+game or live) and Novig's sequence number.
+
+**A lock.** Buying one team on one venue and the other team on the other for less than $1.00 a pair after both
+venues' taker fees: Kalshi's `0.07 × p × (1 − p)` rounded up to the cent on the order, Novig's `0.03` before the
+game or `0.06` live as the market's own fee field says. Size is the largest for which the next contract still
+adds profit, walking both books. When a sweep shows a lock, both books are read again between 6 and 20 seconds
+later; **only the prices and sizes at that second reading count**, and Novig's sequence number must have changed
+or its book must be unchanged at a fresh read.
+
+**Reading the result.** The unit is the game. This is one evening, so it cannot pass anything; it decides
+whether a longer recording is worth asking for. **Signal** if at least three games each show a confirmed lock
+worth $5 or more, or any game shows one worth $20 or more (the project's alert level; these settle within a
+day, so the yearly-rate condition is met). **No signal** otherwise.
+
+**Reported but not deciding.** Per game, the smallest cost of a pair before and after fees; the share of sweeps
+with a cross before fees; before the game against live; locks seen once and gone at the second reading; how often
+Novig's book was stale; depth at the best prices.
+
+**Limits known in advance.** A book cached for five seconds cannot prove an order would have filled, and the
+people quoting both venues read them faster. Novig settles a cancelled game at fair value while Kalshi has its
+own rule, so a "lock" is not free of risk if a game is called off. One evening. Nothing here is an instruction
+to trade.
