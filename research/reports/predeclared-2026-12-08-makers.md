@@ -241,3 +241,35 @@ scored; the pipeline check printed coverage counts only.
   The implied figure at the start of each day is reported beside what was realized.
 - Not modelled, and stated with any result: other participants reacting to the newcomer's orders, changes Kalshi
   makes to pools or eligibility, and the program's scheduled end on January 1, 2027.
+
+## Test G: Gemini Predictions' liquidity rewards, measured forward (added 2026-12-09 about 02:20 UTC, before any book was recorded)
+
+Gemini's survey ([`maker-incentives-survey.md`](maker-incentives-survey.md)) found that Gemini Predictions pays
+daily pools to two-sided resting quotes under a filed rule (CFTC filing of 2026-10-26, in force 2026-11-10 to
+2027-10-31), publishes each event's pool and its number of qualifying makers, and publishes order books and a
+trade tape that gives the taker side. That is enough to follow a hypothetical newcomer as in Test L3.
+
+- **Scoring of rewards:** exactly as the filing and Gemini's public documentation state (one snapshot a minute;
+  only two-sided quotes of at least the minimum size with the maker's own spread within the maximum; score
+  `size / max(|price − midpoint|, floor)^exponent`; each minute's share of the event's daily pool split by score;
+  nothing below the daily minimum payout). Parameters are read from the public configuration endpoint. Where the
+  rule is silent or the book cannot show something (which resting orders belong to qualifying two-sided makers),
+  the reading that pays the newcomer less is used: every displayed order within the maximum spread counts as a
+  competitor.
+- **Sample:** every contract of every event the public rewards endpoint lists with a pool, in order of pool size
+  (largest first, then ticker), as many as one sweep a minute allows at one request per 1.2 seconds; the list is
+  refreshed every five minutes. Books once a minute; gaps over three minutes are gaps.
+- **The newcomer:** the minimum size (100 contracts) on each side, joining the best bid and the best offer as
+  they stand at each snapshot, without improving them, and only when that makes a spread within the maximum. Held
+  to the next snapshot, then re-placed. A side is not quoted while net inventory in that contract is 300 or more
+  against it; with one side missing the snapshot scores nothing.
+- **Fills:** from the public tape inside the interval; at the order's price behind the size displayed when it
+  joined; a trade through the price fills it only up to the size of that print.
+- **Result:** fills marked at settlement, or at the last recorded midpoint if unsettled when scored; fees and the
+  maker rebate as in Gemini's published schedule, reported with and without the rebate; plus the reward.
+- **Unit:** one series on one UTC day.
+- **Pass (without the rebate):** at least 5 days recorded, at least 30 series-days, total above zero, mean per
+  series-day above zero with t ≥ 2.5, positive on at least two thirds of days, no single series more than half of
+  the total, and at least 0.1% a day on average collateral. **Fail** otherwise.
+- **Pre-declared cuts:** by series; by event length (an hour or less; longer); by the published number of
+  qualifying makers at the start of the interval (0 to 1; 2 to 4; 5 or more).
