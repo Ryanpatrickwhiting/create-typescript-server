@@ -346,6 +346,12 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   taker fee (t -1.62), with both halves negative. My own scorer gives the same figures, and a re-downloaded
   window and eight market records match. [`parlay-feasibility.md`](parlay-feasibility.md),
   [`parlay-margin.md`](parlay-margin.md).
+- **Contracts that settle on commodity, FX and rate prices against their underlying (Dec 9): cannot be tested
+  from public data.** Kalshi's 15-minute, hourly and daily gold, oil, gas, metals, EUR/USD and 10-year-yield
+  contracts settle on a Pyth index feed, not on a futures price, and that feed's prices need authorization (HTTP
+  401 on both public hosts). The members quoting these markets see it several times a second; they trade over
+  100,000 contracts per 15-minute window at a one-cent spread. Codex's wider study of futures-linked angles
+  stopped at its usage limit; the rest is still to do. [`futures-angles.md`](futures-angles.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.

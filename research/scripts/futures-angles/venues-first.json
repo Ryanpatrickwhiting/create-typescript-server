@@ -1,0 +1,10 @@
+{
+  "cme-pred": "https://www.cmegroup.com/markets/prediction-markets",
+  "cme-event": "https://www.cmegroup.com/markets/event-contracts.html",
+  "fex-summary": "https://www.forecastex.com/api/download?type=summary&date=20261208",
+  "fex-tape": "https://www.forecastex.com/api/download?type=pairs&date=20261208",
+  "fex-reg": "https://forecastex-public-data.s3.amazonaws.com/?list-type=2&prefix=regulatory/&max-keys=1000",
+  "fex-data": "https://www.forecastex.com/data",
+  "ib-fee": "https://www.interactivebrokers.com/en/pricing/commissions-prediction-markets.php",
+  "fex-mkts": "https://www.forecastex.com/markets"
+}
