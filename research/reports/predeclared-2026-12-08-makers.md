@@ -502,7 +502,7 @@ to last boundary.
 **Limits known in advance.** One 14-week period in which the price of bitcoin fell, so the short side was never
 squeezed. The exchange can change the fixed rate. Nothing here is an instruction to trade.
 
-## Test N (pilot): do Kalshi and Novig ever cross on the same game? (declared 2026-12-09 about 22:45 UTC, before any book was recorded)
+## Test N (pilot): do Kalshi and Novig ever cross on the same game? (declared 2026-12-09, committed 22:40 UTC, before any book was recorded)
 
 **Where it comes from.** Gemini's survey ([`markets-beyond-gemini.md`](markets-beyond-gemini.md)) found that
 Novig, a US sports exchange, publishes its order books without a key, cached for five seconds. No cross-venue
