@@ -646,3 +646,59 @@ the Kalshi mark and the coin, and between the Kalshi mark and Bitnomial's index,
 The 7% is a promotion with a stated end and a capacity that today's open interest could already exceed. Marks at
 funding times are not prices at which the position could have been opened. A position on two venues can be
 liquidated on one while it gains on the other. Nothing here is an instruction to trade.
+
+## Test K3: short Kalshi's gold perpetual against a gold future (declared 2026-12-10, after Test K's first look at funding, before any gold hedge price was read)
+
+**Where it comes from.** Test K's look across all of Kalshi's perpetuals
+([`kalshi-perps-carry.md`](kalshi-perps-carry.md)) showed that longs in the gold perpetual paid shorts 9.84% a
+year over 91 days (September 11 to December 10, 2026), and silver's paid 7.83%. Gold's index is the spot price.
+Holding gold through a futures contract costs about the interest rate, near 4% a year. Gold and silver both
+qualify for Kalshi's 7% on the funds behind a position.
+
+**Who would pay.** Kalshi's gold longs, who are paying more than twice the futures market's cost of holding
+gold, and Kalshi's promotion budget. **Prize, before looking:** if the gap holds, roughly 9 points a year over
+the funds rate on the cash tied up, about $2,250 a year on $25,000. Gold's open interest is $14.2 million.
+
+**What I have seen.** The mean funding rate, the share of zero periods and the row count for every Kalshi
+perpetual, including gold and silver, through December 10. **I have not looked at** any gold or silver futures
+price, or at Kalshi's gold or silver marks. Because the funding mean is already known, the period through
+December 10 cannot decide anything. It is scored once, as a look, and labelled exploratory.
+
+**Deciding test, forward.** One position of $10,000: short `KXGOLDPERP`, long the April 2027 gold future
+(Yahoo symbol `GCJ27.CMX`; CME's micro and one-ounce contracts trade at the same price). Entered at Kalshi's
+funding time on **Tuesday, December 15, 2026**, held for ten weeks to the funding time on **Tuesday, February
+23, 2027**, quantities fixed at entry. Tuesdays are used because no exchange holiday falls on one in the window.
+
+- **Funding:** Kalshi's published rate each day, on quantity times the mark in the same row. Positive is
+  received.
+- **Price result:** marked each Tuesday. The future's gain since the previous Tuesday less the perpetual's
+  loss, with the future's price taken from Yahoo's public hourly bars: the open of the bar that starts at the
+  funding time, or failing that the close of the nearest bar within two hours. If more than one of the eleven
+  Tuesdays has no such bar, the test is **not scorable as declared**. It is not repaired afterwards.
+- **Cash tied up per dollar of position:** 0.667 at Kalshi and 0.20 at the futures broker (about 8% margin and
+  a 12% reserve) = 0.867.
+- **Interest:** 7% a year on the Kalshi funds, today's published rate. Also reported at 5.25% and 3.50%. The
+  broker cash is credited nothing.
+- **Costs, assumptions:** Kalshi 15 basis points a side (12 fee, 3 spread). The future 4 basis points a side.
+  One round trip is 38 basis points, half charged in the first week and half in the last. Also reported with
+  no costs and double costs.
+- **Forced close:** if Kalshi's mark at a funding time is more than 30% above entry, the position is closed
+  there, a second round trip is charged, and it is entered again at the next funding time.
+- **Statistic:** the ten weekly results (funding, price result, interest, less costs, less the federal funds
+  rate on the cash tied up), divided by the cash tied up. Yearly figure is the weekly mean times 365.25 / 7.
+
+**Pass rule.** Gold: at least +4.0 points a year over the funds rate on the cash tied up, t at least 2.0, and
+above zero in each half. A pass is "adds up on published numbers at today's interest terms, not shown to be
+executable". **Fail** otherwise. Silver (`KXSILVERPERP` against the March 2027 future `SIH27.CMX`, the same
+rules) is reported beside it. If gold passes and silver does not, the result is reported as gold only.
+
+**Exploratory look, not deciding.** The same scoring from Tuesday, September 15 to Tuesday, December 8, 2026
+(twelve weeks), with the February 2027 gold future (`GCG27.CMX`) and March 2027 silver. Also reported: the
+same position hedged with a gold fund (`GLD`) instead of a future, where the cash tied up is 1.667 per dollar
+and the fund's fee is charged; and the largest gap between Kalshi's mark and the future at a weekly mark.
+
+**Limits known in advance.** Ten weekly figures is a small sample. Contract sizes are ignored: the micro gold
+contract is larger than a $10,000 position, the one-ounce contract is not. Yahoo's bars are delayed public
+data, not a price at which the future could have been bought. The 7% is a promotion with a cap and an end.
+Whether Kalshi's order book would take a short of any size at the mark is not tested. Nothing here is an
+instruction to trade.

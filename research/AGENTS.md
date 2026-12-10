@@ -129,6 +129,10 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
   loads candles only through December 9, so the window it uses for the correction has to be extended
   without moving the frozen 62-week backtest window.
 - **Test M re-run** on December 9 to 10 data with nothing changed.
+- **Test K3** (gold perpetual carry, forward): score after February 23, 2027 with
+  `scripts/kalshi-perps/` as declared. Do not change the contract, dates or costs.
+- **Kalshi perpetuals** have a public, unauthenticated API (`/trade-api/v2/margin/...`): markets, funding
+  history, order books, candles. See `reports/kalshi-perps-carry.md`.
 - **Not started:** fair value from option-implied volatility on Kalshi's daily price ladders; the
   PAU/US5/TEK carry; whether Bitnomial takes the coin as margin; a Polymarket US incentive test;
   one forecasting niche in depth; reading resolution rules for mispriced wording.

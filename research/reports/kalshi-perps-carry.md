@@ -1,0 +1,115 @@
+# Test K: hedged positions in Kalshi's perpetual futures, with the interest Kalshi pays on the funds behind them
+
+**Result: both declared structures fail.** Short bitcoin on Kalshi against the coin cleared the bar
+(+4.55 points a year over the funds rate, t 3.53), but the same position in ether lost 2.86 points a
+year, and the rule required both coins. Long Kalshi against short Bitnomial failed for both coins.
+Nothing here is above the alert thresholds, and nothing here is an instruction to trade.
+
+Rules: [`predeclared-2026-12-08-makers.md`](predeclared-2026-12-08-makers.md), "Test K", committed
+(98909ee) before any Kalshi funding rate or mark price was read. Code:
+[`scripts/kalshi-perps/`](../scripts/kalshi-perps/) (`probe.mjs`, `fetch.mjs`, `score.mjs`). Data:
+`research-ideas-data\kalshi-perps\`, fetched 2026-12-10 about 16:37 UTC from public endpoints, no key.
+
+## What Kalshi's perpetuals are
+
+Kalshi lists 150 perpetual futures (108 on stocks, 19 crypto, 6 metals, 6 currencies, 6 energy, 5
+indices). On December 10 they showed $122 million of open interest and $3.1 billion traded in 24 hours.
+Bitcoin had $26.6 million of open interest, gold $14.2 million.
+
+- **Funding** is paid every 8 hours on crypto and once a day on the rest. A positive rate is paid by
+  longs to shorts. The rate is the average premium of the future over its index for the period, set to
+  zero when it is under 0.01% in absolute value and capped at 2%.
+- **Interest**: cash in the perpetuals account earns 3.50% a year. Funds behind open positions earn 7%
+  when the account holds a position in bitcoin, ether, solana, HYPE, gold, silver, US Large Cap or Tech
+  100, as long as open interest is at least 1.5 times those funds. The 7% covers $100 million of funds
+  across all users and ends once $7 million has been paid.
+- **Fees** are a percentage of the position's full value, on opening and on closing. The tiers are only
+  readable with an account. The documentation's example is 12 basis points for a taker, which is what
+  the test assumes.
+
+## K1: short Kalshi's future, hold the coin
+
+$10,000 a position, June 3 to December 9, 2026 (27 weeks, 570 funding periods). Cash tied up: $10,000
+for the coin and $6,667 at Kalshi.
+
+| | Bitcoin | Ether |
+|---|---|---|
+| Funding received | $542.80 | −$32.90 |
+| Price result (coin against future) | −$3.80 | −$0.87 |
+| Kalshi interest at 7% on $6,667 | $241.11 | $240.68 |
+| Funds rate on $16,667 | −$321.97 | −$321.97 |
+| Costs (66 basis points a round trip) | −$66 | −$132 (one forced close) |
+| **Total** | **$392** | **−$247** |
+| A year, on the cash tied up | **+4.55 points** | **−2.86 points** |
+| t (weekly) | 3.53 | −2.11 |
+| First half / second half | +2.80 / +6.17 | −2.52 / −3.18 |
+| Meets the bar (+4.0, t 2.0, both halves) | yes | no |
+
+The coin and the future stayed within 0.33% of each other, so the hedge held. The difference between
+the coins is the funding itself:
+
+| Kalshi funding, 570 periods | Bitcoin | Ether |
+|---|---|---|
+| Periods at zero | 282 | 419 |
+| Positive (longs pay) | 284 | 67 |
+| Negative (shorts pay) | 4 | 84 |
+| Mean, a year | 9.19% | −1.04% |
+
+Bitcoin's result also depends on the promotion. At 5.25% interest it is +3.85 points, at 3.50% it is
++3.15, and with no interest +1.75, all under the bar. With double costs it is +3.78. Entering only when
+the last week's funding was high (the Test C rule) earned nothing (+0.03).
+
+## K2: long Kalshi's future, short Bitnomial's
+
+September 5 to December 5, 2026 (13 weeks). Cash tied up: $6,667 at Kalshi and $5,000 at Bitnomial.
+
+| | Bitcoin | Ether |
+|---|---|---|
+| Bitnomial funding received (0.01% in all periods) | $259.16 | $253.47 |
+| Kalshi funding paid | −$281.22 | −$24.43 |
+| Price result | −$290.88 | −$81.83 |
+| A year, on the cash tied up | −12.26 points | +3.57 points |
+| t (weekly) | −1.05 | 0.23 |
+
+Both fail. For bitcoin the funding legs alone are negative: Kalshi's longs paid more than Bitnomial's
+fixed rate. For ether the funding legs were favourable (+$229 over 13 weeks), but the price result
+swamps them. That price result is mostly a measurement problem that the declared rule did not avoid:
+the two venues publish their marks four hours apart, so the weekly figures carry the coin's move over
+those hours. The test cannot say whether ether's version works; it can say bitcoin's does not.
+
+## Check
+
+A separate Python script ([`scripts/checks/testk-handcheck.py`](../scripts/checks/testk-handcheck.py))
+adds up each leg over the whole period without weekly buckets. It reproduces every dollar figure in
+both tables and the yearly figures for K1 (+4.55 and −2.86). It does not recompute the t-statistics.
+The check found one error in my first run of the scorer: a forced close was charged two and a half
+round trips instead of two. Ether's K1 moved from −3.24 to −2.86 points. No verdict changed.
+
+## Funding across all of Kalshi's perpetuals (not part of the rule; a first look)
+
+Markets with at least 30 funding periods:
+
+| Class | Markets | Median funding, a year | Range | Periods at zero |
+|---|---|---|---|---|
+| Metals | 6 | 7.83% | 3.55% to 9.84% | 25% |
+| Energy | 1 | 7.43% | | 32% |
+| Indices | 2 | 3.35% | 2.47% to 3.35% | 35% |
+| Stocks | 58 | 0.24% | −3.60% to 5.93% | 74% |
+| Crypto | 19 | −0.63% | −10.39% to 20.86% | 70% |
+
+Gold stands out: 9.84% a year paid by longs to shorts over 91 days (September 11 to December 10), on
+the second-largest open interest ($14.2 million), and gold is one of the markets that earns the 7%.
+Its index is the spot price, and holding gold through a futures contract costs roughly the interest
+rate, about 4% a year. So a short on Kalshi against a long gold future would have collected roughly 6
+points of funding over its hedge cost, plus the interest, on well under the full position in cash.
+That is arithmetic from a mean I have now seen, not a test. It is declared as Test K3 and decided on
+data from December 11 onward.
+
+## Limits
+
+- The 7% is today's rate applied to the past. I could not establish when it began. Total open interest
+  ($122 million) is already near the program's $100 million of covered funds, so it may be scaled down.
+- Kalshi's fee tier, the order-book depth and the terms for moving cash between the two accounts are
+  not known without an account.
+- Marks at funding times are not prices at which a position could have been opened.
+- Six months for K1 and three for K2, in which bitcoin both rose and fell by a quarter within a week.
