@@ -141,11 +141,42 @@ I checked the gold column by hand with separate code (same funding, price result
   Roughly the funds rate on the cash tied up, or less.
 - **Other metals and oil** pay shorts 7% to 9% but carry under $1.1 million of open interest each.
 
+## What the execution study adds (Gemini, checked by me)
+
+[`kalshi-perps-execution-gemini.md`](kalshi-perps-execution-gemini.md) looked at whether the gold trade
+could be put on by one retail person. It scored nothing. What it found, and what I confirmed:
+
+- **Depth is not the constraint.** In 31 order-book samples over half an hour on December 10 (midday
+  New York), the gold perpetual's median spread was 1.34 basis points with $377,000 bid within 5 basis
+  points. A $10,000 sale would have filled 0.94 basis points from the mid and a $100,000 sale 1.67, in
+  every sample. My own script ([`scripts/checks/perps-exec-check.py`](../scripts/checks/perps-exec-check.py))
+  reproduces these from the raw samples to the digit. Nights and weekends were not sampled.
+- **Fees are probably far lower than I assumed.** Kalshi Prime's fee disclosure (October 28, 2026) sets
+  the entry tier at 12 basis points for a taker, and charges metals perpetuals 6% of that: 0.72 basis
+  points. I read that sentence in the document's text. Whether the exchange adds a fee on top could not
+  be read, because Kalshi's fee-schedule page refuses automated requests. Test K3's declared cost (38
+  basis points a round trip) stays as declared; the "no costs" row is the closer guide if 0.72 is all.
+- **The futures leg exists at this size.** CME's one-ounce gold future is about $3,800 a contract, so
+  three contracts hedge about $11,400. The April 2027 contract trades until March 29, 2027, which covers
+  the test window; the February contract does not. Brokers' published all-in fees come to 3.5 to 5.8
+  basis points a round trip. None of the three brokers checked pays interest on futures margin, as the
+  test assumed.
+- **The 7% program's terms** (Kalshi Prime's program document): it began **October 15, 2026**, so
+  applying 7% to funding before that date, as Test K did by declaration, is hypothetical. It ends on the
+  earliest of August 28, 2027, $7 million of payments, or one week's notice from Kalshi. It pays on the
+  smaller of open interest divided by 1.5 and the cash posted as margin on open positions, which is how
+  the tests sized it. Long and short positions in the same perpetual are netted. A position hedged on
+  another exchange is not addressed; there is a general clause against conduct "inconsistent with the
+  purpose of the Program", whose stated purpose is promoting open interest. Sixteen single-stock
+  perpetuals are also eligible.
+- **Gold's funding has its own zero band**: 0.002% a period, not the 0.01% quoted for crypto.
+
 ## Limits
 
-- The 7% is today's rate applied to the past. I could not establish when it began. Total open interest
-  ($122 million) is already near the program's $100 million of covered funds, so it may be scaled down.
-- Kalshi's fee tier, the order-book depth and the terms for moving cash between the two accounts are
-  not known without an account.
+- The 7% is a promotion. It did not exist before October 15, 2026, can end on a week's notice, and is
+  capped at $100 million of eligible positions (about $150 million of open interest; all perpetuals
+  together showed $122 million on December 10).
+- Whether Kalshi's exchange charges a fee on top of the 0.72 basis points is not known without an
+  account. The tests assumed 12 basis points a side.
 - Marks at funding times are not prices at which a position could have been opened.
 - Six months for K1 and three for K2, in which bitcoin both rose and fell by a quarter within a week.
