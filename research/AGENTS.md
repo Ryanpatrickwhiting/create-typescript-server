@@ -1,0 +1,137 @@
+# Prediction-market research: start here
+
+This file is the entry point for any coding agent (Codex, Gemini, Claude) working in `research/`.
+It says what the project is, the rules that bind every agent, and where every result, script and
+data file lives. The list of every test run so far, with its verdict, is
+[`reports/TEST-LEDGER.md`](reports/TEST-LEDGER.md). Read that before proposing a test.
+
+## What this is
+
+Read-only research into arbitrage and other inefficiencies between Kalshi, Polymarket (the
+international exchange and the separate US exchange, "Polymarket US"), other event and futures
+venues, and lead-lag against traditional markets. The owner wants to know whether anything here
+could make money for a small account, and wants negative results reported plainly.
+
+Status on 2026-12-10: **nothing has passed a pre-declared test.** Four forward tests of venue
+reward programs are still recording (see "Open items").
+
+## Rules for every agent
+
+1. Read-only. Never place orders, never authenticate to a trading API, never move money, never
+   create accounts or accept terms. Public unauthenticated endpoints only, with the user-agent
+   `research-readonly/1.0`. Do not read key files anywhere on the machine.
+2. Never fabricate or simulate data. If a source fails, say so and skip it.
+3. No secrets in files or commits. The GitHub repository is public.
+4. Work on branch `claude/kalshi-arbitrage-prediction-8tdl52`. No pull request unless the owner asks.
+   A subagent does not run git commands that change state (no add, commit, checkout, stash, reset);
+   the main agent commits.
+5. Only the collector writes `data/research.db`. Everything else opens it read-only, or works on a
+   copy (`VACUUM INTO` a second file and point `RESEARCH_DB` at it). `scripts/confirm-gaps.ts --fetch`
+   and `npm run arb -- --db` write to the database they are given: give them a copy.
+6. A subagent's result is a claim to check. Before relying on one, the main agent reads the diff,
+   runs `npm run typecheck` and `npm test`, and re-computes the headline numbers with separate code.
+7. Alert thresholds: net at least $20 and at least 15% annualized. They trigger a report to the
+   owner. Nothing is ever traded.
+8. Do not stop or disturb the scheduled recorders, or processes belonging to other projects on
+   this machine. Keep at least 10 GB free on C:.
+
+## How a test is run
+
+1. **Say who pays, and how much.** State who would be on the other side of the profit and the most
+   the idea could plausibly earn a month for a small account. If that is trivial, stop.
+2. **Pre-declare.** Write the hypothesis, data, sample, scoring rule, fees and pass bar into
+   [`reports/predeclared-2026-12-08-makers.md`](reports/predeclared-2026-12-08-makers.md) (new tests
+   are appended as new sections) and commit it **before** pulling outcome data.
+3. **Fetch and score** with scripts under `scripts/<test>/` and pure, tested functions under
+   `src/<test>/`. Raw downloads go outside the repo (see "Data").
+4. **Check independently.** The main agent writes its own scorer before reading the agent's result.
+5. **Report** in `reports/<test>.md`, add a bullet to `reports/SLICE1-SUMMARY.md` and a row to
+   `reports/TEST-LEDGER.md`. Anything noticed after the data was seen is labelled exploratory and
+   tested on data pulled later.
+
+Fees used throughout: Kalshi taker `0.07·p·(1−p)` per contract, rounded up to the cent per order;
+the others are in `src/venues/fees.ts` and in each test's declaration.
+
+## Commands (run from `research/`)
+
+```bash
+npm ci
+npm run typecheck          # tsc --noEmit over src/**; scripts/ are not typechecked
+npm test                   # node:test over src/**/*.test.ts; 271 tests pass at commit 90f26d5
+node --import tsx --test src/<dir>/*.test.ts     # one area
+npm run arb -- --live      # one live pass over the pair catalog
+RESEARCH_DB=<copy> npm run arb -- --db --skew 5000   # replay stored books (writes arb_observations in that file)
+npm run watch              # alert-only watcher
+```
+
+Node 24, TypeScript run through `tsx`, SQLite through `node:sqlite`. Imports end in `.js`.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `reports/TEST-LEDGER.md` | every test, its verdict, its report, code and data |
+| `reports/SLICE1-SUMMARY.md` | the running write-up, in date order |
+| `reports/predeclared-2026-12-08-makers.md` | rules of every pre-declared test, committed before its data |
+| `reports/*.md` | one report per study; agents' own reports end in `-codex.md` or `-gemini.md` |
+| `src/collector.ts`, `src/venues/`, `src/pairs/` | the order-book collector, venue clients and fees, the audited pair catalog |
+| `src/arb/` | fee-aware depth-walking engine, scan, watcher, dominance and convergence evaluators |
+| `src/<test>/` | pure functions and unit tests for each test |
+| `scripts/<test>/` | fetchers, recorders and scorers for each test |
+| `scripts/checks/` | the main agent's independent check scripts, as run (see its README) |
+| `agent-briefs/` | the briefs and prompts given to Codex and Gemini for each delegated task |
+| `HANDOFF.md` | the move from the cloud session to this PC on 2026-12-03 (historical) |
+
+## Data (on this PC; none of it is in git)
+
+| Path | What |
+|---|---|
+| `research/data/research.db` | collector database: order books every 20 s for the pair catalog (Kalshi, both Polymarkets), trades, bars. Grows about 1.5 GB a day |
+| `research/data/lip-books/` | forward recording for Tests L3, L3x, L5 (Kalshi reward markets). **Not to be read before scoring** |
+| `research/data/longshot-books/`, `data/hour-end/` | recordings for the long-shot resting-order and hour-end hedge studies |
+| `research/data/presignal/` | executive-order and discharge-petition pre-signal recordings |
+| `research/data/universe/`, `universe-pm/`, `crypto-cross/`, `crypto-fresh/`, `pmus-tape/`, `kalshi-15m/` | downloads behind the structural scan |
+| `C:\Users\Ryanp\Projects\research-ideas-data\<test>\` | raw downloads and score files for each test; the folder name for each test is in the ledger. About 1.8 GB in total |
+| `C:\Users\Ryanp\Projects\research-ideas-data\gemini-rewards\test-g\` | forward recording for Test G. **Not to be read before scoring** |
+| `.holding/` at the repo root | untracked scratch: agents' raw output (`codex-*.out`, `gemini-*.out`), progress logs, the macro raw recorder's books (`stopgap-macro/data`) |
+
+Known gaps in the collector's books (UTC): Dec 5 17:43 to Dec 7 19:27; Dec 8 03:23 to 15:52;
+Dec 8 16:24 to 16:37; Dec 9 06:29 to 20:53. Polymarket US snapshots stored before
+2026-12-03 18:51:53 carry the receive time, so those quotes are up to 30 seconds older than the stamp.
+
+## What runs on this PC
+
+Windows scheduled tasks, all starting at logon and re-checked every 5 minutes:
+
+| Task | Writes |
+|---|---|
+| `PredictionMarketResearchCollector` | `data/research.db` |
+| `PredictionMarketMacroCollector` | `.holding/stopgap-macro/data` (to be retired after the Dec 10 CPI release) |
+| `PredictionMarketMakerStudyRecorder` | `data/longshot-books/`, `data/hour-end/` |
+| `PredictionMarketPresignalRecorder` | `data/presignal/` |
+| `PredictionMarketRewardBookRecorder` | `data/lip-books/` |
+| `PredictionMarketGeminiRewardRecorder` | `research-ideas-data\gemini-rewards\test-g\` |
+
+Registration scripts are `scripts/register-*.ps1` (each takes `-Unregister`). A separate hourly
+logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`, writing
+`research-ideas-data\funding-carry\published.jsonl`) runs as an ordinary process and stops at reboot.
+
+## Open items (2026-12-10)
+
+- **Tests L3, L3x, L5 and G** (reward programs, forward): score from December 15, once five full
+  days are recorded. Commands are in `reports/liquidity-rewards.md` and
+  `reports/gemini-rewards-feasibility.md`. Gemini keeps about seven days of tape, so score promptly.
+- **Test C correction:** needs 72 distinct hours in `published.jsonl` (about December 12), then
+  re-fetch, re-score and re-check; steps are in `reports/funding-carry.md`.
+- **Test M re-run** on December 9 to 10 data with nothing changed.
+- **Task H:** after the Dec 9 FOMC decision and the Dec 10 CPI release, re-run the stored-book scan
+  and the event study, and update the summary.
+- **Not started:** fair value from option-implied volatility on Kalshi's daily price ladders; the
+  PAU/US5/TEK carry; whether Bitnomial takes the coin as margin; a Polymarket US incentive test;
+  one forecasting niche in depth; reading resolution rules for mispriced wording.
+
+## Delegating to another agent
+
+Give each agent its own `scripts/<name>/`, `src/<name>/` and data folder, a cap on HTTP requests
+sized from the sample it must pull, and a progress log that ends in `DONE`. Briefs used so far are
+in `agent-briefs/`; they are the pattern to follow.

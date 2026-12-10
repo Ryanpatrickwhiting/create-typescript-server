@@ -1,6 +1,7 @@
 # Slice 1 — December 2026 FOMC: Kalshi × Polymarket × 2y Treasury futures
 
 *Generated 2026-12-01 from 60 days of real data (2026-10-02 → 2026-12-01). Read-only research; no orders placed.*
+One row per test, with verdict, report, code and data: [`TEST-LEDGER.md`](TEST-LEDGER.md). Rules and map for agents: [`../AGENTS.md`](../AGENTS.md).
 Detail: [`fed-slice.md`](fed-slice.md) · [`trade-confirmed-edges-KXFEDDECISION-26DEC-strict.md`](trade-confirmed-edges-KXFEDDECISION-26DEC-strict.md) · [`fed-events.md`](fed-events.md) · [`pair-catalog.md`](pair-catalog.md)
 
 > **Correction, 2026-12-03.** An independent review ([`review-engine-fees.md`](review-engine-fees.md)) found that the

@@ -1,0 +1,24 @@
+# Independent check scripts
+
+These are the main agent's own re-computations of subagents' results, kept exactly as they were
+run. They were written in a temporary folder, so paths to data are hard-coded
+(`C:/Users/Ryanp/Projects/research-ideas-data/...`) and a few read a file from the current
+directory. They are a record of how each result was checked, not maintained tools. All are read-only
+and call public endpoints only.
+
+| Script | Checks |
+|---|---|
+| `verify-codex.mjs`, `verify-gemini.mjs` | spot-checks of the two "untested ideas" reports against their sources (`reports/ideas-codex.md`, `ideas-gemini.md`) |
+| `weather-crosscheck.mjs` | Test: weather readings against temperature markets (`reports/weather-lag.md`) |
+| `gamelag-check.mjs` | Test: game results against playoff contracts (`reports/game-lag.md`) |
+| `nowcast-handcheck.mjs` | Test: inflation nowcast against the CPI market (`reports/nowcast-lag.md`) |
+| `mt-check.mjs`, `mt-check2.mjs`, `mt-check3.mjs` | Test M (`reports/maker-taker.md`) |
+| `ms-check.mjs`, `ms-check2.mjs`, `ms-cells.mjs` | Test S; the two `ms-check` files differ only in which tape is re-downloaded (`reports/maker-scale.md`) |
+| `testf-check.mjs`, `testf-fresh.mjs` | Test F: own implementation, and re-download of two markets (`reports/esports-favourites.md`) |
+| `testp-check.mjs`, `testp-fresh.mjs` | Test P: own scorer, and re-download of one window (`reports/parlay-margin.md`) |
+| `cb-funding-check.mjs` | that Coinbase's published funding can be rebuilt from public minute candles (Test C) |
+| `testb-score.mjs`, `testb-score-offset.mjs` | Test B, first scorers; the final ones are `scripts/bitnomial-funding/score.mjs` and `offset.mjs` |
+| `testn-shape.mjs` | shape of Test N's recorded sweeps; the check itself is `scripts/novig-kalshi/check-main.mjs` |
+
+Checks for Test C and Test N live beside their tests: `scripts/funding-carry/check-main.mjs`,
+`scripts/novig-kalshi/check-main.mjs`, `complement-spotcheck.mjs`, `diagnostic-both-tickers.mjs`.

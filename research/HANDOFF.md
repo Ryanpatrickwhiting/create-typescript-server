@@ -1,3 +1,5 @@
+> Historical note from 2026-12-03. The current entry point is [`AGENTS.md`](AGENTS.md); every test and its verdict is in [`reports/TEST-LEDGER.md`](reports/TEST-LEDGER.md).
+
 # Local state (2026-12-03, after the move from the cloud session)
 
 Read-only research. No orders, no authenticated trading APIs, no money movement, no fabricated data.
