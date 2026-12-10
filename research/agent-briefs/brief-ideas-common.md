@@ -19,8 +19,8 @@ result. A plausible-sounding edge that turns out to be an artifact is the worst 
   Use only public, unauthenticated GET endpoints and public files.
 - Never fabricate or simulate data. If a source fails, say so in the report and skip it. Every number in your
   report must come from a command you ran; give the command.
-- No secrets in files or commits. Do not read `C:\Users\Ryanp\.keys\`, any `*.pem` file, `Kalshi Key.txt`, or any
-  credentials or key folder. Do not print tokens. Do not send the owner's name, email or project name to any
+- No secrets in files or commits. Do not read any key file, or any
+  credentials or key folder (the original brief named the local locations; removed from this copy). Do not print tokens. Do not send the owner's name, email or project name to any
   outside service (use the user-agent `research-readonly/1.0`).
 - Work ONLY in your own worktree (given in your agent brief). Do not modify any existing file in the repository:
   add new files only, under the folders your agent brief names. Do not touch the main clone

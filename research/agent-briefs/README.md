@@ -1,6 +1,7 @@
 # Briefs given to Codex and Gemini
 
-The text each subagent was started with, unedited. `brief-*.md` are the first round (December 3
+The text each subagent was started with, unedited except for one line in `brief-ideas-common.md`
+that named where key files sit on the research PC. `brief-*.md` are the first round (December 3
 to 7); `prompt-*.txt` are the later tests. Each brief names the agent's own directories, its request
 cap and its acceptance criteria. The agent's report is in `reports/`, and its raw console output is
 in `.holding/` at the repo root (untracked, on the research PC only).
