@@ -7,8 +7,12 @@ authority. Rules for pre-declared tests are in
 relative to `research/`; "Data" folders are under `C:\Users\Ryanp\Projects\research-ideas-data\`
 unless they start with `data/` (then `research/data/`). None of the data is in git.
 
-**Bottom line: nothing has passed a pre-declared test.** One displayed price pair cleared the alert
-thresholds (Greenland, below), on a single resting order and with separate rulings on each venue.
+**Bottom line: no strategy has passed on fresh, independent data.** Two reward rules passed on the
+sample they were first scored on (R2, and one cut by series) and failed on data not used to find
+them. Displayed prices cleared the alert thresholds in two places: one pair a US person could reach
+(Greenland on Kalshi and Gemini, a single resting order, each venue ruling separately), and several
+pairs that need international Polymarket, which is closed to US persons (December FOMC buckets at
+$66 to $277 a fill, bitcoin year-low pairs that are near-dominance and not arbitrage).
 
 Verdicts: **fail** = scored against a pre-declared bar and missed it; **no finding** = measured,
 nothing above fees or thresholds; **blocked** = public data cannot test it; **recording** = forward
@@ -21,9 +25,10 @@ test, not yet scored; **descriptive** = a survey or audit with no pass bar.
 | Fed slice, trade-confirmed | Did Polymarket prints cross Kalshi's quote after both fees on the Dec FOMC buckets? | no finding at usable size | about $23k of edge in 60 days at print size, four fifths after Polymarket's fee cut on Nov 20; needs international Polymarket, closed to US persons | `fed-slice.md`, `trade-confirmed-edges-*.md`, `review-engine-fees.md` | `scripts/confirm-gaps.ts`, `src/arb/` | `data/research.db` |
 | Convergence, trade-based | Enter wide, exit when the gap closes | no finding | 10% to 20% annualized, capacity a few thousand dollars per 60 days | `convergence-KXFEDDECISION-*.md` | `src/arb/convergence.ts` | `data/research.db` |
 | Convergence, stored books | Same, on recorded depth | no finding | $73.07 on 57 positions, 4.71% annualized | `convergence-book.md` | `src/arb/convergenceBook.ts` | `data/research.db` |
-| Stored-book scan | Fee-aware fills across the pair catalog every 20 s | no finding in the US | Kalshi against Polymarket US never crossed on FOMC; best international fills $66 to $75 at 23% to 27% annualized for minutes to hours | `SLICE1-SUMMARY.md` | `src/arb/scan.ts`, `engine.ts` | `data/research.db`, `data/db-scan*.txt` |
+| Stored-book scan | Fee-aware fills across the pair catalog every 20 s | no finding in the US | Kalshi against Polymarket US never crossed on FOMC; best international fills $66 to $75 at 23% to 27% annualized for minutes to hours | `SLICE1-SUMMARY.md` | `src/arb/scan.ts`, `src/arb/engine.ts` | `data/research.db`, `data/db-scan*.txt` |
+| Task H rescan (Dec 8 to 10) | The same scan across the December decision and the November CPI release | no finding in the US | Kalshi against Polymarket US: best $9.66. International: December "no change" paid $276.89 on $239,020 for under a day on the morning of the decision. The decision minute itself was not recorded (collector down) | `SLICE1-SUMMARY.md`, `task-h-fomc-event.md` | `scripts/filtered-db-copy.mjs`, `scripts/alert-rows.mjs`, `scripts/task-h-fomc-event.ts` | `task-h`, `data/db-scan-task-h*.txt` |
 | Dominance and bucket sets | Guaranteed floors from payoff matrices | no finding | five-bucket basket on international Polymarket peaked at $36.69; shutdown floor $5.99 | `dominance.md` | `src/arb/dominance.ts`, `scripts/shutdown-dominance.ts` | `data/research.db` |
-| Universe-wide structural scan | Any arbitrage structure across every open event on three venues | no finding | nothing above thresholds; Polymarket US's public book is a 30-second cache and most apparent crosses were quote age | `structural-scan.md` | `scripts/structural-screen.mjs`, `universe.mjs`, `cross-crypto.ts`, `cross-games.mjs`, `book-freshness.mjs`, `stale-quote-tape.mjs`, `updown-tape.ts`, `updown-calibration.ts` | `data/universe*`, `data/crypto-*`, `data/pmus-tape`, `data/kalshi-15m` |
+| Universe-wide structural scan | Any arbitrage structure across every open event on three venues | no finding | nothing above thresholds; Polymarket US's public book is a 30-second cache and most apparent crosses were quote age | `structural-scan.md` | `scripts/structural-screen.mjs`, `scripts/universe.mjs`, `scripts/cross-crypto.ts`, `scripts/cross-games.mjs`, `scripts/book-freshness.mjs`, `scripts/stale-quote-tape.mjs`, `scripts/updown-tape.ts`, `scripts/updown-calibration.ts` | `data/universe*`, `data/crypto-*`, `data/pmus-tape`, `data/kalshi-15m` |
 | Other venues (main) | Gemini, ForecastEx, sportsbooks against Kalshi | one alert, otherwise no finding | Kalshi `KXGREENLAND-29-27` YES plus Gemini `GEMI-BUYGREEN-B4Y2027` NO: $58 to $63 on 2,087 contracts, about 38% annualized, one resting order. ForecastEx's discount is a market maker's hedged margin. Kalshi sits within a cent of DraftKings' no-vig line | `venues-main.md` | `scripts/venues-main/` | `main-venues` |
 | Other venues (Codex, Gemini) | Options, swaps, Crypto.com, on-chain; map of regulated venues | no finding / descriptive | nothing at verified executable prices | `venues-codex.md`, `venues-gemini.md` | `scripts/venues-codex/`, `scripts/venues-gemini/`, `src/venues-gemini/` | `codex-venues`, `gemini-venues` |
 | Test N pilot and diagnostic | Do Kalshi and Novig cross on the same game after fees? | no signal | 0 locks in 5,288 readings; with both Kalshi tickers, 8 first-reading locks in live games, none present 8 seconds later | `novig-kalshi-pilot.md` | `scripts/novig-kalshi/`, `src/novig/` | `novig-kalshi` |
@@ -48,7 +53,7 @@ test, not yet scored; **descriptive** = a survey or audit with no pass bar.
 
 | Test | Question | Verdict | Headline | Report | Code | Data |
 |---|---|---|---|---|---|---|
-| L, L replication, R1, R1d | Do Kalshi's liquidity rewards exceed what resting orders lose to takers, for everyone together? | fail | share of reward kept: 0.48, −0.64, −0.39, 0.89 in four samples; one market cost $631,695 against a $50 reward | `liquidity-rewards.md`, `review-liquidity-rewards.md` | `scripts/lip/`, `src/lip/`, `scripts/lip-review/` | `liquidity-rewards`, `liquidity-rewards-rep` |
+| L and R1 (all rewarded markets; four samples) | Do Kalshi's liquidity rewards exceed what resting orders lose to takers, for everyone together? | fail | share of reward kept: 0.48, −0.64, −0.39, 0.89 in four samples of 2,000 markets; R1d (the replication's new events only) −5.92; one market cost $631,695 against a $50 reward | `liquidity-rewards.md`, `review-liquidity-rewards.md` | `scripts/lip/`, `src/lip/`, `scripts/lip-review/` | `liquidity-rewards`, `liquidity-rewards-rep` |
 | R2, R2d, R3 | Quiet-day rule (previous day had no trades) | fail on fresh data | 0.72 where found; 0.46 on events not shared with it and 0.28 on an earlier fortnight | `liquidity-rewards.md` | same | `liquidity-rewards-rep`, `liquidity-rewards-r3` |
 | R4 | Quiet markets more than 30 days from expiration | fail | 0.32 kept against a bar of 0.5 | `liquidity-rewards.md` | same | `liquidity-rewards-r4` |
 | L2 | A newcomer's share on a snapshot | descriptive | $359 a day implied on $10,000, diluted to about $270 within 2.5 hours; stress loss near $6,200 | `liquidity-rewards.md`, `review-liquidity-rewards-portfolio.md` | `scripts/lip/snapshot.ts`, `scripts/lip-review-l5/` | `liquidity-rewards` |
@@ -59,8 +64,8 @@ test, not yet scored; **descriptive** = a survey or audit with no pass bar.
 | S | Who profits from long shots, by series and price band, discovery then confirmation | fail on all 40 series | +8.5c a contract where found, −0.30c on the confirmation month; resting orders $8,818 behind over 350 million contracts | `maker-scale.md` | `scripts/maker-scale/`, `src/makerscale/` | `maker-scale` |
 | F | Buying favourites in live esports map markets | fail | −3.83c a contract after fees (t −3.10), 665 entries | `esports-favourites.md` | `scripts/esports-fav/`, `src/esportsfav/` | `esports-fav` |
 | P | Selling Kalshi's combination (parlay) markets | fail | sellers lost 1.3% of premium before fees, 5.5% after (t −1.62), 163,749 trades | `parlay-feasibility.md`, `parlay-margin.md` | `scripts/parlay/`, `scripts/parlay-test/`, `src/parlay/` | `parlay`, `parlay-test` |
-| Long-shot resting orders, recorded | Resting orders on long shots, from 10-minute books | no finding | 1.33c per filled contract, t 0.52, 136 markets | `SLICE1-SUMMARY.md` | `src/maker/longshot.ts`, `longshotAnalysis.ts` | `data/longshot-books` |
-| Hour-end hedge | Same-fixing hedge between hourly strikes and 15-minute contracts | no finding | one $26.68 candidate in 40 windows, gone a second later | `SLICE1-SUMMARY.md` | `src/maker/hourEnd.ts`, `hourEndAnalysis.ts` | `data/hour-end` |
+| Long-shot resting orders, recorded | Resting orders on long shots, from 10-minute books | no finding | 1.33c per filled contract, t 0.52, 136 markets | `SLICE1-SUMMARY.md` | `src/maker/longshot.ts`, `src/maker/longshotAnalysis.ts` | `data/longshot-books` |
+| Hour-end hedge | Same-fixing hedge between hourly strikes and 15-minute contracts | no finding | one $26.68 candidate in 40 windows, gone a second later | `SLICE1-SUMMARY.md` | `src/maker/hourEnd.ts`, `src/maker/hourEndAnalysis.ts` | `data/hour-end` |
 
 ## 4. Futures, funding and markets beyond event contracts
 

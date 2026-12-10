@@ -194,15 +194,16 @@ volume and schedule every hour. The scoring follows one newcomer with 250 contra
 queue position, fills from the public tape, inventory limit, the $1 minimum, time-weighted collateral.
 
 - **L3** (400 markets): pass needs five days of coverage, 100 events, a positive mean with clustered t of 2.5, and
-  0.1% a day on collateral. Recording started 2026-12-09 00:25 UTC; earliest scoring December 14.
+  0.1% a day on collateral. Recording started 2026-12-09 00:25 UTC and was interrupted from 06:29 to 20:53 UTC that day; earliest scoring December 15.
 - **L3x** (1,600 markets, the 400 among them): the same rules, from 2026-12-09 01:38 UTC.
 - **L5** (portfolio, on the 1,600): each day, the quiet far-dated markets with the highest implied yield, up to
   $10,000 of collateral, held for the day. Pass needs five days, a positive total, four fifths of days positive and
   at least $50 a day. It reports what the first snapshot implied beside what was realized, which is the measure of
   how fast the yield is competed away.
 
-The recorder is a process of this session, not a scheduled task. It stops if the app closes or the machine
-restarts, and the test then needs that many more days.
+The recorder began as a process of the session. Since 2026-12-09 20:54 UTC it runs as the scheduled task
+`PredictionMarketRewardBookRecorder` (`scripts/register-forward-recorder-tasks.ps1`), which restarts at logon.
+Any further interruption adds that many days before scoring.
 
 ## Reproduce
 

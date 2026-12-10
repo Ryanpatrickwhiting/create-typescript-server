@@ -50,4 +50,5 @@ node --import tsx scripts/gem-rewards/score.ts "$g\proof-20261209\final-books" "
   three minutes when pool refreshes took book slots; those minutes earn nothing in the simulation.
 - The recorder for the test was started on 2026-12-09 at about 03:05 UTC as a process of this session (not a
   scheduled task), writing outside the repository to `research-ideas-data/gemini-rewards/test-g`, capped at 2 GB.
-  Earliest scoring is December 14.
+  It stopped at 06:29 UTC that day and has run since 20:54 UTC as the scheduled task
+  `PredictionMarketGeminiRewardRecorder`. Earliest scoring is December 15.

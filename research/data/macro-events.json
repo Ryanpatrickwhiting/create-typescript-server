@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-01T22:43:51.760Z",
+  "generatedAt": "2026-12-10T16:14:35.854Z",
   "from": "2025-06-01T00:00:00.000Z",
   "to": "2027-01-31T23:59:59.000Z",
   "method": "Derived from Kalshi event/market metadata only. FOMC: event.strike_date. Data releases: market close_time at hh:25-29 ET => release at next half hour (08:30 ET), checked against settlement_ts; inferred=true marks timestamps not directly implied by close_time (delayed/early releases: 08:30 ET on settlement day). See src/sources/calendar.ts.",
   "counts": {
     "NFP": 19,
     "CPI": 19,
-    "CLAIMS": 67,
+    "CLAIMS": 69,
     "FOMC": 14,
     "PCE": 16,
     "GDP": 6,
@@ -2080,6 +2080,7 @@
       "basis": "scheduled_close",
       "inferred": false,
       "scheduledTs": 1796304600000,
+      "settledTs": 1796309524014,
       "title": "Initial jobless claims for the week ending November 28, 2026 — For the week ending Nov 28, 2026"
     },
     {
@@ -2093,6 +2094,7 @@
       "basis": "scheduled_close",
       "inferred": false,
       "scheduledTs": 1796391000000,
+      "settledTs": 1796393484027,
       "title": "Jobs numbers in Nov 2026? — In Nov 2026",
       "relatedTickers": [
         "KXU3-26NOV"
@@ -2115,6 +2117,20 @@
       ]
     },
     {
+      "type": "CLAIMS",
+      "ts": 1796909400000,
+      "tsIso": "2026-12-10T13:30:00.000Z",
+      "tsEt": "2026-12-10 08:30 ET",
+      "source": "kalshi",
+      "kalshiEventTicker": "KXJOBLESSCLAIMS-26DEC10",
+      "kalshiSeriesTicker": "KXJOBLESSCLAIMS",
+      "basis": "scheduled_close",
+      "inferred": false,
+      "scheduledTs": 1796909400000,
+      "settledTs": 1796911411035,
+      "title": "Initial jobless claims for the week ending December 5, 2026 — For the week ending Dec 5, 2026"
+    },
+    {
       "type": "CPI",
       "ts": 1796909400000,
       "tsIso": "2026-12-10T13:30:00.000Z",
@@ -2125,6 +2141,7 @@
       "basis": "scheduled_close",
       "inferred": false,
       "scheduledTs": 1796909400000,
+      "settledTs": 1796910396040,
       "title": "CPI in November — In Nov 2026",
       "relatedTickers": [
         "KXCPIYOY-26NOV"
@@ -2142,6 +2159,19 @@
       "inferred": false,
       "scheduledTs": 1797341400000,
       "title": "PPI MoM in November — November 2026"
+    },
+    {
+      "type": "CLAIMS",
+      "ts": 1797514200000,
+      "tsIso": "2026-12-17T13:30:00.000Z",
+      "tsEt": "2026-12-17 08:30 ET",
+      "source": "kalshi",
+      "kalshiEventTicker": "KXJOBLESSCLAIMS-26DEC17",
+      "kalshiSeriesTicker": "KXJOBLESSCLAIMS",
+      "basis": "scheduled_close",
+      "inferred": false,
+      "scheduledTs": 1797514200000,
+      "title": "Initial jobless claims for the week ending December 12, 2026 — For the week ending Dec 12, 2026"
     },
     {
       "type": "PCE",
@@ -2170,7 +2200,10 @@
       "basis": "scheduled_close",
       "inferred": false,
       "scheduledTs": 1799415000000,
-      "title": "Jobs numbers in Dec 2026? — In Dec 2026"
+      "title": "Jobs numbers in Dec 2026? — In Dec 2026",
+      "relatedTickers": [
+        "KXU3-26DEC"
+      ]
     },
     {
       "type": "CPI",

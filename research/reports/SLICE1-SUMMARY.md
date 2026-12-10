@@ -320,7 +320,7 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   newcomer's small orders in thinly contested quiet markets; Codex reproduced it and found it already diluted to
   about $270 two and a half hours later, with a stress loss near $6,200. Whether a newcomer keeps any of it is what
   the forward tests measure: recording began 2026-12-09 (400 markets from 00:25 UTC, 1,600 from 01:38 UTC),
-  scoring from December 14. The program is scheduled to end January 1, 2027.
+  interrupted from 06:29 to 20:53 UTC that day, scoring from December 15. The program is scheduled to end January 1, 2027.
   [`liquidity-rewards.md`](liquidity-rewards.md), [`review-liquidity-rewards.md`](review-liquidity-rewards.md),
   [`review-liquidity-rewards-portfolio.md`](review-liquidity-rewards-portfolio.md).
 - **Rest on one US venue, hedge on the other (Test M, by Codex): fails.** $17.49 on 96 fills over four days
@@ -394,7 +394,36 @@ Every rule that takes displayed prices has failed on fees. This round tested res
 - **Other venues' maker rewards (survey by Gemini).** Gemini Predictions pays daily pools to two-sided quotes
   under a filed rule running to October 2027 and publishes pools, books and a tape with the taker side; Polymarket
   US and ForecastEx have programs that public data cannot fully test. Test G (a forward test of Gemini's program)
-  is pre-declared; its recorder is being built. [`maker-incentives-survey.md`](maker-incentives-survey.md).
+  is pre-declared and recording (scored from December 15). [`maker-incentives-survey.md`](maker-incentives-survey.md).
+
+## Update: after the December 9 decision and the December 10 CPI (Task H, 2026-12-10)
+
+Stored books from 2026-12-08 16:37 to 2026-12-10 16:00 UTC, replayed on a filtered copy of the database
+(`scripts/filtered-db-copy.mjs`; about 5,900 snapshots a pair; output in `data/db-scan-task-h.txt` and
+`data/db-scan-task-h-rebate.txt`). **The collector was down from 06:29 to 20:53 UTC on December 9, so the decision
+itself at 19:00 UTC was not recorded.**
+
+- **Kalshi against Polymarket US (reachable from the US): nothing above the alert thresholds.** The December FOMC
+  buckets never crossed (largest gross edge 0.000) and neither did the November CPI contracts. The largest fill was
+  $9.66 on the bitcoin year-end $60,000 to $65,000 range ($14.14 with the 70% rebate, 14.1% a year).
+- **Kalshi against international Polymarket (closed to US persons): one pair above the thresholds, at very large
+  size.** December "no change": Kalshi NO at 0.99 plus Polymarket YES at 0.008, above the thresholds in 216 snapshots
+  from 01:45 to 05:35 UTC on December 9, the morning before the decision. The best fill was $276.89 on 239,482
+  contracts and $239,020 of capital: 0.12% for under a day (51% a year). The recording stops at 06:29, so how long it
+  lasted is not known. Everything else was below 15% a year: Melenchon $145.16 (1.6% a year), January hike 50+
+  $103.28 (2.5%), January hike 25 $44.63 (3.1%), Maduro $40.11 (3.5%).
+- **Baskets.** Buying every January FOMC bucket cost less than $1 after fees in 201 snapshots, best $56.43 (return on
+  capital not computed; about seven weeks to settlement). The French-presidency figure of $3,581 in the scan output is
+  conditional on one of the listed candidates winning and is not guaranteed.
+- **What moved first** ([`task-h-fomc-event.md`](task-h-fomc-event.md), January 2027 buckets, one-minute grid). At
+  the statement the two-year Treasury future made most of its move in the first minute, Kalshi's implied rate path
+  reached half its move in 2 minutes and Polymarket's in 3. At the CPI release the future moved in the first minute
+  and both prediction venues took 5 to 6 minutes to move about one basis point. This is the same order as before
+  (futures, then Kalshi, then Polymarket), and the earlier test of trading it still applies: the move is smaller
+  than Kalshi's tick and fees. Kalshi's January "hike 25" bucket had only 22 one-minute bars, so its weight in the
+  Kalshi series is thin.
+- **The macro-release event study was re-run** ([`fed-events.md`](fed-events.md)): it now includes the December 3
+  claims and December 4 payrolls releases; the conclusions are unchanged.
 
 ## What I'd do next (in order)
 

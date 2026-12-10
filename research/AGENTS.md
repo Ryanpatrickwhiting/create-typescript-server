@@ -12,7 +12,7 @@ international exchange and the separate US exchange, "Polymarket US"), other eve
 venues, and lead-lag against traditional markets. The owner wants to know whether anything here
 could make money for a small account, and wants negative results reported plainly.
 
-Status on 2026-12-10: **nothing has passed a pre-declared test.** Four forward tests of venue
+Status on 2026-12-10: **no strategy has passed on fresh, independent data.** Four forward tests of venue
 reward programs are still recording (see "Open items").
 
 ## Rules for every agent
@@ -49,8 +49,9 @@ reward programs are still recording (see "Open items").
    `reports/TEST-LEDGER.md`. Anything noticed after the data was seen is labelled exploratory and
    tested on data pulled later.
 
-Fees used throughout: Kalshi taker `0.07·p·(1−p)` per contract, rounded up to the cent per order;
-the others are in `src/venues/fees.ts` and in each test's declaration.
+Fees: Kalshi's taker fee is `0.07·p·(1−p)` per contract, rounded up to the cent per order; the
+others are in `src/venues/fees.ts`. Each test's declaration says exactly how it applied fees and
+governs for that test (Test P, for example, used the unrounded fee).
 
 ## Commands (run from `research/`)
 
@@ -106,13 +107,15 @@ Windows scheduled tasks, all starting at logon and re-checked every 5 minutes:
 | Task | Writes |
 |---|---|
 | `PredictionMarketResearchCollector` | `data/research.db` |
-| `PredictionMarketMacroCollector` | `.holding/stopgap-macro/data` (to be retired after the Dec 10 CPI release) |
+| `PredictionMarketMacroCollector` | `.holding/stopgap-macro/data` (its purpose ended with the Dec 10 CPI release; still registered) |
 | `PredictionMarketMakerStudyRecorder` | `data/longshot-books/`, `data/hour-end/` |
 | `PredictionMarketPresignalRecorder` | `data/presignal/` |
 | `PredictionMarketRewardBookRecorder` | `data/lip-books/` |
 | `PredictionMarketGeminiRewardRecorder` | `research-ideas-data\gemini-rewards\test-g\` |
 
-Registration scripts are `scripts/register-*.ps1` (each takes `-Unregister`). A separate hourly
+Registration scripts are `scripts/register-*.ps1` (each takes `-Unregister`); the macro collector
+was registered by hand on 2026-12-03 and has no script (it runs `scripts/raw-book-recorder.mjs`).
+The Gemini reward recorder stops itself at 9 GB free, below the project's 10 GB floor: watch the disk. A separate hourly
 logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`, writing
 `research-ideas-data\funding-carry\published.jsonl`) runs as an ordinary process and stops at reboot.
 
@@ -122,10 +125,10 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
   days are recorded. Commands are in `reports/liquidity-rewards.md` and
   `reports/gemini-rewards-feasibility.md`. Gemini keeps about seven days of tape, so score promptly.
 - **Test C correction:** needs 72 distinct hours in `published.jsonl` (about December 12), then
-  re-fetch, re-score and re-check; steps are in `reports/funding-carry.md`.
+  re-fetch, re-score and re-check; steps are in `reports/funding-carry.md`. `scripts/funding-carry/score.ts`
+  loads candles only through December 9, so the window it uses for the correction has to be extended
+  without moving the frozen 62-week backtest window.
 - **Test M re-run** on December 9 to 10 data with nothing changed.
-- **Task H:** after the Dec 9 FOMC decision and the Dec 10 CPI release, re-run the stored-book scan
-  and the event study, and update the summary.
 - **Not started:** fair value from option-implied volatility on Kalshi's daily price ladders; the
   PAU/US5/TEK carry; whether Bitnomial takes the coin as margin; a Polymarket US incentive test;
   one forecasting niche in depth; reading resolution rules for mispriced wording.
