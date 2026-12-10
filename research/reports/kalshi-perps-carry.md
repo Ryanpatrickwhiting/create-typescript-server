@@ -141,6 +141,19 @@ I checked the gold column by hand with separate code (same funding, price result
   Roughly the funds rate on the cash tied up, or less.
 - **Other metals and oil** pay shorts 7% to 9% but carry under $1.1 million of open interest each.
 
+### A pair held entirely on Kalshi (Test K4, declared; the look at the past is not deciding)
+
+Short the US 500 index perpetual, long the SPY perpetual: both legs' cash earns the 7%, positions in
+different perpetuals are not netted, and no outside broker is needed. That is about 3.3 points a year
+over the funds rate before funding and costs, so it clears the bar only if the index's longs pay more
+funding than the fund's. I fixed the direction from the class figures before reading either fund
+perpetual. Over the four weeks the fund perpetuals have existed (November 10 to December 8) it went
+the other way: SPY's longs paid 2.25% a year and the index short received −0.46%. The pair returned
+−2.75 points a year after costs and +0.91 with no costs. The Tech 100 and QQQ pair showed +6.8 points,
+but $71 of its $70 total was price movement between the two marks, not carry (t 1.17). Nothing here.
+The forward run (December 15 to February 23) is declared and will be scored with the others. Code:
+`scripts/kalshi-perps/score-k4.mjs`.
+
 ## What the execution study adds (Gemini, checked by me)
 
 [`kalshi-perps-execution-gemini.md`](kalshi-perps-execution-gemini.md) looked at whether the gold trade
