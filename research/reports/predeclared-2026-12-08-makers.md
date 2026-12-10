@@ -764,3 +764,16 @@ city. (4) Thresholds of 0.00, 0.05 and 0.10 in place of 0.03. (5) Only candles e
 size. The forecast's maximum covers 12:00 UTC on D to 06:00 UTC on D+1, while the Climate Report covers the
 local-standard-time day; calibration absorbs the average difference only. NOAA changed the blend on November
 3. Seventy dates in one autumn. Kalshi settles on a vendor's value that can differ from the Climate Report.
+
+## Test K1b: short Kalshi's bitcoin perpetual against the coin, on fresh data (declared 2026-12-10, after Test K)
+
+In Test K the bitcoin half of structure K1 met its bar (+4.55 points a year, t 3.53) and the ether half did not,
+so K1 failed. Looking at bitcoin alone after the fact is a selection. This repeats K1 for bitcoin on data that
+does not exist yet.
+
+**Rule.** Exactly Test K's K1 for `KXBTCPERP` against `BTC-USD` (same cash, interest, costs, forced close,
+weekly statistic and pass bar: at least +4.0 points a year over the funds rate, t at least 2.0, above zero in
+each half), entered at Kalshi's first funding time on or after 2026-12-15 00:00 UTC and held for ten full
+weeks. Scored with `scripts/kalshi-perps/score.mjs` unchanged apart from the window. Ether is reported beside
+it and does not decide. A pass carries the same label as Test K: adds up on published numbers at today's
+interest terms, not shown to be executable.

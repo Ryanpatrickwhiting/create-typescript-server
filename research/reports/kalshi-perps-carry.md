@@ -130,6 +130,17 @@ $480 a year on each $10,000 position ($8,667 of cash) while the promotion and th
 sits just under the declared t of 2.0 and its first half was near zero. Silver does not work.
 I checked the gold column by hand with separate code (same funding, price result and day count).
 
+### Other perpetuals, ruled out on arithmetic (no test run)
+
+- **Stock index.** Kalshi's US Large Cap perpetual charged longs 2.5% to 3.4% a year. A short index
+  future earns about the interest rate less dividends, near 2.7%. Long Kalshi against a short future
+  nets about −0.6% a year of the position before the 7%, which comes to roughly +1.5 points over the
+  funds rate on the cash tied up. Under the bar before any cost.
+- **Single stocks.** Median funding is 0.24% a year, so a long is cheap. The hedge is a short in the
+  stock, and a small account earns little or nothing on short-sale proceeds and owes the dividends.
+  Roughly the funds rate on the cash tied up, or less.
+- **Other metals and oil** pay shorts 7% to 9% but carry under $1.1 million of open interest each.
+
 ## Limits
 
 - The 7% is today's rate applied to the past. I could not establish when it began. Total open interest
