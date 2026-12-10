@@ -459,6 +459,16 @@ Coming at the question from who pays rather than from price gaps. Three lines of
   highest-priced bucket on 59% of city-days and in the bucket holding NOAA's median on 39%. Whoever
   sets these prices before dawn has a sharper forecast than NOAA's public blend, so this forecast is
   not an edge.
+- **Rule reading: nothing** ([`rule-reading-codex.md`](rule-reading-codex.md)). Codex read the rule
+  text and filed terms of the 1,751 most active Kalshi markets closing within 90 days, looking for
+  markets priced on the headline where the rule says something else. None survived. Where rule and title
+  differ in a way that matters (67 politics markets, and the two families of Venezuela contracts), the
+  price already follows the rule. No ladder or basket inside an event pays after fees; my own check of
+  217 priced pairs agrees. The survey says nothing about thin markets, which cannot carry a useful
+  position anyway.
+- **Test K4, an index pair held entirely on Kalshi: declared, unpromising.** Short the US 500 perpetual,
+  long the SPY perpetual, so all the cash earns the 7%. Over the four weeks the SPY perpetual has existed
+  the funding ran the wrong way (−2.75 points a year after costs). The forward run is scored with K3.
 
 ## What I'd do next (in order)
 

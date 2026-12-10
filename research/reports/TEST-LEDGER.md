@@ -68,6 +68,7 @@ test, not yet scored; **descriptive** = a survey or audit with no pass bar.
 | Long-shot resting orders, recorded | Resting orders on long shots, from 10-minute books | no finding | 1.33c per filled contract, t 0.52, 136 markets | `SLICE1-SUMMARY.md` | `src/maker/longshot.ts`, `src/maker/longshotAnalysis.ts` | `data/longshot-books` |
 | Hour-end hedge | Same-fixing hedge between hourly strikes and 15-minute contracts | no finding | one $26.68 candidate in 40 windows, gone a second later | `SLICE1-SUMMARY.md` | `src/maker/hourEnd.ts`, `src/maker/hourEndAnalysis.ts` | `data/hour-end` |
 | Promotions | How many dollars do venues pay one new account, and can hedged trading unlock them? | survey | About $575 one-time across ten venues, $350 of it ordinary brokerage offers. Every prediction-market bonus that needs volume bars volume without real market risk. Recurring: only Kalshi's 7% on perpetual positions beats the cash rate (see Test K) | `promotions-survey-gemini.md` | `scripts/promos-gemini/` | `promos-gemini` |
+| Rule reading | Do Kalshi's most active markets trade on the headline where the rule text says otherwise? (Codex) | survey, no finding | 1,751 markets read (910 standard, 841 combinations), 0 candidates. Prices follow the rule: 67 politics markets have a rule materially different from the title and are priced on the rule. No ladder or basket pays after fees (my own check: 0 of 217 priced pairs). Thin markets not covered | `rule-reading-codex.md` | `scripts/rule-reading/`, `scripts/checks/rule-reading-check.py` | `rule-reading` |
 
 ## 4. Futures, funding and markets beyond event contracts
 
@@ -99,7 +100,6 @@ test, not yet scored; **descriptive** = a survey or audit with no pass bar.
 - Carry on the PAU, US5 and TEK perpetual-style futures.
 - Whether Bitnomial accepts the coin as margin, and its fees (would change Test B).
 - A Polymarket US liquidity-incentive test.
-- Resolution-rule reading: markets priced on the headline where the rule text says otherwise.
 - Play-money forecasts as a signal on thin Kalshi contracts (low prior).
 - ForecastEx's ether contracts; wallet-level flow on international Polymarket.
 

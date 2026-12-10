@@ -134,8 +134,7 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
 - **Kalshi perpetuals** have a public, unauthenticated API (`/trade-api/v2/margin/...`): markets, funding
   history, order books, candles. See `reports/kalshi-perps-carry.md`.
 - **Not started:** fair value from option-implied volatility on Kalshi's daily price ladders; the
-  PAU/US5/TEK carry; whether Bitnomial takes the coin as margin; a Polymarket US incentive test;
-  reading resolution rules for mispriced wording.
+  PAU/US5/TEK carry; whether Bitnomial takes the coin as margin; a Polymarket US incentive test.
 
 ## Delegating to another agent
 

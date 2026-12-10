@@ -19,6 +19,10 @@ and call public endpoints only.
 | `cb-funding-check.mjs` | that Coinbase's published funding can be rebuilt from public minute candles (Test C) |
 | `testb-score.mjs`, `testb-score-offset.mjs` | Test B, first scorers; the final ones are `scripts/bitnomial-funding/score.mjs` and `offset.mjs` |
 | `testn-shape.mjs` | shape of Test N's recorded sweeps; the check itself is `scripts/novig-kalshi/check-main.mjs` |
+| `testk-handcheck.py` | Test K: independent totals for both structures (`reports/kalshi-perps-carry.md`) |
+| `perps-exec-check.py` | Gemini's execution study of the gold perpetual: spread, depth and fill slippage recomputed from the raw order-book samples |
+| `testw-score.py`, `testw-explore.py` | Test W: own scorer written before reading Codex's result, and the exploratory bucket comparison |
+| `rule-reading-check.py`, `kalshi-event.py` | Rule-reading survey: recount, own ladder price check, and a live print of one event's rules and books |
 
 Checks for Test C and Test N live beside their tests: `scripts/funding-carry/check-main.mjs`,
 `scripts/novig-kalshi/check-main.mjs`, `complement-spotcheck.mjs`, `diagnostic-both-tickers.mjs`.
