@@ -425,6 +425,35 @@ itself at 19:00 UTC was not recorded.**
 - **The macro-release event study was re-run** ([`fed-events.md`](fed-events.md)): it now includes the December 3
   claims and December 4 payrolls releases; the conclusions are unchanged.
 
+## Update: promotions, Kalshi's perpetual futures, and a forecast test (2026-12-10, later)
+
+Coming at the question from who pays rather than from price gaps. Three lines of work.
+
+- **Promotions ([`promotions-survey-gemini.md`](promotions-survey-gemini.md), Gemini; checked by me).**
+  One-time offers to a new account add up to about $575 across ten venues, and $350 of that is from
+  ordinary brokerage offers (Webull's 2% transfer match, paid over 36 months, and referral bonuses at
+  tastytrade and Interactive Brokers) rather than prediction markets. Every prediction-market sign-up
+  bonus that needs trading volume has a clause against volume with no real market risk, so earning them
+  with hedged trades is barred by their terms. I re-added the totals from the rows and confirmed the six
+  largest rows against the saved venue pages. The one recurring item above the 3.9% cash rate is
+  Kalshi's 7% on funds behind perpetual-futures positions, which led to the next test.
+- **Test K, Kalshi's perpetual futures ([`kalshi-perps-carry.md`](kalshi-perps-carry.md)): fails as
+  declared.** Kalshi lists 150 perpetuals with a public funding history. Short bitcoin on Kalshi against
+  the coin earned 4.55 points a year over the funds rate (t 3.53) once the 7% is counted, but the same
+  trade in ether lost 2.86 points and the rule required both. Long Kalshi against short Bitnomial failed
+  for both coins. A separate Python check reproduces the dollar totals.
+- **Test K3, gold (declared, forward).** Longs in Kalshi's gold perpetual paid shorts 9.3% a year from
+  September to December, against a cost of about 4% a year to hold gold in a future. A look at those
+  twelve weeks gives +5.5 points a year over the funds rate on the cash tied up (t 1.98), almost all of
+  it Kalshi's 7% promotion. Because I had seen gold's funding before writing the rule, that period
+  cannot decide. The deciding run is December 15, 2026 to February 23, 2027. Gemini is establishing
+  whether the two legs could be put on at small size (order-book depth, fees, the one-ounce future).
+- **Test W, weather forecasts (declared, running).** NOAA's probabilistic forecast for each settlement
+  station, calibrated walk-forward, against Kalshi's daily high-temperature prices at 10:00 UTC. Codex's
+  feasibility study ([`weather-forecast-feasibility.md`](weather-forecast-feasibility.md)) confirmed the
+  forecasts are archived with publication times and that minute bid and ask candles exist. The rules were
+  committed before any forecast was compared with a price. Codex is building and running it.
+
 ## What I'd do next (in order)
 
 1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.

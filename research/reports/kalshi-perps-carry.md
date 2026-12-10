@@ -102,8 +102,33 @@ the second-largest open interest ($14.2 million), and gold is one of the markets
 Its index is the spot price, and holding gold through a futures contract costs roughly the interest
 rate, about 4% a year. So a short on Kalshi against a long gold future would have collected roughly 6
 points of funding over its hedge cost, plus the interest, on well under the full position in cash.
-That is arithmetic from a mean I have now seen, not a test. It is declared as Test K3 and decided on
-data from December 11 onward.
+That is arithmetic from a mean I had already seen, so it was declared as Test K3 with the past as a
+look only and a forward period (December 15, 2026 to February 23, 2027) to decide.
+
+### The look at the past (September 15 to December 8, 2026; not deciding)
+
+Short Kalshi's perpetual, long the future, $10,000 a position, twelve weeks. Cash tied up: $6,667 at
+Kalshi and $2,000 at a futures broker. Code: `scripts/kalshi-perps/fetch-hedge.mjs` and `score-k3.mjs`.
+
+| | Gold against the February future | Silver against the March future | Gold against the fund (GLD) |
+|---|---|---|---|
+| Funding received | $213.44 (9.28% a year) | $156.22 (6.79%) | $213.44 |
+| Price result | −$95.43 | −$113.26 | −$13.00 |
+| Cash tied up | $8,667 | $8,667 | $16,667 |
+| A year over the funds rate | **+5.52 points** | +1.76 | +3.16 |
+| t (weekly) | 1.98 | 0.54 | 0.66 |
+| First half / second half | +0.54 / +10.51 | +1.94 / +1.58 | +3.97 / +2.35 |
+| With no Kalshi interest | +0.14 | −3.63 | +0.36 |
+| With no costs | +7.43 | +3.67 | +4.15 |
+
+Gold fell 12% over these weeks and the hedge held: the future lost 12.80% and the perpetual 11.85%.
+The 0.95-point difference is the cost of holding the future, about 4% a year, as expected. Gold's
+funding beat that cost by about 4.6 points a year of the position. After costs, almost all of what
+remains over the funds rate is Kalshi's 7%: without it the result is +0.14. So on this look the trade
+is mostly a way of collecting the promotion with the price risk hedged, and it would be worth about
+$480 a year on each $10,000 position ($8,667 of cash) while the promotion and the funding last. It
+sits just under the declared t of 2.0 and its first half was near zero. Silver does not work.
+I checked the gold column by hand with separate code (same funding, price result and day count).
 
 ## Limits
 
