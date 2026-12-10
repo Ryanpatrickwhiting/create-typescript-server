@@ -135,7 +135,7 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
   history, order books, candles. See `reports/kalshi-perps-carry.md`.
 - **Not started:** fair value from option-implied volatility on Kalshi's daily price ladders; the
   PAU/US5/TEK carry; whether Bitnomial takes the coin as margin; a Polymarket US incentive test;
-  one forecasting niche in depth; reading resolution rules for mispriced wording.
+  reading resolution rules for mispriced wording.
 
 ## Delegating to another agent
 

@@ -448,11 +448,17 @@ Coming at the question from who pays rather than from price gaps. Three lines of
   it Kalshi's 7% promotion. Because I had seen gold's funding before writing the rule, that period
   cannot decide. The deciding run is December 15, 2026 to February 23, 2027. Gemini is establishing
   whether the two legs could be put on at small size (order-book depth, fees, the one-ounce future).
-- **Test W, weather forecasts (declared, running).** NOAA's probabilistic forecast for each settlement
-  station, calibrated walk-forward, against Kalshi's daily high-temperature prices at 10:00 UTC. Codex's
-  feasibility study ([`weather-forecast-feasibility.md`](weather-forecast-feasibility.md)) confirmed the
-  forecasts are archived with publication times and that minute bid and ask candles exist. The rules were
-  committed before any forecast was compared with a price. Codex is building and running it.
+- **Test W, weather forecasts: fails** ([`weather-forecast-test-codex.md`](weather-forecast-test-codex.md)).
+  NOAA's probabilistic forecast, calibrated on earlier errors, against Kalshi's 10:00 UTC prices for the
+  24 daily high-temperature series, October 1 to December 9: 5,427 trades lost 3.9 cents a contract after
+  fees (t −8.3), and both halves lost. The rules were committed before any forecast was compared with a
+  price. My own scorer, written from the declaration before I read Codex's result, gives the same
+  figures apart from three trades in six markets Kalshi settled at a fractional value, which I skipped
+  and Codex scored. The forecast itself is sound (its median misses the high by 1.7 °F on average). The
+  market is simply better: after the fact I counted that the outcome landed in the market's
+  highest-priced bucket on 59% of city-days and in the bucket holding NOAA's median on 39%. Whoever
+  sets these prices before dawn has a sharper forecast than NOAA's public blend, so this forecast is
+  not an edge.
 
 ## What I'd do next (in order)
 

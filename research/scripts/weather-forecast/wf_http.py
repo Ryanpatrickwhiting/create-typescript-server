@@ -15,7 +15,7 @@ LIMIT = 400
 GAP = 1.30
 
 
-def get(url, params=None, headers=None, timeout=45):
+def get(url, params=None, headers=None, timeout=45, *, stream=False, data=DATA, limit=LIMIT):
     session = requests.Session()
     session.trust_env = False  # In particular, never look up credentials in netrc.
     with session:
@@ -31,16 +31,16 @@ def get(url, params=None, headers=None, timeout=45):
                 raise ValueError("Unsupported header")
             hdr["User-Agent"] = UA
             request = requests.Request("GET", url, params=params, headers=hdr).prepare()
-            with closing(sqlite3.connect(DATA / f"pace-{host}.sqlite", timeout=300)) as pace:
+            with closing(sqlite3.connect(data / f"pace-{host}.sqlite", timeout=300)) as pace:
                 pace.execute("CREATE TABLE IF NOT EXISTS pace (finished REAL)")
                 pace.execute("BEGIN IMMEDIATE")
                 prev = pace.execute("SELECT finished FROM pace").fetchone()
                 if prev:
                     time.sleep(max(0, prev[0] + GAP - time.time()))
-                with closing(sqlite3.connect(DATA / "requests.sqlite", timeout=300)) as audit:
+                with closing(sqlite3.connect(data / "requests.sqlite", timeout=300)) as audit:
                     audit.execute("CREATE TABLE IF NOT EXISTS calls (utc TEXT, url TEXT, status TEXT)")
                     audit.execute("BEGIN IMMEDIATE")
-                    if audit.execute("SELECT COUNT(*) FROM calls").fetchone()[0] >= LIMIT:
+                    if audit.execute("SELECT COUNT(*) FROM calls").fetchone()[0] >= limit:
                         raise RuntimeError("HTTP budget exhausted")
                     row = audit.execute("INSERT INTO calls VALUES (?, ?, ?)",
                                         (datetime.now(timezone.utc).isoformat(), request.url, "started"))
@@ -48,7 +48,7 @@ def get(url, params=None, headers=None, timeout=45):
                     status = "transport error"
                     try:
                         response = session.send(request, timeout=timeout, allow_redirects=False,
-                                                stream=False)
+                                                stream=stream)
                         status = str(response.status_code)
                     finally:
                         pace.execute("DELETE FROM pace")
@@ -59,5 +59,6 @@ def get(url, params=None, headers=None, timeout=45):
             if not response.is_redirect:
                 return response
             url = urljoin(request.url, response.headers["Location"])
+            response.close()
             params = None
     raise RuntimeError("Too many redirects")
