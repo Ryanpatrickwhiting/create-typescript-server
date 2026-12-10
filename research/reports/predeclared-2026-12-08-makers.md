@@ -542,3 +542,22 @@ Novig's book was stale; depth at the best prices.
 people quoting both venues read them faster. Novig settles a cancelled game at fair value while Kalshi has its
 own rule, so a "lock" is not free of risk if a game is called off. One evening. Nothing here is an instruction
 to trade.
+
+### Test N diagnostic (declared 2026-12-10, about 02:10 UTC, after the pilot's three hours ended)
+
+The pilot's recorder read one of Kalshi's two tickers for each game (the YES and NO of one team's market). A
+team can also be bought through the other team's market, and a spot check of 150 side comparisons at 01:58 to
+02:03 UTC found that route cheaper in 23 (by one cent in 18, by two to four cents in 5). The pilot's verdict is
+scored on what it recorded; this diagnostic measures what it missed and decides nothing.
+
+**What is recorded.** The paired games from the pilot's `pairs.json` that are still open on Novig, from now
+until 04:45 UTC at the latest: Novig's book and both Kalshi tickers each sweep, at least 1.25 seconds apart on
+each host, at most 3,000 Novig and 6,000 Kalshi requests. The same lock, fee and confirmation rules as the
+pilot, with two changes forced by the second ticker: a team's Kalshi price is the cheaper of the two routes
+level by level, and Kalshi's fee is rounded up to the cent on each ticker's order. Novig's fee is 0.03 before
+the scheduled start and 0.06 from the scheduled start onward. The games left are the late ones of one evening,
+mostly already under way, so the count cannot be compared with the pilot's 58 games.
+
+**Reading.** Reported next to the pilot as a diagnostic: confirmed locks by game with their dollar size, and how
+many would have been seen with one ticker. It cannot turn the pilot into a signal; if it shows confirmed locks
+at the pilot's signal level, the recommendation is a fresh pilot, declared in advance, that reads both tickers.
