@@ -129,7 +129,7 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
   loads candles only through December 9, so the window it uses for the correction has to be extended
   without moving the frozen 62-week backtest window.
 - **Test M re-run** on December 9 to 10 data with nothing changed.
-- **Tests K3 and K1b** (gold and bitcoin perpetual carry, forward): score after February 23, 2027 with
+- **Tests K3, K1b and K4** (gold, bitcoin and index-pair perpetual carry, forward): score after February 23, 2027 with
   `scripts/kalshi-perps/` as declared. Do not change the contract, dates or costs.
 - **Kalshi perpetuals** have a public, unauthenticated API (`/trade-api/v2/margin/...`): markets, funding
   history, order books, candles. See `reports/kalshi-perps-carry.md`.

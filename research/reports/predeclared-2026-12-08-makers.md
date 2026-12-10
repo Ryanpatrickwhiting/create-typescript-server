@@ -777,3 +777,52 @@ each half), entered at Kalshi's first funding time on or after 2026-12-15 00:00 
 weeks. Scored with `scripts/kalshi-perps/score.mjs` unchanged apart from the window. Ether is reported beside
 it and does not decide. A pass carries the same label as Test K: adds up on published numbers at today's
 interest terms, not shown to be executable.
+
+## Test K4: an index perpetual against its fund's perpetual, both on Kalshi (declared 2026-12-10, before the SPY or QQQ perpetual's funding or marks were read)
+
+**Where it comes from.** Kalshi's 7% is paid on the cash posted behind open positions in eligible perpetuals,
+and positions are netted only within the same perpetual. Kalshi lists a US 500 index perpetual
+(`KXUS500PERP`) and a perpetual on the fund that tracks the same index (`KXSPYPERP`); both are eligible. A
+short in one against a long in the other carries almost no price risk, needs no second venue, and all of its
+cash would earn the 7%. By itself that is about 3.3 points a year over the funds rate, under the bar. It
+clears the bar only if the funding on the two legs differs in the right direction.
+
+**Who would pay.** Kalshi's promotion budget, and the index perpetual's longs if they pay more funding than
+the fund perpetual's longs. **Prize, before looking:** on $25,000 of cash, 4 to 5 points a year is $1,000 to
+$1,250.
+
+**What I have seen.** Test K's table by class: the two index perpetuals with 30 or more funding rows had longs
+paying 2.5% and 3.4% a year, and the median single-stock perpetual 0.24%. I have **not** seen the SPY or QQQ
+perpetual's funding, or any mark for these four markets. The direction below is fixed from the class figures.
+
+**Structure.** Short $10,000 of `KXUS500PERP`, long $10,000 of `KXSPYPERP`, quantities fixed at entry. Both pay
+funding daily at 21:00 UTC. Second pair, reported beside it: short `KXUSTECH100PERP`, long `KXQQQPERP`.
+
+- **Funding:** each leg's published rate on its quantity times the mark in the same row. The short receives a
+  positive rate; the long pays one.
+- **Price result:** marked each Tuesday at the funding time from the marks in the funding rows: the long's
+  gain less the short's loss.
+- **Cash tied up:** $6,667 a leg, $13,333 for the pair, all of it credited 7% a year (also reported at 5.25%,
+  3.50% and nothing).
+- **Costs, from Kalshi Prime's published entry-tier rates plus 3 basis points a side for the spread:** index
+  leg 3.72 basis points a side, fund leg 15. One round trip of the pair is $37.44, half charged in the first
+  week and half in the last. Also reported with no costs and double costs.
+- **Forced close:** if the short's mark is more than 40% above entry or the long's more than 40% below, both
+  legs are closed, a second round trip is charged, and the pair is entered again at the next funding time.
+- **Statistic:** weekly results (funding, price result, interest, less costs, less the federal funds rate on
+  $13,333), divided by $13,333; yearly figure is the weekly mean times 365.25 / 7; t from the weekly figures.
+
+**Deciding test, forward.** Entered at the funding time on Tuesday, December 15, 2026 and held ten weeks to
+Tuesday, February 23, 2027. **Pass** for the US 500 pair: at least +4.0 points a year over the funds rate, t
+at least 2.0, above zero in each half. A pass means "adds up on published numbers at today's interest terms,
+not shown to be executable, and dependent on Kalshi not treating the pair as abuse of the program".
+**Fail** otherwise. The Tech 100 pair is reported beside it and does not decide.
+
+**Look at the past, not deciding.** The same scoring from Tuesday, November 10 to Tuesday, December 8, 2026
+(four weeks, all the history the fund perpetuals have).
+
+**Limits known in advance.** The fund's price drops when it pays a distribution (SPY's falls in the forward
+window) and the index may or may not: the price result will carry that difference and I do not know how the
+perpetual treats it. Each leg is margined alone, so one can be liquidated while the other gains. The program's
+terms let Kalshi withhold payment for conduct "inconsistent with the purpose of the Program", and a pair held
+only to collect the payment is closer to that line than a position hedged elsewhere. Four weeks of history.
