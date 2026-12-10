@@ -1,0 +1,29 @@
+You are a research subagent in the repository C:\Users\Ryanp\Projects\create-typescript-server (branch claude/kalshi-arbitrage-prediction-8tdl52). Read research/AGENTS.md first; its rules bind you. Then skim research/reports/TEST-LEDGER.md so you know what has been tested.
+
+TASK: a rule-reading survey of Kalshi's open markets. Find markets whose settlement rule says something materially different from what the title suggests, and where the current price looks like it follows the title. This is a survey that produces candidates to watch. It is not a trading test and it decides nothing.
+
+WHY: every test in the ledger that used speed or a public forecast has failed, because faster or better-informed traders set the price. Reading the full rule text of thousands of markets is slow work that few traders do. The question is whether that work finds anything.
+
+HARD LIMITS
+- Read-only. Public unauthenticated endpoints only (https://api.elections.kalshi.com/trade-api/v2 for markets, events, series and order books; the rulebook PDFs that market records link to). User-Agent "research-readonly/1.0". At least 1.3 seconds between requests to one host. Hard cap 4,000 requests. Never log in, create an account, or solve a CAPTCHA.
+- Never invent a fact. Every claim about the world (a score, a date, a filing, a published number) needs a primary source URL and fetch time. If you cannot source it, say "not established".
+- No git commands that change state. Do not touch research/data, the recorders, or other projects' processes. Keep C: above 10 GB free; store only what you need.
+- Do not give advice. Report what the rule says, what the price is, and what is and is not established.
+
+METHOD
+1. Inventory: list all open events and markets (paginate). Keep markets that close within 90 days and have open interest or 24-hour volume above a floor you choose so that about 1,500 to 3,000 markets remain; state the floor. Save ticker, title, subtitles, rules_primary, rules_secondary, early-close condition, settlement source, strike fields, close and expiration times, bid, ask, last, volume, open interest.
+2. Screen every kept market's rule text (in code first, then by reading) for clauses of these kinds, and others you notice:
+   a) the deadline or time zone in the rule differs from the one in the title ("by" against "before", announcement against effective date, market close against event date);
+   b) the source named in the rule is narrower or different from what a reader would assume (one specific agency page, one data vendor, a preliminary against a revised figure, a specific rounding);
+   c) the event as defined needs more, or less, than the headline (a bill "passes" against "becomes law"; "announces" against "takes office"; an acting official counting or not counting; a threshold that is inclusive or exclusive; what happens on a tie, a cancellation, a postponement, a void);
+   d) early-close or "resolves to the last traded price / fair value" provisions, and fractional (scalar) settlement provisions;
+   e) rules that were amended or clarified after listing (rules_secondary notes, "clarification" text).
+3. For each flagged market, read the whole rule and decide whether the difference matters now: is there a realistic state of the world, given what is publicly known today, in which the title reading and the rule reading settle differently? Then compare with the price. Keep only cases where (i) the two readings plausibly diverge, and (ii) the price is hard to explain under the rule reading, or the cheap side under the rule reading costs under 15 cents or over 85 cents with a public fact pointing the other way.
+4. Within-event consistency: for events with several markets (ladders, date ladders, mutually exclusive outcomes), check whether the rule text makes one market a strict subset of another and whether the bids and asks respect that after Kalshi's taker fee (0.07 x p x (1 - p) per contract, rounded up to the cent on a 100-contract order). Report violations with the order-book sizes at the time.
+
+OUTPUT
+- Report: research/reports/rule-reading-codex.md. Lead with the answer in plain prose: how many markets were read, how many were flagged, how many survive, and whether any is worth watching. Then a table of at most 20 surviving candidates, strongest first: ticker, title, the rule sentence that matters (quote under 40 words), the fact that makes it matter (with source and fetch time), bid, ask, depth at the best price, close date, what would settle the question, and your confidence (low, medium, high) with the reason. Then a short list of clause types that were common but harmless. Then what you could not establish.
+- Be hard on your own candidates: for each one, write the strongest reason it is NOT mispriced. A report with zero survivors is an acceptable result.
+- Scripts: research/scripts/rule-reading/ (TypeScript or Python, no new dependencies). Raw data: C:\Users\Ryanp\Projects\research-ideas-data\rule-reading\ with a request log.
+- Progress: append one line per step ("HH:MM:SS step status") to C:\Users\Ryanp\Projects\create-typescript-server\.holding\rule-reading-progress.log, at least every ten minutes, and write DONE as its last line.
+- Do not edit TEST-LEDGER.md, SLICE1-SUMMARY.md or AGENTS.md; the main agent records results. Finish by running `npm run typecheck` in research/ if you added TypeScript under src/, and say whether it passed.

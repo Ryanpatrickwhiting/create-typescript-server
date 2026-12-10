@@ -150,7 +150,7 @@ funding than the fund's. I fixed the direction from the class figures before rea
 perpetual. Over the four weeks the fund perpetuals have existed (November 10 to December 8) it went
 the other way: SPY's longs paid 2.25% a year and the index short received −0.46%. The pair returned
 −2.75 points a year after costs and +0.91 with no costs. The Tech 100 and QQQ pair showed +6.8 points,
-but $71 of its $70 total was price movement between the two marks, not carry (t 1.17). Nothing here.
+but its whole $70 gain was movement between the two marks, not carry (t 1.17). Nothing here.
 The forward run (December 15 to February 23) is declared and will be scored with the others. Code:
 `scripts/kalshi-perps/score-k4.mjs`.
 
