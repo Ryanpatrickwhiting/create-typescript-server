@@ -561,3 +561,88 @@ mostly already under way, so the count cannot be compared with the pilot's 58 ga
 **Reading.** Reported next to the pilot as a diagnostic: confirmed locks by game with their dollar size, and how
 many would have been seen with one ticker. It cannot turn the pilot into a signal; if it shows confirmed locks
 at the pilot's signal level, the recommendation is a fresh pilot, declared in advance, that reads both tickers.
+
+## Test K: Kalshi's perpetual futures, hedged, with the interest Kalshi pays on the funds behind them (declared 2026-12-10, before any Kalshi funding rate or mark price was looked at)
+
+**Where it comes from.** Gemini's survey of venue promotions ([`promotions-survey-gemini.md`](promotions-survey-gemini.md))
+reported that Kalshi now lists perpetual futures and pays 7% a year on the funds behind open positions. I read
+Kalshi's own pages: 150 perpetual markets (stocks, crypto, metals, currencies, energy, indices), about $122 million of
+open interest and $3.1 billion traded in 24 hours on December 10. The rules that matter:
+
+- Funding is paid every 8 hours on bitcoin and other crypto (daily on the rest). A positive rate is paid by longs
+  to shorts. The rate is the period's average premium of the future over the index, **set to zero when it is under
+  0.01% in absolute value**, and capped at 2% per period.
+- Cash in the perpetuals account earns 3.50% a year. Funds behind open positions earn 7% on days the account holds
+  a position in a qualifying market (bitcoin, ether, solana, HYPE, gold, silver, US Large Cap, Tech 100), provided
+  open interest is at least 1.5 times those funds. The 7% covers $100 million of funds across all users (scaled
+  down pro rata above that) and ends when $7 million has been paid out.
+- Bitnomial's perpetuals pay shorts a fixed 0.01% every 8 hours (Test B), which is exactly Kalshi's zero threshold.
+
+**Who would pay.** Kalshi's promotion budget (the 7%), Bitnomial's longs (the fixed rate), and Kalshi's longs
+whenever its future trades above the index. **Prize, before looking:** on $25,000 of cash, 4 points a year over the
+funds rate is $1,000 a year; the structures below would need 8 to 10 points to be worth the two-venue margin risk.
+
+**What I have looked at before writing this.** The list of Kalshi's perpetual markets with open interest and
+volume; the funding history's shape only (which tickers, how many rows, first and last time: bitcoin, ether, solana
+and XRP have about 570 rows from 2026-06-03 20:00 UTC); the help pages on funding, margin, fees and interest; the
+risk parameters. Tests B and C and their results (Bitnomial paid 0.01% in every interval and its index follows the
+coin to a few basis points; Coinbase's funding ran 4% to 8% a year). **I have not seen any Kalshi funding rate or
+mark price**: the probe (`scripts/kalshi-perps/probe.mjs`) prints row counts and times and stores neither.
+
+**Data.** Kalshi's public funding history (`/margin/funding_rates/historical`) for `KXBTCPERP` and `KXETHPERP`:
+funding time, rate, mark price. Bitnomial's public funding history for `BTCUR` and `ETHUL` (rate and index),
+refreshed to today. Coinbase one-minute candles for `BTC-USD` and `ETH-USD` (the coin's price at a funding time is
+the close of the last minute before it). The effective federal funds rate from the New York Fed.
+
+**Two structures, each scored for bitcoin and for ether.** Each is one position of $10,000 notional, entered at the
+first funding time of its period and held to the last, with the future's quantity fixed at entry.
+
+- **K1, short Kalshi's future and hold the coin.** Period: Kalshi's first funding time (2026-06-03) to its last
+  before scoring. Receives Kalshi's funding when positive and pays it when negative, on quantity times the mark at
+  each funding time. Price result: the coin's gain less the future's loss, at the marks in the funding rows and the
+  coin's price at the same times. Cash tied up per dollar of position: 1.00 for the coin and 0.667 at Kalshi.
+- **K2, long Kalshi's future and short Bitnomial's.** Period: the first Bitnomial interval on or after 2026-09-04
+  that both venues cover, to the last. Receives Bitnomial's funding as published, pays Kalshi's when positive (and
+  receives it when negative). Price result: the Kalshi mark's change less the Bitnomial index's change, each at its
+  own funding times nearest the entry and exit. Cash per dollar: 0.667 at Kalshi and 0.50 at Bitnomial (25% margin
+  and 25% reserve, the Test B assumption) = 1.167.
+
+**Interest.** Kalshi's funds (0.667 per dollar of position) are credited 7% a year for every day of the period.
+This is **today's published rate applied to past funding**: I could not establish when the 7% began, and it may be
+scaled down, so the result is "what the structure would earn on today's terms if funding behaves as it did", not a
+realised history. The same result is reported at 5.25% (scaled halfway) and at 3.50% (the standard rate). The coin
+and the Bitnomial margin are credited nothing.
+
+**Costs, which are assumptions.** Kalshi's fee tiers are not readable without an account; its documentation's
+example rates are 12 basis points for a taker. Primary case: 12 basis points a side at Kalshi plus 3 for the
+spread; the coin at 18 basis points a side (Test C); Bitnomial at 5 basis points of slippage a side plus 8 of fees
+for the round trip (Test B). So one round trip costs 66 basis points for K1 and 48 for K2, half charged in the
+first week and half in the last. Also reported with no costs and with double costs.
+
+**Forced close.** If Kalshi's mark at a funding time is more than 40% above the entry (K1) or more than 40% below
+it (K2), the position is closed there, a full round trip is charged, and it is entered again at the next funding
+time.
+
+**Statistic.** The unit is the week (seven days from the first funding time; a partial last week is dropped). A
+week's result is funding received less funding paid, plus the price result marked at the last funding time of each
+week, plus Kalshi's interest, minus costs, minus the federal funds rate on the cash tied up. It is divided by the
+cash tied up. The yearly figure is the weekly mean times 365.25 / 7; the t-statistic is from the weekly figures.
+
+**Pass rule, for each structure.** For bitcoin and for ether separately: at least +4.0 points a year over the funds
+rate on the cash tied up; t at least 2.0; above zero in each half of the weeks. The structure passes only if both
+coins pass. A pass is reported as "adds up on published numbers at today's interest terms, not shown to be
+executable": order-book depth, Kalshi's actual fee tier, a broker for Bitnomial with its fees and margin, and the
+cost of moving cash between two venues as prices move all stay open. **Fail** otherwise.
+
+**Reported but not deciding.** (1) The share of Kalshi's funding periods with a zero rate, and the mean rate on a
+yearly basis, for the two coins. (2) The same two numbers for every perpetual market with at least 30 funding
+rows, grouped by asset class: this is a look at where funding is far from zero, and anything it suggests is
+exploratory. (3) K1 and K2 at 5.25% and 3.50% interest, and with no interest. (4) K1 entered only while the last
+seven days of funding are at least the funds rate plus 6 points and exited below plus 1 (the Test C rule).
+(5) The largest move of the Kalshi mark against the position over 8 hours and 7 days, and the largest gap between
+the Kalshi mark and the coin, and between the Kalshi mark and Bitnomial's index, at a funding time.
+
+**Limits known in advance.** Six months of history for K1 and three for K2, in which bitcoin fell part of the way.
+The 7% is a promotion with a stated end and a capacity that today's open interest could already exceed. Marks at
+funding times are not prices at which the position could have been opened. A position on two venues can be
+liquidated on one while it gains on the other. Nothing here is an instruction to trade.
