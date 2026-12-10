@@ -383,8 +383,9 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   Three hours on December 9 to 10, 58 games (college basketball and hockey), 95 sweeps: the two venues crossed
   before fees in 45 of 5,288 readings and never after fees (closest $1.001 to $1.003 for a $1.00 payout); my own
   re-score agrees. The recorder read only one of Kalshi's two tickers per game, and a spot check found the other
-  cheaper in 23 of 150 comparisons, so this is not evidence that the venues never cross. A both-ticker
-  diagnostic is in the report. [`novig-kalshi-pilot.md`](novig-kalshi-pilot.md).
+  cheaper in 23 of 150 comparisons. A both-ticker diagnostic on the 37 games still open (2,940 readings, mostly
+  live) found 8 locks at a first reading, all in the middle of a price jump, and none still there 8 seconds
+  later. Nothing argues for a longer recording. [`novig-kalshi-pilot.md`](novig-kalshi-pilot.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.

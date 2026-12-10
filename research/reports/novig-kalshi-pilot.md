@@ -284,3 +284,32 @@ each game was read about once every 112 seconds.
 weaker than it looks, and I do not count it as evidence that the two venues never cross. A diagnostic that
 reads both tickers on the games still open was declared at 02:03 UTC in the pre-declared file and is reported
 below when it ends.
+
+### Both-ticker diagnostic (02:04 to 04:15 UTC, December 10; decides nothing)
+
+Recorded with `scripts/novig-kalshi/diagnostic-both-tickers.mjs`, summarised with `diagnostic-summary.mjs`
+(output in `research-ideas-data/novig-kalshi/diagnostic/summary.txt`). It stopped at 04:15 UTC, half an hour
+before the declared end, when it reached the declared cap of 3,000 Novig requests (5,896 Kalshi requests, no
+refusals).
+
+| | |
+|---|---|
+| Games still open on Novig | 37 (5 of them seen before their scheduled start) |
+| Sweeps / readings | 185 / 2,940 (183 before start, 2,757 after) |
+| Directions where the second ticker had the cheaper best Kalshi price | 504 of 4,261 (12%) |
+| Locks at a first reading | 8, in 5 games, all after the start (1 of them visible with one ticker) |
+| Still there at the second reading, 8 seconds later | **0** |
+| Smallest cost after fees before start, both tickers / one ticker | $1.0038 / $1.0086 |
+
+The eight first readings showed between $0.07 and $77.86 (four of them above $15). In every one the price
+was in the middle of a jump: eight seconds later all three books had moved to the new level and the pair cost
+more than $1.00 again. Seven of the eight needed the second ticker, which this script reads 1.25 seconds
+after the first, so part of what they show is my own reading order during a jump and not two prices that
+stood side by side. Novig's public book can also be up to five seconds old.
+
+**Reading.** With both tickers read, the late games of the same evening still showed no lock that lasted eight
+seconds. The second ticker does improve the price about one time in eight, but not by enough to cross fees
+while the game is quiet, and during a jump the crossing is gone before a public reader could confirm it.
+Capturing it would mean being faster than the people quoting both venues, which is not a contest this project
+can win. The evidence before games start is thin (5 games, 183 readings), so the pre-game question is not
+fully closed, but nothing here argues for a longer recording.
