@@ -1,0 +1,13 @@
+You are starting cold in the repository at C:\Users\Ryanp\Projects\create-typescript-server on branch claude/kalshi-arbitrage-prediction-8tdl52. You have no other context. This is a read-back check of the project's written record: do not modify, create or delete any file, do not run any git command that changes state, do not make any network request, and do not read research/data/lip-books or the gemini-rewards\test-g folder.
+
+Using only what is written in the repository and the data folders it points to, answer these, citing the file (and line or section) each answer came from:
+
+1. Which file did you read first, and how did you find it? List the rules that bind you in this project.
+2. Test P: what was the question, the verdict and the headline numbers? Where is its report, its code, and its raw data on disk? Confirm the data folder exists by listing its top-level contents.
+3. Which tests are still recording, where do they record, and when and with what command are they to be scored?
+4. What is the status of Test C, and what exactly has to happen to finish it?
+5. Has anything in this project passed a pre-declared test? Name the one price pair that cleared the alert thresholds and say why it is not riskless.
+6. Suppose you wanted to propose a new test. What does the record say you must do before pulling data, and which ideas are listed as not yet tested?
+7. Gaps: list anything you looked for and could not find, anything ambiguous or contradictory between files (for example dates or figures that disagree), and any path named in research/AGENTS.md or research/reports/TEST-LEDGER.md that does not exist on disk. Check at least 25 of the named paths.
+
+Write the answers as plain text to stdout only. Be specific and brief.

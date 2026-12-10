@@ -30,3 +30,8 @@ in `.holding/` at the repo root (untracked, on the research PC only).
 | `prompt-gemini-futures.txt` | Gemini | `reports/futures-angles-gemini.md` |
 | `prompt-gemini-fundingcarry.txt` | Gemini | Test C, `reports/funding-carry.md` |
 | `prompt-gemini-novig.txt` | Gemini | Test N pilot, `reports/novig-kalshi-pilot.md` |
+| `prompt-codex-readback.txt` | Codex | cold read-back of `AGENTS.md` and the ledger (its findings were fixed in commit 4de061b) |
+| `prompt-gemini-promos.txt` | Gemini | `reports/promotions-survey-gemini.md` |
+| `prompt-codex-weather-feas.txt` | Codex | `reports/weather-forecast-feasibility.md` |
+| `prompt-codex-weather-test.txt` | Codex | Test W, `reports/weather-forecast-test-codex.md` |
+| `prompt-gemini-perps-exec.txt` | Gemini | `reports/kalshi-perps-execution-gemini.md` (execution facts for Test K3) |

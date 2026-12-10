@@ -1,0 +1,25 @@
+You are a research subagent in the repository C:\Users\Ryanp\Projects\create-typescript-server (branch claude/kalshi-arbitrage-prediction-8tdl52). Read research/AGENTS.md first; its rules bind you. You wrote research/reports/weather-forecast-feasibility.md earlier today; reuse research/scripts/weather-forecast/ (wf_http.py for pacing and the request log).
+
+TASK: build and run Test W exactly as declared in research/reports/predeclared-2026-12-08-makers.md, section "Test W". Read that section twice. Implement it literally. If a rule is ambiguous or cannot be implemented as written, do not choose the reading that helps the result: stop on that point, record it in the report under "Ambiguities", implement the most literal reading, and say what the alternative would be without running it.
+
+HARD LIMITS
+- Read-only, public unauthenticated endpoints only, User-Agent "research-readonly/1.0", at least 1.3 seconds between requests to one host. Never log in or create an account.
+- Never invent or interpolate data. A missing forecast card, high, or candle is a missing observation, handled as the declaration says.
+- No git commands that change state. Do not touch research/data, the recorders, or other projects' processes.
+- Disk: C: must stay above 10 GB free. NOAA's national NBP text objects are about 35 MB each: stream each one, keep only the 24 settlement stations' cards (plus the object's Last-Modified and URL), and never write the full object to disk. Check free space before the pull and every 20 objects; stop if it falls below 10.5 GB.
+- Do not change the declared rules, thresholds, dates or statistic after seeing any result. Extra analyses you think of afterwards go in a separate "Exploratory" section, clearly labelled, and do not change the verdict.
+
+DATA TO PULL (request budget: about 200 NOAA objects, about 30 Iowa Environmental Mesonet requests, and Kalshi candles for the markets of October 1 to December 9 only; use the batch candle route for live markets where the documentation allows, as your feasibility report describes; hard cap 12,000 requests in total)
+1. NBP cards: 07:00 UTC run on D for D = September 1 to December 9, 2026, and for the non-deciding variant the 19:00 UTC run on D-1. Save per station-date: the three percentile values for the column valid at 00:00 UTC on D+1, the run time printed in the card, the object's Last-Modified.
+2. Daily Climate Report highs for the 24 stations, September 1 to December 9, from Iowa Environmental Mesonet's CLI archive (find the documented endpoint; record it). Save station, date, high.
+3. Kalshi: the markets of every event from October 1 to December 9 with strike_type, floor_strike, cap_strike and result (your candle-index files already hold the inventory; refresh fields you lack), and one-minute candles covering 23:00 UTC on D-1 to 10:00 UTC on D for each market.
+
+SCORING
+- Put pure functions (probability from the pool, strike test, fee, trade rule, daily statistic) in research/src/weatherforecast/ in TypeScript with unit tests (node:test, files ending .test.ts, imports ending .js), and the scorer in research/scripts/weather-forecast/score.ts. The scorer runs offline from the saved data and prints every number the declaration asks for: the verdict on the four pass conditions, then each "reported but not deciding" item.
+- Write a second, independent re-computation of the headline (number of trades, mean net result per contract, t, the two half sums) in Python under research/scripts/weather-forecast/recheck.py that shares no code with the TypeScript scorer, and report whether the two agree.
+
+OUTPUT
+- Report: research/reports/weather-forecast-test-codex.md. Lead with the verdict in plain prose. Then: data coverage (cards found, late or missing; highs found; markets with a usable candle), the four pass conditions with their numbers, the non-deciding items, ambiguities, limits. Include ten example trades with every input (station, date, the three percentiles, pool size, model probability, bid, ask, fee, side, result) so they can be checked by hand.
+- Raw and derived data: C:\Users\Ryanp\Projects\research-ideas-data\weather-forecast\test-w\ (create it), with a request log.
+- Progress: append one line per step ("HH:MM:SS step status") to C:\Users\Ryanp\Projects\create-typescript-server\.holding\weather-test-progress.log, at least once every ten minutes during long pulls, and write DONE as its last line.
+- Finish by running `npm run typecheck` and `node --import tsx --test src/weatherforecast/*.test.ts` in research/ and report the results. Do not run the full test suite.

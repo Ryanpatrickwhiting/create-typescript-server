@@ -48,6 +48,7 @@ test, not yet scored; **descriptive** = a survey or audit with no pass bar.
 | Following large bets | Large bets in personnel markets | no finding | +5.43c a contract, t 0.89, 30 events | `informed-flow.md` | `scripts/informed-flow/`, `src/informed/` | `informed-flow` |
 | Public sources against Congress | Can public feeds match what insiders know? | no finding on speed | executive-order market: a program trades within 3 seconds of the post; $5 left after a minute | `congress-info.md`, `congress-codex.md`, `congress-gemini.md` | `scripts/congress-*/` | `congress-main`, `congress-codex`, `congress-gemini` |
 | Pre-signal forward tests | Public pre-signals against the executive-order market; petition signature count against its market | recording | no scorable events yet | `congress-info.md` | `src/presignal/` | `data/presignal` |
+| W | NOAA's blended forecast (NBP percentiles, calibrated walk-forward) against Kalshi's daily high-temperature prices at 10:00 UTC | declared, running | Feasibility done: forecasts archived with publication times, one-minute bid and ask candles back to September. Scoring October 1 to December 9 | `weather-forecast-feasibility.md`, `predeclared-2026-12-08-makers.md` | `scripts/weather-forecast/`, `src/weatherforecast/` | `weather-forecast` |
 
 ## 3. Resting orders and venue incentives
 

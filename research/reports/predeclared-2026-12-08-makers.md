@@ -702,3 +702,65 @@ contract is larger than a $10,000 position, the one-ounce contract is not. Yahoo
 data, not a price at which the future could have been bought. The 7% is a promotion with a cap and an end.
 Whether Kalshi's order book would take a short of any size at the mark is not tested. Nothing here is an
 instruction to trade.
+
+## Test W: NOAA's blended forecast against Kalshi's daily high-temperature prices (declared 2026-12-10, before any forecast was compared with a price or an outcome)
+
+**Where it comes from.** Every test of a price gap between venues has failed on fees. The other way to earn
+is to price one kind of event better than the people trading it. Kalshi's 24 daily high-temperature series
+trade about a million contracts a day, largely retail. NOAA publishes a calibrated probabilistic forecast for
+each settlement station (the National Blend of Models "NBP" bulletin: the 10th, 25th, 50th, 75th and 90th
+percentiles of the day's maximum). Codex's feasibility study
+([`weather-forecast-feasibility.md`](weather-forecast-feasibility.md)) established that the bulletins are
+archived with publication times, that the 07:00 UTC run was public by 08:22 UTC on every sampled date, and that
+Kalshi serves one-minute bid and ask candles back to September. That study compared no forecast with a price
+or an outcome, and neither have I.
+
+**Who would pay.** Traders who price the buckets from consumer forecasts or from yesterday's weather, early in
+the morning before the day's observations come in. **Prize, before looking:** if 500 contracts a day could be
+bought 3 cents under fair value, about $450 a month. If market makers already quote off this same bulletin,
+nothing.
+
+**Sample.** All 24 series, event dates September 1 to December 9, 2026. Dates through September 30 only build
+the calibration. Trades are scored for **October 1 to December 9** (70 dates).
+
+**Forecast.** For event date D and each station: the NBP card from the **07:00 UTC run on D**, read from
+NOAA's public archive, used only if the stored object's timestamp is before 10:00 UTC. The column is the one
+whose valid time is 00:00 UTC on D+1 (the maximum for D). Fields: `TXNP1`, `TXNP5`, `TXNP9`. Median = `TXNP5`.
+Spread = (`TXNP9` − `TXNP1`) / 2.563, floored at 1.0 °F. A missing or late card means no trade for that
+city-day. There is no fallback source.
+
+**Calibration, walk-forward.** For every earlier station-day with a card and a published high, the
+standardized error is z = (high − median) / spread, where the high is the station's Daily Climate Report
+maximum from Iowa Environmental Mesonet's archive. For date D the pool is every station's z from September 1
+through D−2 (D−1 is left out because its final report may not be public by 10:00 UTC). The pool must hold at
+least 500 values. The model's probability for a market is the share of pool values for which
+round(median + spread × z), halves rounded up, satisfies the market's strike (`strike_type`, `floor_strike`,
+`cap_strike` from Kalshi). Nothing else is fitted.
+
+**Price.** For each market of the event, the last one-minute candle with both a YES bid close and a YES ask
+close, ending after 09:00 and at or before **10:00 UTC on D**. No such candle means no trade in that market.
+
+**Trade rule.** One contract a signal, held to settlement. Buy YES at the ask if model probability − ask − fee
+is at least 0.03. Buy NO at (1 − bid) if (1 − model probability) − (1 − bid) − fee is at least 0.03. Fee per
+contract: Kalshi's taker fee on a 100-contract order, ceil(7 × p × (1 − p) × 100) / 100 dollars, divided by
+100. Result per contract: payoff by Kalshi's own `result` for the market, less price, less fee.
+
+**Statistic.** The 70 daily sums of results (a date with no trade counts as zero); t = mean / standard error
+of those sums. Mean net result per contract over all trades.
+
+**Pass rule.** All four: at least 300 trades; mean net result at least +2.0 cents a contract; t at least 2.5;
+the sum is positive in each half (October 1 to November 4, November 5 to December 9). A pass means "worth a
+forward test on recorded order books", because candle closes are not sizes that could be filled. **Fail**
+otherwise.
+
+**Reported but not deciding.** (1) The same test at 00:00 UTC on D with the 19:00 UTC run of D−1 (pool
+through D−2; candle ending after 23:00 and at or before 00:00). (2) Brier scores of the model and of the
+market's mid on the markets with a price, and the slope from regressing (outcome − mid) on (model − mid),
+clustered by date. (3) Results by side (YES, NO), by price band (under 0.15, 0.15 to 0.85, over 0.85) and by
+city. (4) Thresholds of 0.00, 0.05 and 0.10 in place of 0.03. (5) Only candles ending at exactly 10:00.
+(6) The count of city-days where the Climate Report high does not fall in the market Kalshi settled YES.
+
+**Limits known in advance.** A candle's close may be older than the book at 10:00 and says nothing about
+size. The forecast's maximum covers 12:00 UTC on D to 06:00 UTC on D+1, while the Climate Report covers the
+local-standard-time day; calibration absorbs the average difference only. NOAA changed the blend on November
+3. Seventy dates in one autumn. Kalshi settles on a vendor's value that can differ from the Climate Report.

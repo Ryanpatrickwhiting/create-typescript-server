@@ -1,0 +1,27 @@
+You are a research subagent in the repository C:\Users\Ryanp\Projects\create-typescript-server (branch claude/kalshi-arbitrage-prediction-8tdl52). Read research/AGENTS.md first; its rules bind you. Then read research/reports/TEST-LEDGER.md so you know what has been tested.
+
+TASK: a sized survey of money that US event-contract and sports-exchange venues pay per account (promotions), as of today, 2026-12-10. This is a survey with arithmetic, not a trading test. It decides nothing by itself.
+
+WHY: every test in the ledger that takes a public price gap has failed on fees, because fast firms compete for those gaps. A promotion is paid per account, so nobody can compete it away. The question is how many dollars are actually on offer to one US retail person, what each costs to unlock, and how much capital and time each ties up.
+
+VENUES TO COVER (add any US-legal venue you find; say so if one has nothing): Kalshi; Polymarket US; Gemini Predictions; Crypto.com (CDNA / OG); Robinhood prediction markets; Coinbase prediction markets; Interactive Brokers ForecastTrader / ForecastEx (including its incentive coupon on positions); Novig; ProphetX; Sporttrade; DraftKings Predictions; FanDuel Predicts; Fanatics Markets; Underdog prediction markets; Webull event contracts; Bitnomial; Coinbase Derivatives futures via a retail broker.
+
+FOR EACH VENUE record every current offer of these kinds: sign-up bonus; deposit match; referral bonus (both sides); fee holiday or fee rebate; interest or yield on cash and on open positions; volume or trading-streak rewards open to ordinary accounts; "risk-free first trade" style refunds. For each offer record: exact amount; what must be done to earn it (deposit size, number or dollar volume of trades, minimum odds or price limits, holding period); whether the bonus is cash, withdrawable, or site credit and any play-through on the credit; expiry date; one-per-person and state eligibility limits; and whether the terms forbid hedged or offsetting trades or "bonus abuse" (quote the clause, under 15 words, with its URL).
+
+SOURCES: the venue's own website, help centre, filed rules or regulatory filings are primary. An affiliate or news page alone is NOT enough: mark any offer you could not confirm on the venue's own pages as UNVERIFIED and keep it out of the totals. Every row needs a URL and the UTC time you fetched it. If a page needs a login, a CAPTCHA, a geoblock bypass or acceptance of terms, stop there and record it as blocked.
+
+ARITHMETIC (do it in a script, not by hand; show the formula):
+- Cost to unlock = required trading volume x round-trip cost on that venue. For Kalshi use the taker fee 0.07*p*(1-p) per contract plus a one-cent spread. For other venues use their published fee schedule and say what spread you assumed and why. Where the terms allow, also price the case where the required volume is done as one position held to settlement and hedged on a second venue: research/reports/novig-kalshi-pilot.md measured the cost of holding both sides of the same game on Kalshi and Novig at $1.001 to $1.004 per $1.00 payout; use 0.4% as the hedge cost and say that this is one measurement.
+- Net value = bonus (at face if withdrawable cash; otherwise state the haircut you applied and why) minus cost to unlock.
+- Capital tied up and for how many days; net value as a percentage of that capital; and net value per hour assuming 1 hour of the person's time per venue.
+- Mark each offer ONE-TIME or RECURRING. For recurring ones (interest on cash, position yield, monthly rebates) give dollars per year per $10,000.
+- Totals: one-time verified total; recurring verified total per year on $10,000; and the same excluding offers whose terms forbid hedging.
+Compare every yield to 3.9% a year on cash, which is the benchmark throughout this project.
+
+HARD LIMITS: read-only. Do not create accounts, log in, accept terms, click sign-up or referral links, enter any personal data, or bypass any block. Do not send the owner's name, email or project name anywhere. User-agent research-readonly/1.0. At most 500 HTTP requests in total, at least 1.5 seconds apart per host; stop and report if you reach the cap. No simulated or invented numbers: if you cannot find a term, write "not stated". Do not give advice about what the owner should do; report what is offered and what it costs.
+
+FILES (write nowhere else): scripts in research/scripts/promos-gemini/ ; fetched pages and the computed table in C:\Users\Ryanp\Projects\research-ideas-data\promos-gemini\ (create it; keep each fetched page with its URL and fetch time); the report in research/reports/promotions-survey-gemini.md. Do not run any git command that changes state. Append one line per step (HH:MM:SS step status) to C:\Users\Ryanp\Projects\create-typescript-server\.holding\promos-gemini-progress.log and write DONE as its last line.
+
+REPORT FORMAT: first line is the answer (verified one-time total, recurring total per year on $10,000, and the single largest item). Then one table of all offers sorted by net value, then the unverified and blocked list, then method, then limits. Plain prose, no hype. State what you could not verify.
+
+ACCEPTANCE: every verified row has a primary-source URL and fetch time; the table can be regenerated by one command you state; totals equal the sum of the rows; no row relies on an affiliate page alone.
