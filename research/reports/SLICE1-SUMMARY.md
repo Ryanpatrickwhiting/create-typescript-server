@@ -379,6 +379,12 @@ Every rule that takes displayed prices has failed on fees. This round tested res
   3.9% anyway, so after assumed costs it left about 1.5 points a year over the funds rate (about $60 in 14 weeks
   on $15,000), against a bar of 4. Fees, margin and the order book are not public.
   [`bitnomial-fixed-funding.md`](bitnomial-fixed-funding.md).
+- **Kalshi against Novig on the same games (Test N pilot, by Gemini): no signal as recorded, with a blind spot.**
+  Three hours on December 9 to 10, 58 games (college basketball and hockey), 95 sweeps: the two venues crossed
+  before fees in 45 of 5,288 readings and never after fees (closest $1.001 to $1.003 for a $1.00 payout); my own
+  re-score agrees. The recorder read only one of Kalshi's two tickers per game, and a spot check found the other
+  cheaper in 23 of 150 comparisons, so this is not evidence that the venues never cross. A both-ticker
+  diagnostic is in the report. [`novig-kalshi-pilot.md`](novig-kalshi-pilot.md).
 - **Rest-and-hedge in sports game markets (Test M2, by Codex): not run.** 1,042 games are listed on both US
   venues, but no pair passes the rule that settlement terms must be shown equal (each venue settles a cancelled
   game at its own fair price), and Polymarket US's public book is 14 to 24 seconds old.

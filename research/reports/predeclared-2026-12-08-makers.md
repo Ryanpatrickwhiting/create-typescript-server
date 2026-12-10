@@ -543,7 +543,7 @@ people quoting both venues read them faster. Novig settles a cancelled game at f
 own rule, so a "lock" is not free of risk if a game is called off. One evening. Nothing here is an instruction
 to trade.
 
-### Test N diagnostic (declared 2026-12-10, about 02:10 UTC, after the pilot's three hours ended)
+### Test N diagnostic (declared 2026-12-10, committed 02:03 UTC, after the pilot's three hours ended and before the diagnostic's first reading at 02:04 UTC)
 
 The pilot's recorder read one of Kalshi's two tickers for each game (the YES and NO of one team's market). A
 team can also be bought through the other team's market, and a spot check of 150 side comparisons at 01:58 to
