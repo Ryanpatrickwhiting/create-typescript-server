@@ -37,3 +37,4 @@ in `.holding/` at the repo root (untracked, on the research PC only).
 | `prompt-gemini-perps-exec.txt` | Gemini | `reports/kalshi-perps-execution-gemini.md` (execution facts for Test K3) |
 | `prompt-codex-rule-reading.txt` | Codex | `reports/rule-reading-codex.md` (survey of rule text against titles and prices) |
 | `prompt-codex-first-principles.txt` | Codex (gpt-6.3-astra, extra-high effort) | `reports/first-principles-codex.md` (a cold first-principles review of the whole project and new ideas) |
+| `prompt-codex-edge-search.txt` | Codex (gpt-6.3-astra, extra-high effort), run in rounds | `reports/edge-register.md` and `reports/edge-search-codex.md` (search for repeatable edges from joining public sources; sign-up offers excluded) |

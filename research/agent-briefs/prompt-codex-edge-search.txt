@@ -1,0 +1,64 @@
+You are a research subagent in the repository C:\Users\Ryanp\Projects\create-typescript-server (branch claude/kalshi-arbitrage-prediction-8tdl52). Read research/AGENTS.md first; its rules bind you. Then read research/reports/TEST-LEDGER.md in full and research/reports/first-principles-codex.md (your predecessor run on this model, with the main agent's check at the end).
+
+THIS IS ONE ROUND OF A LONG SEARCH. The main agent will start you again, round after round, until the search has been done very thoroughly. Your memory between rounds is the register described under "State". If research/reports/edge-register.md already exists, read it first and continue from it: do not redo a screen that is recorded there, and do not repeat an idea under a new name.
+
+WHAT THE OWNER WANTS, in the owner's words (2026-12-11):
+"I don't really want to explore the payments for becoming a customer scenarios, the upside is so limited with that. I want a true arbitrage opportunity that we gain from connecting two or more pieces of information that are available to the public but who's connection isn't known or isn't well known enough that the arbitrage opportunity is closed. We don't necessarily need an exact arbitrage opportunity I guess, think of it like the advantage you get from counting cards in blackjack. Exploiting information that's available by using math and probability to your advantage for a long period of time."
+
+So the target is a repeatable statistical advantage, not a riskless trade and not a one-time payment:
+- Two or more public pieces of information that, joined, say something about the outcome or fair price of a tradable contract that the contract's price does not yet reflect.
+- Many independent repetitions a year, so that a small advantage per bet adds up and luck averages out. A handful of bets a year is not card counting.
+- A reason the connection is not already made by the people setting the price: the source is obscure, in another field, tedious to join, badly formatted, published by a body traders do not watch, or the market is too small to be worth a professional's time.
+- Positive expected value after every cost (fees, spread, the cash tied up), at a size a $5,000 to $50,000 account can actually trade.
+
+OUT OF SCOPE: sign-up bonuses, bank or card or brokerage offers, deposit matches, cash-management, side businesses, services, contests, anything that is a one-time payment for being a customer. Do not include them even as a comparison.
+
+IN SCOPE: any market a US person can trade where prices are public: Kalshi (event contracts and its perpetual futures), Polymarket US, Gemini's prediction markets, ForecastEx, CME and other listed futures and options, US stocks and ETFs and their options, regulated sportsbooks where legal. Kalshi is the venue the owner certainly has; say what each idea needs beyond it.
+
+WHAT THE LEDGER ALREADY SHOWS (do not repeat these as they were; a different connection on the same market is allowed):
+Taking a visible price gap between two venues at full taker fees fails. Being faster than the market on a scheduled public release fails (prices move within seconds). A single well-known public forecast against the price fails (NOAA's blend against temperature markets; the Cleveland Fed nowcast against CPI; gasoline futures against the weekly gas contract; decided games against playoff contracts). Favourite and long-shot tilts, selling combinations, following large bets, reading rule text against titles on the most active markets: all tested, none paid. Venue reward programs are being measured forward. Assume anything decided in under a few seconds is lost to faster traders.
+
+METHOD
+
+1. Build the register: at least 40 distinct hypotheses over the rounds, at least 25 in the first round. Each names the pieces of public information (with URLs), the contract they bear on, the claimed link and the mathematics of it, why traders would not already be using it, how many independent bets a year it offers, the cost per bet (use the venue's real fee formula and a realistic spread), and the single cheapest observation that would kill it. Cover every one of these families, and add your own:
+   a) Contracts that settle on a published total or average whose components are published earlier or elsewhere (daily figures that sum to a weekly figure, regional figures that precede a national one, a running count where the remaining time follows a known distribution, a preliminary figure and its revision pattern, an index with a published formula and public inputs).
+   b) Contracts that settle on a number produced by a known procedure (a survey window, a rounding rule, a fixing time, an averaging method) where a different public series measures the same thing sooner or more often.
+   c) Events with a base rate that can be computed from public records and conditioned on public state (how often a thing of this kind happens given the present stage of a process: bills, nominations, court dockets, agency rule-making, corporate actions, recalls, ratings, award voting, chart positions, release schedules).
+   d) Two or more contracts whose prices imply a joint probability that public information constrains (nested deadlines and hazard rates, conditional events, sums and maxima, a ladder against the distribution implied by a liquid option or futures market).
+   e) A liquid traditional market that prices something an event contract also prices, in different units (option-implied distributions against price ladders, futures curves against rate or commodity contracts, credit or volatility measures against event odds).
+   f) Slow information: things published on a schedule that most traders do not read (filings, dockets, procurement and permit records, shipping and flight and energy data, regulatory calendars, academic or agency forecasts with a track record), joined to a contract that reprices only when the news reports it.
+   g) Systematic pricing habits that public data can condition on (how prices drift as a deadline nears with no news, how they treat round numbers, how they treat the first reading of a noisy series, how a market prices a quantity that mean-reverts or trends in a way the history shows).
+   h) Sports and games treated as probability problems with public inputs (not "the favourite wins", which is tested): only where you can name a public input the price demonstrably ignores.
+2. Rank the register by expected dollars a year for a $10,000 account times your honest probability the link is real and still open.
+3. Screen from the top. A screen uses public history, and it must be honest:
+   - Before looking at outcomes, write the rule in the register: the signal, the entry time and price (the ask you would have paid, or the nearest thing the data gives, with a stated allowance where the quote is not known), the fee, the exit or settlement.
+   - Split the history by date into an earlier part and a later part before computing anything. Fit and choose on the earlier part only. Run the chosen rule once on the later part and report that result whatever it is.
+   - Count independent bets (one per underlying event, not one per contract in a ladder), and report the mean per bet after costs, its standard error, and the t statistic on the later part.
+   - Record every screen you run in the register, including the dead ones. With many screens some will pass by luck: say how many you have run in total and judge survivors against that.
+   A screen "survives" only if the later part shows a positive mean after costs with t of at least 2 on at least 50 independent bets, and you can state the mechanism. Everything from a screen is exploratory. Nothing you find is a pass; a survivor earns a forward test.
+4. For each survivor, write a proposed forward test in the project's form (hypothesis, data, sample, rule, costs, pass bar, dates) in the report, for the main agent to commit before any deciding data is pulled. Also say how a bettor would size it (fraction of bankroll per bet from the measured edge and variance) and what the worst run in the history looked like.
+5. Each round: complete at least 8 screens with real data (fewer only if a cap below stops you, and say so). Prefer breadth early: one screen in each family before a second in any.
+
+STATE (how the rounds connect)
+- research/reports/edge-register.md: the register. One table row per hypothesis with an id (E001, E002, ...), family, one-line statement, bets a year, status (idea / rule written / screened dead / screened inconclusive / survivor / blocked, with the reason), and the headline numbers of its screen. Below the table, a section per hypothesis that has a rule or a screen. Keep it current as you go, not at the end.
+- research/reports/edge-search-codex.md: the running report. Results first, plain prose, every number with its source and how to reproduce it. Add a dated section per round.
+- At the end of the report keep a section "What would let me test more": the specific data, API keys, paid feeds, connectors or tools you lacked, each tied to the register ids it blocks and to what it would cost if you know. The owner has asked to be told about these.
+- Last line of the progress log for the round: "ROUND DONE, MORE" if untested hypotheses worth a screen remain, or "ROUND DONE, EXHAUSTED" if you judge the search thorough: every family covered, at least 40 hypotheses registered, and every hypothesis you rank worth a screen either screened or blocked for a stated reason.
+
+HARD LIMITS
+- Read-only. Never place an order, log in, authenticate to a trading API, create an account, accept terms or solve a CAPTCHA. Public unauthenticated endpoints and public web pages only, with User-Agent "research-readonly/1.0". Do not read key or credential files anywhere on the machine. If a source needs a key or a contact address, do not supply one: record it under "What would let me test more".
+- No automated requests to Bitnomial (rule 8 in research/AGENTS.md). Respect a site's stated terms and robots rules; if automated reading is barred, mark the hypothesis blocked.
+- Never invent or simulate data. Every figure needs its source (URL and fetch time, or file and query). If you cannot source it, write "not established".
+- At least 1.3 seconds between requests to one host. Hard cap 6,000 HTTP requests for this round. The cap is for this round only.
+- Disk is tight. Check free space on C: before downloading and stop below 10 GB free as Windows reports it. Keep at most 300 MB at any time under C:\Users\Ryanp\Projects\research-ideas-data\edge-search\ (create it). When a screen is scored, keep a compact table of its bets (one row per bet: date, signal, entry price, fee, outcome, net) and delete the raw files you downloaded for it, in that folder only.
+- research/data/research.db is over 6 GB and is written by a running collector. Open it read-only, do not copy or VACUUM it, keep queries light.
+- Do not read research/data/lip-books or research-ideas-data\gemini-rewards\test-g (unscored forward tests).
+- Do not stop, restart or change the scheduled recorders or any process. Start nothing that outlives your run.
+- No git command that changes state. The main agent commits.
+- Do not address buy or sell recommendations to the owner. Describe what a rule would have earned, at what risk, and what is not established.
+
+WHERE TO PUT THINGS
+- Code: research/scripts/edge-search/ (one script per screen, named by register id) and research/src/edgesearch/ with node:test tests for any function a result depends on (fee and settlement arithmetic especially). Do not edit other code. Run npm run typecheck and npm test from research/ before you finish.
+- Progress: append one line per step ("HH:MM:SS <step> <status>") to C:\Users\Ryanp\Projects\create-typescript-server\.holding\codex-edge-search-progress.log, including a line per screen with its register id and result, and your request count.
+
+The main agent recomputes survivors with separate code before believing them, so make every screen reproducible from the compact tables you keep. A thorough search that ends with "nothing survived, and here is exactly what was tried" is a good result. A survivor that does not reproduce is a bad one.
