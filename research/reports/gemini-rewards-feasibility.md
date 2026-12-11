@@ -52,3 +52,4 @@ node --import tsx scripts/gem-rewards/score.ts "$g\proof-20261209\final-books" "
   scheduled task), writing outside the repository to `research-ideas-data/gemini-rewards/test-g`, capped at 2 GB.
   It stopped at 06:29 UTC that day and has run since 20:54 UTC as the scheduled task
   `PredictionMarketGeminiRewardRecorder`. Earliest scoring is December 15.
+- Gaps since then, from the recorder's own log (UTC, 2026-12-11): 14:46 to 14:52, 17:08 to 17:27 and 19:38 to 19:51, 39 minutes in all. The last two coincide with the other recorders' logged low-disk stops (free space fell below this recorder's 9 GB stop level and came back); the cause of the first was not logged. Minutes without a book earn nothing in the simulation, as declared. On restart the recorder re-lists the pools, so a restart costs about three minutes beyond the outage itself.

@@ -87,17 +87,17 @@ Node 24, TypeScript run through `tsx`, SQLite through `node:sqlite`. Imports end
 
 | Path | What |
 |---|---|
-| `research/data/research.db` | collector database: order books every 20 s for the pair catalog (Kalshi, both Polymarkets), trades, bars. Grows about 1.5 GB a day |
+| `research/data/research.db` | collector database: order books every 20 s for the pair catalog (Kalshi, both Polymarkets), trades, bars. 6.1 GB on Dec 11, growing about 0.7 GB a day |
 | `research/data/lip-books/` | forward recording for Tests L3, L3x, L5 (Kalshi reward markets). **Not to be read before scoring** |
 | `research/data/longshot-books/`, `data/hour-end/` | recordings for the long-shot resting-order and hour-end hedge studies |
 | `research/data/presignal/` | executive-order and discharge-petition pre-signal recordings |
-| `research/data/universe/`, `universe-pm/`, `crypto-cross/`, `crypto-fresh/`, `pmus-tape/`, `kalshi-15m/` | downloads behind the structural scan |
-| `C:\Users\Ryanp\Projects\research-ideas-data\<test>\` | raw downloads and score files for each test; the folder name for each test is in the ledger. About 1.8 GB in total |
+| `research/data/universe/`, `universe-pm/`, `crypto-cross/`, `crypto-fresh/`, `pmus-tape/`, `kalshi-15m/` | downloads behind the structural scan (NTFS-compressed in place on 2026-12-11; they read as before) |
+| `C:\Users\Ryanp\Projects\research-ideas-data\<test>\` | score files and small outputs for each test; the folder name for each test is in the ledger. The bulk raw downloads of finished tests (1.8 GB) were deleted on 2026-12-11 to free disk: the list is `deleted-2026-12-11.txt` in that directory and the rule is `scripts/free-space.ps1`. Re-run a test's fetch script to get its history back; snapshots taken on the day (order books, listings, web pages) cannot be fetched again as they were |
 | `C:\Users\Ryanp\Projects\research-ideas-data\gemini-rewards\test-g\` | forward recording for Test G. **Not to be read before scoring** |
 | `.holding/` at the repo root | untracked scratch: agents' raw output (`codex-*.out`, `gemini-*.out`), progress logs, the macro raw recorder's books (`stopgap-macro/data`) |
 
 Known gaps in the collector's books (UTC): Dec 5 17:43 to Dec 7 19:27; Dec 8 03:23 to 15:52;
-Dec 8 16:24 to 16:37; Dec 9 06:29 to 20:53. Polymarket US snapshots stored before
+Dec 8 16:24 to 16:37; Dec 9 06:29 to 20:53; Dec 11 17:14 to 17:21. Polymarket US snapshots stored before
 2026-12-03 18:51:53 carry the receive time, so those quotes are up to 30 seconds older than the stamp.
 
 ## What runs on this PC
@@ -115,12 +115,13 @@ Windows scheduled tasks, all starting at logon and re-checked every 5 minutes:
 
 Registration scripts are `scripts/register-*.ps1` (each takes `-Unregister`); the macro collector
 was registered by hand on 2026-12-03 and has no script (it runs `scripts/raw-book-recorder.mjs`).
-The Gemini reward recorder stops itself at 9 GB free, below the project's 10 GB floor: watch the disk. A separate hourly
+The recorders stop themselves when the disk is low: the Gemini and Kalshi reward recorders below 9 GB free, the maker-study recorder below 8 GB (decimal GB; Windows shows 9 GB as 8.4). On 2026-12-11 free space fell to 3.6 GB at about 17:15 UTC and to 6.5 GB at about 19:40 UTC and came back within minutes both times, so something outside this project writes several GB of temporary files; every recorder stopped for 5 to 19 minutes. `scripts/disk-watch.ps1` (an ordinary process, log in `data/logs/disk-watch.log`) records free space and the processes writing when it moves. Watch the disk. A separate hourly
 logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`, writing
 `research-ideas-data\funding-carry\published.jsonl`) runs as an ordinary process and stops at reboot.
 
-## Open items (2026-12-10)
+## Open items (2026-12-11)
 
+- **Disk.** 12.1 GB free (11.2 as Windows shows it) on Dec 11 after deleting finished tests' raw downloads and compressing older files in place. The project adds about 1 GB a day, and a temporary drop like the two described above (about 6 GB) still reaches the recorders' stop levels from here. Nothing more of size can be freed inside the project without deleting the phase-1 downloads (1.2 GB on disk) or touching the collector database.
 - **Tests L3, L3x, L5 and G** (reward programs, forward): score from December 15, once five full
   days are recorded. Commands are in `reports/liquidity-rewards.md` and
   `reports/gemini-rewards-feasibility.md`. Gemini keeps about seven days of tape, so score promptly.
