@@ -20,6 +20,10 @@ reward programs are still recording (see "Open items").
 1. Read-only. Never place orders, never authenticate to a trading API, never move money, never
    create accounts or accept terms. Public unauthenticated endpoints only, with the user-agent
    `research-readonly/1.0`. Do not read key files anywhere on the machine.
+   Exception, for the main agent only and with the owner's say each time: registering for free public-data API keys.
+   On 2026-12-11 keys were requested from the Energy Information Administration and api.data.gov (which covers
+   congress.gov). Keys are never written into the repository; scripts read them from the environment variables
+   `EIA_API_KEY` and `DATA_GOV_API_KEY` and must run without them. A subagent never registers for anything.
 2. Never fabricate or simulate data. If a source fails, say so and skip it.
 3. No secrets in files or commits. The GitHub repository is public.
 4. Work on branch `claude/kalshi-arbitrage-prediction-8tdl52`. No pull request unless the owner asks.
