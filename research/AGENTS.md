@@ -32,7 +32,9 @@ reward programs are still recording (see "Open items").
    runs `npm run typecheck` and `npm test`, and re-computes the headline numbers with separate code.
 7. Alert thresholds: net at least $20 and at least 15% annualized. They trigger a report to the
    owner. Nothing is ever traded.
-8. Do not stop or disturb the scheduled recorders, or processes belonging to other projects on
+8. No automated requests to Bitnomial (website, REST or WebSocket): its terms list automated collection and strategy
+   development among prohibited uses (noticed 2026-12-11; Tests B and K2 predate this).
+9. Do not stop or disturb the scheduled recorders, or processes belonging to other projects on
    this machine. Keep at least 10 GB free on C:.
 
 ## How a test is run
@@ -132,6 +134,10 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
 - **Test M re-run** on December 9 to 10 data with nothing changed.
 - **Tests K3, K1b and K4** (gold, bitcoin and index-pair perpetual carry, forward): score after February 23, 2027 with
   `scripts/kalshi-perps/` as declared. Do not change the contract, dates or costs.
+- **Scoring K3:** also report the futures leg's cash hour by hour and the result with 30% set aside; check every
+  scheduled Tuesday row and hedge bar is present first (see the main agent's check in `reports/first-principles-codex.md`).
+  `k2` in `scripts/kalshi-perps/score.mjs` marks its two legs four hours apart; do not reuse it without fixing that.
+- **FP3** (odd-lot priority in issuer tender offers): review and declare before January 4, 2027, or drop it.
 - **Kalshi perpetuals** have a public, unauthenticated API (`/trade-api/v2/margin/...`): markets, funding
   history, order books, candles. See `reports/kalshi-perps-carry.md`.
 - **Not started:** fair value from option-implied volatility on Kalshi's daily price ladders; the

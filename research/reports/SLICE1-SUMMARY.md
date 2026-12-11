@@ -470,6 +470,25 @@ Coming at the question from who pays rather than from price gaps. Three lines of
   long the SPY perpetual, so all the cash earns the 7%. Over the four weeks the SPY perpetual has existed
   the funding ran the wrong way (−2.75 points a year after costs). The forward run is scored with K3.
 
+## Update: a cold review by a newer model (2026-12-11)
+
+Codex on `gpt-6.3-astra` was asked to attack the whole question from first principles and to check the work so
+far ([`first-principles-codex.md`](first-principles-codex.md)). Its conclusion: no repeatable trading profit is
+established, and the clearest money on offer to a small account is one-time bank bonuses for new customers with
+payroll to move.
+
+- **It found an error of mine.** The Kalshi-against-Bitnomial scorer (K2) started and ended the two legs four hours
+  apart, so its "price result" was the coin's move across the gap. With that removed bitcoin still fails (−2.26 points
+  a year) and ether shows +6.46, which is exploratory. I recomputed the gap with separate code and it matches.
+- **Gold (K3) is weaker than I reported.** The 20% I assumed at the futures broker would have been exhausted on
+  November 25, when gold was 21% below entry. With 30% set aside and the promotion counted only from its start, the
+  look at the past is about +3.6 points (t 1.33), not +5.5. The declared forward test is unchanged.
+- **Test M** stays a fail: a quarter of its fills were credited at more than the triggering print, and three quarters of
+  its $17.49 came from one bitcoin pair.
+- **New ideas.** Of fifteen, the one I will take forward is odd-lot priority in issuer tender offers (small, capped per
+  holder, cheap to screen). A synchronized ether carry test is blocked: Bitnomial's terms bar automated collection of
+  its data for strategy work, so this project has stopped requesting it.
+
 ## What I'd do next (in order)
 
 1. **Keep the order-book collector running across the Dec 9 FOMC.** Executable, depth-aware evidence is the only thing that settles the arbitrage question, and the Dec 8–9 window is when gaps should be largest. This container stops background jobs after 2 hours, so it needs a scheduled task or your own machine.

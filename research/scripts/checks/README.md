@@ -23,6 +23,7 @@ and call public endpoints only.
 | `perps-exec-check.py` | Gemini's execution study of the gold perpetual: spread, depth and fill slippage recomputed from the raw order-book samples |
 | `testw-score.py`, `testw-explore.py` | Test W: own scorer written before reading Codex's result, and the exploratory bucket comparison |
 | `rule-reading-check.py`, `kalshi-event.py` | Rule-reading survey: recount, own ladder price check, and a live print of one event's rules and books |
+| `first-principles-check.py` | recomputes three claims in `reports/first-principles-codex.md`: K3's futures-leg cash, the K2 clock gap, Test M's fill tallies |
 
 Checks for Test C and Test N live beside their tests: `scripts/funding-carry/check-main.mjs`,
 `scripts/novig-kalshi/check-main.mjs`, `complement-spotcheck.mjs`, `diagnostic-both-tickers.mjs`.
