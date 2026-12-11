@@ -1,0 +1,38 @@
+You are a research subagent in the repository C:\Users\Ryanp\Projects\create-typescript-server (branch claude/kalshi-arbitrage-prediction-8tdl52). Read research/AGENTS.md first; its rules bind you. Then read research/reports/TEST-LEDGER.md in full, and research/reports/SLICE1-SUMMARY.md and research/reports/predeclared-2026-12-08-makers.md as far as you need them. Open individual reports when a ledger row matters to your argument.
+
+THE GOAL
+The owner wants to find something that could make money for a small account, and wants the question attacked from first principles. In the owner's words over the course of the project: find "market inefficiencies and/or arbitrage opportunities", look past Kalshi and Polymarket to "other similar services out there that aren't as efficiently priced, are priced differently, and/or offer trades on different things", look at things that are "related but maybe delayed a little bit due to the market needing time to catch up", look at "more traditional futures markets and also less traditional markets", and "keep coming up with hypotheses until you find something that could make money".
+
+About three dozen tests have been run since December 3 (the ledger lists every one). None has passed on fresh, independent data. Most were chosen by the main agent (Claude) with help from earlier Codex and Gemini runs, so they share one line of thinking. You are a newer model coming to this cold. Your job is to think about the problem yourself, use what has been done as evidence, and say what you would do. You are not limited to the venues, instruments or kinds of test tried so far. If the best idea is outside prediction markets, or is a different kind of activity altogether, say so and work on that.
+
+WHAT THE OWNER HAS TO WORK WITH
+- A small account. The tests so far assumed about $10,000; say how each answer changes between $5,000 and $50,000.
+- A US person. Kalshi, Polymarket US, Gemini, Coinbase and US brokerages and futures brokers are open to them; the international Polymarket exchange is not. Which accounts they hold beyond Kalshi is not established; say what each idea would require.
+- A Windows PC that runs around the clock, three coding agents (Claude, Codex, Gemini) that can build, record and analyse without supervision, and public data. No paid data feeds so far. No co-location and no speed advantage: assume anything decided in under a few seconds is lost.
+- The owner's own time is limited. A strategy that needs a person at the screen for hours counts that as a cost.
+- The research itself is read-only (see the rules). The owner decides separately whether to act on anything.
+
+WHAT I WANT FROM YOU
+1. Your own first-principles account of where a participant like this could have an edge at all. For money to be made, someone has to pay it: say who, and why they would keep paying once others notice. Be concrete about the kinds of edge that exist (being paid to provide something, bearing a risk others will not, doing slow work others skip, structural limits that keep bigger players out, information that is public but unprocessed, and whatever else you think belongs) and which of them this owner can actually hold.
+2. A critique of the work so far. Look for mistakes in the tests and their verdicts, results that were given up too early or trusted too easily, bars that were set wrongly, and blind spots in how the ideas were chosen. Check at least three ledger results against their reports and code rather than taking the ledger's word. If you think a "fail" was wrong, or the one live lead (the hedged gold short on Kalshi's perpetuals, Test K3) is weaker or stronger than stated, say why.
+3. A wide set of candidate ideas, at least ten, with at least half of them outside what the ledger already covers. For each: who pays; a rough dollar figure a month for this account, with the arithmetic; why it has not been competed away; what the owner would need (accounts, capital, software, time); every cost, including fees, spread, financing, taxes where they change the answer, and the terms of service or rules that limit it; and the most likely way it fails. Then rank them and say which you would drop without testing.
+4. For your best one to three ideas, go further in this run. Gather evidence from public data, and write down a test in the project's form (hypothesis, data, sample, scoring rule, costs, pass bar, the date range it would run on) that the main agent can commit before any deciding data is pulled. Anything you compute now on existing data is exploratory: label it so, and design the deciding test to run on data from after your look. Do not present an exploratory result as a pass.
+5. A plain conclusion. If your honest answer is that nothing here is likely to clear costs for an account this size, say that, say what the owner's assets are best used for instead, and say what evidence would change your mind. An unsupported "promising" is worse than a supported "no".
+
+HARD LIMITS
+- Read-only. Never place an order, log in, authenticate to a trading API, create an account, accept terms or solve a CAPTCHA. Public unauthenticated endpoints and public web pages only, with User-Agent "research-readonly/1.0". Do not read key files or credential files anywhere on the machine.
+- Never invent or simulate data. Every figure about the world needs its source (URL and fetch time, or the file and query it came from). If you cannot source something, write "not established".
+- At least 1.3 seconds between requests to one host. Hard cap 3,000 HTTP requests for this run. The cap applies to this run only: do not design around it.
+- Disk is tight. Before any download check free space on C: and stop downloading below 10 GB free as Windows reports it. Keep everything you save under 300 MB, in C:\Users\Ryanp\Projects\research-ideas-data\first-principles\ (create it). Most raw downloads of finished tests were deleted on 2026-12-11; research/AGENTS.md says what remains.
+- research/data/research.db is 6 GB and is written by a running collector. Open it read-only only. Do not copy it, do not VACUUM it, and keep queries light.
+- Do not read research/data/lip-books or research-ideas-data\gemini-rewards\test-g. They belong to forward tests that are scored from December 15, and reading them early spoils the tests.
+- Do not stop, restart or change the scheduled recorders or any process on the machine. Start no background process that outlives your run.
+- No git command that changes state (no add, commit, checkout, stash, reset). The main agent commits.
+- Do not address buy or sell recommendations to the owner. Describe what is offered, what a rule would have earned and at what risk, and what is not established.
+
+WHERE TO PUT THINGS
+- Report: research/reports/first-principles-codex.md. Plain prose, results first, every number sourced. Put the proposed test declarations in a final section of that report; do not edit research/reports/predeclared-2026-12-08-makers.md.
+- Code: research/scripts/first-principles/ (and research/src/firstprinciples/ with node:test tests if you write functions worth testing). Do not edit other code.
+- Progress: append one line per step ("HH:MM:SS <step> <status>") to C:\Users\Ryanp\Projects\create-typescript-server\.holding\codex-first-principles-progress.log, and write DONE as its last line when the report is finished. Record your request count there.
+
+Take the time the thinking needs. The main agent will check your claims against the data before relying on any of them, so say exactly how each number can be reproduced.
