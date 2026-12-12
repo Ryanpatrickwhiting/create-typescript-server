@@ -34,7 +34,15 @@ for(const id of process.argv.slice(2).filter(x=>/^E\d{3}$/.test(x))){
   continue;
  }
  if(!process.argv.includes("--collect"))throw Error("No print table");
- if(!["E010","E011","E012","E013","E015","E023","E026","E027","E028","E041","E042"].includes(id))throw Error("check maker schedule first");
+ if(process.argv.includes("--r3")){
+  const {series,overrides}=JSON.parse(readFileSync(fields("R3","-metadata.json"),"utf8"));
+  if(overrides.event_fee_changes.length)throw Error("check overrides");
+  for(const b of loadRows<Bet>(id)){
+   const key=b.ticker.split("-")[0];
+   const s=series.find((r:any)=>r.ticker===key||r.ticker==="KX"+key);
+   if(s?.fee_type!=="quadratic"||s.fee_multiplier!==1)throw Error("verify maker fee for "+key);
+  }
+ }else if(!["E010","E011","E012","E013","E015","E023","E026","E027","E028","E041","E042"].includes(id))throw Error("check maker schedule first");
  const bets=loadRows<Bet>(id).filter(b=>b.date>=meta.cut);
  const rows=[];
  for(const b of bets)rows.push(await tape(id,b));

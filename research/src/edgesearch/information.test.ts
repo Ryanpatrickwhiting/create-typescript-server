@@ -49,6 +49,8 @@ test("maker needs opposing taker strictly inside window and uses first printable
  const missed=rest(b,[{...p,ts:at+5},{...p,yes:.38},{...p,taker:"yes"},{...p,ts:at+1800},{...p,size:.9}]);
  assert.equal(missed.size,0);assert.equal(missed.net,0);
  const hit=rest(b,[{...p,ts:at+7,size:120},p]);
+ assert.equal(hit.fee,0);
+ assert.deepEqual(JSON.parse(JSON.stringify(hit)),hit);
  assert.equal(hit.size,7);approx(hit.net,1-.37*(1+.1/365));
  const s=restSummary([hit,missed]);approx(s.rate,.5);approx(s.all.mean,7*hit.net/2);
  const no=take([{...rows[0],x:-.1}],d).bets[0];

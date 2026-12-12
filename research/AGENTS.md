@@ -141,7 +141,7 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
 - **Scoring K3:** also report the futures leg's cash hour by hour and the result with 30% set aside; check every
   scheduled Tuesday row and hedge bar is present first (see the main agent's check in `reports/first-principles-codex.md`).
   `k2` in `scripts/kalshi-perps/score.mjs` marks its two legs four hours apart; do not reuse it without fixing that.
-- **E043** is declared in `reports/TEST-LEDGER.md` ("Not yet tested") and is run once by round 3 of the edge search; the main agent recomputes it.
+- **E043** (the opposite side of the volume-burst screen, on untouched bitcoin and ether contracts) was run once in round 3 and failed; it is closed. The declaration is in commit 26ed993.
 - **Edge search** (the owner's direction since 2026-12-11: repeatable statistical edges from joining public sources, like counting cards; no sign-up
   offers). Codex runs it in rounds from `agent-briefs/prompt-codex-edge-search.txt`; its memory is `reports/edge-register.md`. After each round the main
   agent runs `scripts/checks/edge-search-check.py`, commits, and starts the next round until the register says the search is exhausted.

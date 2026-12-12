@@ -61,7 +61,9 @@ export function rest(b:Bet,prints:Print[],makerRate=0){
  const hit=prints.filter(p=>p.ts>b.at+5&&p.ts<until&&p.size>=1&&p.taker===(yes?"no":"yes")&&
   (yes?p.yes:1-p.yes)<=limit+1e-9).sort((a,b)=>a.ts-b.ts||a.id.localeCompare(b.id))[0];
  const size=hit?Math.min(100,Math.floor(hit.size)):0;
- const fee=size?Math.ceil(makerRate*100*size*limit*(1-limit)-1e-10)/100/size:0;
+ // A zero fee is exactly zero. Rounding a zero rate minus epsilon creates
+ // negative zero, which cannot round-trip through the compact JSON table.
+ const fee=size&&makerRate!==0?Math.ceil(makerRate*100*size*limit*(1-limit)-1e-10)/100/size:0;
  const cash=size?(limit+fee)*.05*Math.max(1,(b.paid-b.at)/day)/365:0;
  const net=size?b.outcome-limit-fee-cash:0;
  return {date:b.date,ticker:b.ticker,limit,until,hit,size,fee,cash,net,dollars:net*size};

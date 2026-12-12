@@ -4,21 +4,25 @@ import {fileURLToPath} from "node:url";
 import {setTimeout as pause} from "node:timers/promises";
 import {createHash} from "node:crypto";
 import {check,api,out} from "./public.js";
-const record=join(out,"R2-http.jsonl");
+// Keep round budgets, logs and unfinished stages disjoint when reusing the R2 loaders.
+const round=process.argv.includes("--r3")||/[\\/](?:E(?:014|030|035|04[3-9]|0[5-9]\d)|r3-[^\\/]+)\.ts$/.test(process.argv[1])?"R3":"R2";
+const record=join(out,round+"-http.jsonl");
 const log=fileURLToPath(new URL("../../../.holding/codex-edge-search-progress.log",import.meta.url));
 const records=existsSync(record)?readFileSync(record,"utf8").split("\n").filter(Boolean).map(s=>JSON.parse(s)).filter(x=>x.url):[];
 export function progress(step:string){
- const line=new Date().toTimeString().slice(0,8)+" R2 "+step+" HTTP "+records.length;
+ const line=new Date().toTimeString().slice(0,8)+" "+round+" "+step+" HTTP "+records.length;
  appendFileSync(log,line+"\n");
  console.log(line);
 }
 const allowed=["api.elections.kalshi.com","query1.finance.yahoo.com","fred.stlouisfed.org","www.treasurydirect.gov","mesonet.agron.iastate.edu","home.treasury.gov","api.fiscaldata.treasury.gov"];
+const third=["api.elections.kalshi.com","external-api.kalshi.com","fred.stlouisfed.org","mesonet.agron.iastate.edu",
+ "www.tsa.gov","www.dol.gov","oui.doleta.gov","www.ishares.com","www.eia.gov","docs.kalshi.com","markets.newyorkfed.org"];
 // Exactly one writer. Count unsuccessful requests too, including robots and redirects.
 export async function get(url:string){
  const u=new URL(url);
- if(u.protocol!=="https:"||u.username||u.password||!allowed.includes(u.host))throw Error("bad URL");
+ if(u.protocol!=="https:"||u.username||u.password||!(round==="R3"?third:allowed).includes(u.host))throw Error("bad URL");
  const prev=records.findLast(x=>x.host===u.host);
- const delay=u.host==="mesonet.agron.iastate.edu"?16000:1450;
+ const delay=u.host==="mesonet.agron.iastate.edu"?16000:round==="R3"?1360:1450;
  if(prev)await pause(Math.max(0,delay+Date.parse(prev.start)-Date.now()));
  const id=records.length+1;
  if(id>6000)throw Error("HTTP cap");
@@ -28,12 +32,12 @@ export async function get(url:string){
  const r=await fetch(url,{redirect:"manual",headers:{"user-agent":"research-readonly/1.0"},signal:AbortSignal.timeout(40000)});
  const s=await r.text();
  appendFileSync(record,JSON.stringify({id,end:new Date().toISOString(),status:r.status,bytes:Buffer.byteLength(s),hash:hash(s)})+"\n");
- if(!r.ok)throw Error(id+" HTTP "+r.status);
+ if(!r.ok)throw Error(id+" HTTP "+r.status+(round==="R3"&&u.host==="external-api.kalshi.com"?" "+s.slice(0,200):""));
  return s;
 }
 export const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
 export async function cached<T>(id:string,key:string,fn:()=>Promise<T>):Promise<T>{
- const f=join(out,"R2-"+id+"-"+hash(key).slice(0,24)+".tmp");
+ const f=join(out,round+"-"+id+"-"+hash(key).slice(0,24)+".tmp");
  if(existsSync(f))return JSON.parse(readFileSync(f,"utf8"));
  const x=await fn();
  const s=JSON.stringify(x);
@@ -43,7 +47,7 @@ export async function cached<T>(id:string,key:string,fn:()=>Promise<T>):Promise<
 }
 export function clear(id:string){
  if(!/^E\d\d\d$/.test(id))throw Error("bad id");
- for(const f of readdirSync(out))if(f.startsWith("R2-"+id+"-")&&f.endsWith(".tmp"))unlinkSync(join(out,f));
+ for(const f of readdirSync(out))if(f.startsWith(round+"-"+id+"-")&&f.endsWith(".tmp"))unlinkSync(join(out,f));
 }
 export async function k(route:string){return JSON.parse(await get(api+route))}
 if(process.argv.includes("--robots")){
