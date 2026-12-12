@@ -64,7 +64,7 @@ governs for that test (Test P, for example, used the unrounded fee).
 ```bash
 npm ci
 npm run typecheck          # tsc --noEmit over src/**; scripts/ are not typechecked
-npm test                   # node:test over src/**/*.test.ts; 271 tests pass at commit 90f26d5
+npm test                   # node:test over src/**/*.test.ts; 352 tests pass after edge-search round 4
 node --import tsx --test src/<dir>/*.test.ts     # one area
 npm run arb -- --live      # one live pass over the pair catalog
 RESEARCH_DB=<copy> npm run arb -- --db --skew 5000   # replay stored books (writes arb_observations in that file)
@@ -145,7 +145,12 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
 - **E056** (forward test: the opposite side of the hockey-overtime screen on games from 2026-12-12 to 2027-04-10) is declared in `reports/TEST-LEDGER.md` under "Not yet tested"; score once after 2027-04-10 and do not look at those games' overtime prices before then.
 - **Edge search** (the owner's direction since 2026-12-11: repeatable statistical edges from joining public sources, like counting cards; no sign-up
   offers). Codex runs it in rounds from `agent-briefs/prompt-codex-edge-search.txt`; its memory is `reports/edge-register.md`. After each round the main
-  agent runs `scripts/checks/edge-search-check.py`, commits, and starts the next round until the register says the search is exhausted.
+  agent runs `scripts/checks/edge-search-check.py` and `scripts/checks/edge-search-info-check.py`, rebuilds the round's signals with a check of its own
+  (`scripts/checks/edge-search-r4-check.py` is the pattern), commits, and starts the next round until the register says the search is exhausted.
+  After round 4 (2026-12-12 UTC): 68 ids, 41 screened, no survivor. The idea ranked highest (E052, earnings release text against the word contracts on
+  the call) could be scored on two later calls only: it needs release text with a first-publication time, which most issuer and wire sites do not
+  allow scripts to collect. The SEC's site allows it but asks for a contact address in each request; the owner has been asked and has not answered,
+  so no script requests sec.gov.
 - **FP3** (odd-lot priority in issuer tender offers): review and declare before January 4, 2027, or drop it.
 - **Kalshi perpetuals** have a public, unauthenticated API (`/trade-api/v2/margin/...`): markets, funding
   history, order books, candles. See `reports/kalshi-perps-carry.md`.

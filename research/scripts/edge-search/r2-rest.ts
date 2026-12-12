@@ -6,7 +6,7 @@ import {rest,print,restSummary,type Print} from "../../src/edgesearch/informatio
 async function tape(id:string,b:Bet){
  const old=b.at<sec("2026-10-12");
  const url=(old?"/historical/trades?":"/markets/trades?")+"ticker="+encodeURIComponent(b.ticker)+
-  "&min_ts="+b.at+"&max_ts="+Math.min(b.at+1800,Math.ceil(Number(b.signal.close)))+"&limit=1000";
+  "&min_ts="+b.at+"&max_ts="+Math.min(b.at+1800,Math.ceil(Number(b.signal.close)),Number(b.signal.call??Infinity))+"&limit=1000";
  return cached(id,url,async()=>{
   let cursor="";
   const seen=new Set<string>(),hits:Print[]=[];
@@ -22,7 +22,8 @@ async function tape(id:string,b:Bet){
    if(!cursor)break;
   }
   if(cursor)throw Error("tape truncated");
-  return {...rest(b,hits),prints:seen.size};
+  const end=Math.min(Number(b.signal.close),Number(b.signal.call??Infinity));
+  return {...rest({...b,signal:{...b.signal,close:end}},hits),prints:seen.size};
  });
 }
 for(const id of process.argv.slice(2).filter(x=>/^E\d{3}$/.test(x))){
@@ -34,8 +35,8 @@ for(const id of process.argv.slice(2).filter(x=>/^E\d{3}$/.test(x))){
   continue;
  }
  if(!process.argv.includes("--collect"))throw Error("No print table");
- if(process.argv.includes("--r3")){
-  const {series,overrides}=JSON.parse(readFileSync(fields("R3","-metadata.json"),"utf8"));
+ if(process.argv.includes("--r3")||process.argv.includes("--r4")){
+  const {series,overrides}=JSON.parse(readFileSync(fields(process.argv.includes("--r4")?"R4":"R3","-metadata.json"),"utf8"));
   if(overrides.event_fee_changes.length)throw Error("check overrides");
   for(const b of loadRows<Bet>(id)){
    const key=b.ticker.split("-")[0];

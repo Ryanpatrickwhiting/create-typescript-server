@@ -25,6 +25,9 @@ and call public endpoints only.
 | `rule-reading-check.py`, `kalshi-event.py` | Rule-reading survey: recount, own ladder price check, and a live print of one event's rules and books |
 | `first-principles-check.py` | recomputes three claims in `reports/first-principles-codex.md`: K3's futures-leg cash, the K2 clock gap, Test M's fill tallies |
 | `edge-search-check.py` | recomputes every screen in the edge search from its saved bets (entry, fee, cash charge, net, later-period mean and t) and can re-fetch settlements from Kalshi (`--spot N`) |
+| `edge-search-info-check.py` | recomputes each screen's information measure (weight fitted on earlier rows, later Brier gain with its paired standard error) and counts fit rows paid after the split |
+| `e043-check.py` | rebuilds the declared E043 test (the opposite side of the volume-burst screen) from the raw one-minute candles: signal, eligibility, side, costs, halves and the t on daily sums |
+| `edge-search-r4-check.py` | rebuilds the round-4 signals from the inputs stored beside them (E052, E058, E060, E062, E063, a seeded sample of E068) and the resting-order summaries |
 
 Checks for Test C and Test N live beside their tests: `scripts/funding-carry/check-main.mjs`,
 `scripts/novig-kalshi/check-main.mjs`, `complement-spotcheck.mjs`, `diagnostic-both-tickers.mjs`.

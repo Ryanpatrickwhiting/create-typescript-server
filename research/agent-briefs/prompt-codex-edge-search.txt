@@ -69,6 +69,55 @@ ADDED BY THE MAIN AGENT AFTER ROUND 3 (E043 failed as declared and is closed; el
 - The same shape may exist elsewhere and is worth a systematic pass through the catalogue: any contract that settles on words said, numbers reported or decisions announced at a scheduled event, where a written document from the same source is published shortly before (prepared remarks, agendas, embargoed releases lifting at a set time, court calendars, regulatory dockets, statistical-agency schedules). List what you find even where history is too short to score.
 - The two API keys were not used in round 3. That is fine if nothing needed them; do not use them for the sake of it.
 
+ADDED BY THE MAIN AGENT AFTER ROUND 4
+
+Round 4 was checked and accepted: 39 standard tables, 30 information measures and the round-4 signals
+(E052, E058, E060, E062, E063, a sample of E068, the resting-order summaries) reproduce with separate
+code (research/scripts/checks/edge-search-r4-check.py), and 69 settlements were re-fetched.
+
+1. sec.gov is still off limits: the owner has not answered. E052, E065 and anything else that needs
+   filings or first-publication times of company documents stays parked. Do not spend requests on
+   issuer investor pages or wire services again; round 4 established that their terms or their pages
+   do not support it.
+2. The two confirmations you proposed (E058 on 2027 calls, E060 resting bids on 2027 dates) are NOT
+   declared. E058's sample is thin and concentrated, and E060's would confirm a loss, which pays
+   nothing. Do not collect for them.
+3. The lesson of round 4 is that document ideas died on access and timing, not on the market. For any
+   idea that needs a document, use only sources whose terms plainly allow scripts and that carry their
+   own publication time: United States government APIs and data files (the two keys are for EIA and
+   api.data.gov; the Federal Register API including its public-inspection listing, BLS, Treasury
+   fiscal data, NOAA and the Iowa mesonet, FAA, USGS, CDC, CMS, the Federal Reserve), exchange and
+   clearing-house public files, and Kalshi's own public data. Check robots and terms first, as before.
+4. Forty-one screens asked "does a second source add information to the midpoint?" and the answer has
+   been no or not enough to pay the spread. Give at least half of this round to the other way a small
+   player can have an edge: the price is biased because of WHO trades the contract, and the second
+   source is the contract's own settled history. Candidates, to verify against the listings before
+   registering (do not assume any of them exists as described):
+   a. Word-mention contracts as a class (earnings calls, about 8,000 word lines in round 4's sweep,
+      plus the Fed, hearing, press-briefing, broadcast and Trump series). E012 and E058 both lost
+      money BEFORE costs. Measure, at one fixed clock per event set before looking (for example
+      12 UTC the day before the event), whether the midpoint is calibrated by price band, with events
+      as the unit of independence. Fit the side and the price bands on the earlier part only and score
+      once on the later part with the usual costs. This is a new look and exploratory; it is not a
+      reverse of E058 on its sample because it takes every listed word at a fixed clock, with no peer
+      signal. Say plainly how it differs from Test S in reports/TEST-LEDGER.md (long shots by series
+      and price band on the 40 largest series, which failed its confirmation month).
+   b. Multi-leg (combination or parlay) contracts against their own legs, if Kalshi's public data
+      shows both: the combination's price against the product of the legs, with the dependence between
+      legs estimated from settled history. An arithmetic tie, in the spirit of E062, where the public
+      buys the combination.
+   c. Any other class where one group of traders plausibly pays for entertainment or insurance and
+      the same contract repeats thousands of times: player props, daily weather, daily index ranges at
+      fixed clocks. Only where Test S, Test P and the earlier long-shot studies in the ledger did not
+      already cover the series; read those rows first.
+   For each, the unit of independence is the event or the date, never the contract; report both.
+5. Keep generating mechanisms outside event contracts as the original brief allows (listed futures,
+   exchange-traded funds, closed-end funds, auctions, anything a small account could trade), but only
+   where the inputs are free, timestamped and permitted. Say so quickly when they are not.
+6. E056 stays untouched: no NHL overtime quotes or results for games on or after 2026-12-12.
+7. The remaining low-ranked ideas (E033, E037, E038, E040, E066) are yours to run or drop; do not run
+   one only because it is left over.
+
 HARD LIMITS
 - Read-only. Never place an order, log in, authenticate to a trading API, create an account, accept terms or solve a CAPTCHA. Public unauthenticated endpoints and public web pages only, with User-Agent "research-readonly/1.0". Do not read key or credential files anywhere on the machine. If a source needs a key or a contact address, do not supply one: record it under "What would let me test more".
 - No automated requests to Bitnomial (rule 8 in research/AGENTS.md). Respect a site's stated terms and robots rules; if automated reading is barred, mark the hypothesis blocked.
