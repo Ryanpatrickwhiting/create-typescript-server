@@ -64,7 +64,7 @@ governs for that test (Test P, for example, used the unrounded fee).
 ```bash
 npm ci
 npm run typecheck          # tsc --noEmit over src/**; scripts/ are not typechecked
-npm test                   # node:test over src/**/*.test.ts; 352 tests pass after edge-search round 4
+npm test                   # node:test over src/**/*.test.ts; 367 tests pass after edge-search round 5
 node --import tsx --test src/<dir>/*.test.ts     # one area
 npm run arb -- --live      # one live pass over the pair catalog
 RESEARCH_DB=<copy> npm run arb -- --db --skew 5000   # replay stored books (writes arb_observations in that file)
@@ -143,6 +143,7 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
   `k2` in `scripts/kalshi-perps/score.mjs` marks its two legs four hours apart; do not reuse it without fixing that.
 - **E043** (the opposite side of the volume-burst screen, on untouched bitcoin and ether contracts) was run once in round 3 and failed; it is closed. The declaration is in commit 26ed993.
 - **E056** (forward test: the opposite side of the hockey-overtime screen on games from 2026-12-12 to 2027-04-10) is declared in `reports/TEST-LEDGER.md` under "Not yet tested"; score once after 2027-04-10 and do not look at those games' overtime prices before then.
+- **E080** (forward test: the opposite side of the S&P 500 15-minute session-edge screen E075, contracts opening 2027-01-04 to 2027-06-30) is declared in `reports/TEST-LEDGER.md` under "Not yet tested"; score once after 2027-06-30 and do not look at those contracts before then.
 - **Edge search** (the owner's direction since 2026-12-11: repeatable statistical edges from joining public sources, like counting cards; no sign-up
   offers). Codex runs it in rounds from `agent-briefs/prompt-codex-edge-search.txt`; its memory is `reports/edge-register.md`. After each round the main
   agent runs `scripts/checks/edge-search-check.py` and `scripts/checks/edge-search-info-check.py`, rebuilds the round's signals with a check of its own
@@ -151,6 +152,9 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
   the call) could be scored on two later calls only: it needs release text with a first-publication time, which most issuer and wire sites do not
   allow scripts to collect. The SEC's site allows it but asks for a contact address in each request; the owner has been asked and has not answered,
   so no script requests sec.gov.
+  After round 5 (2026-12-12 UTC): 79 ids, 52 screened, no survivor, and Codex's progress log ends "ROUND DONE, EXHAUSTED": what is left needs filings
+  (sec.gov), first-seen histories that only a recorder can build, or paid data. `scripts/checks/edge-search-r5-check.py` is the main agent's rebuild of
+  round 5. Do not start a sixth round on the same brief; it needs new mechanisms or new access first.
 - **FP3** (odd-lot priority in issuer tender offers): review and declare before January 4, 2027, or drop it.
 - **Kalshi perpetuals** have a public, unauthenticated API (`/trade-api/v2/margin/...`): markets, funding
   history, order books, candles. See `reports/kalshi-perps-carry.md`.

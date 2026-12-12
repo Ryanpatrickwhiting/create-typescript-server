@@ -21,7 +21,8 @@ export function check(){
   const f=statfsSync(out);
   const free=f.bavail*f.bsize;
   if(free<10*1024**3)throw Error("disk floor");
-  const used=readdirSync(out,{recursive:true,encoding:"utf8"}).reduce((n,p)=>n+statSync(join(out,p)).size,0);
+  // A finished screen may remove its temporary file after the directory listing.
+  const used=readdirSync(out,{recursive:true,encoding:"utf8"}).reduce((n,p)=>n+(statSync(join(out,p),{throwIfNoEntry:false})?.size??0),0);
   if(used>=280_000_000)throw Error("archive limit");
   return {free,used};
 }

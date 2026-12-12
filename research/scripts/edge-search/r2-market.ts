@@ -17,9 +17,10 @@ export async function list(id:string,s:string,start:string,filter=""){
     for(const r of j.markets){
      if(r.close_time.slice(0,10)<start||filter&&!new RegExp(filter).test(r.event_ticker))continue;
      if(id==="E062"&&s!=="KXNBA2D"&&r.floor_strike!==9.5)continue;
+     if(id==="E071"&&r.floor_strike!==29.5)continue;
      if(id==="E063"&&s==="KXATPSETWINNER"&&r.ticker.split("-")[2]!=="1")continue;
      ms.push({ticker:r.ticker,event:r.event_ticker,kind:r.strike_type??"",x:r.floor_strike??null,cap:r.cap_strike??null,open:sec(r.open_time),close:sec(r.close_time),paid:sec(r.settlement_ts),expected:sec(r.expected_expiration_time),
-      y:r.result==="yes"?1:r.result==="no"?0:-1,rules:id==="E053"||id==="E061"?r.rules_primary??"":"",value:r.expiration_value??"",label:r.yes_sub_title??"",title:s==="KXTRUMPMENTION"?r.title??"":"",old});
+      y:r.result==="yes"?1:r.result==="no"?0:-1,rules:id==="E053"||id==="E061"||id==="E079"?r.rules_primary??"":"",value:r.expiration_value??"",label:r.yes_sub_title??"",title:s==="KXTRUMPMENTION"?r.title??"":"",old});
     }
     return {ms,cursor:j.markets.length&&j.markets.every((r:any)=>r.close_time.slice(0,10)<start)?"":j.cursor??""};
    });

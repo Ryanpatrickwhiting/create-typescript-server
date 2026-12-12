@@ -7,17 +7,22 @@ import {check,api,out} from "./public.js";
 // Keep round budgets, logs and unfinished stages disjoint when reusing the R2 loaders.
 const round=process.argv.includes("--r3")||/[\\/](?:E(?:014|030|035|04[3-9]|0[5-9]\d)|r3-[^\\/]+)\.ts$/.test(process.argv[1])?"R3":"R2";
 const fourth=process.argv.includes("--r4")||/[\\/](?:E(?:05[23]|05[7-9]|06\d)|r4-[^\\/]+)\.ts$/.test(process.argv[1]);
-const batch=fourth?"R4":round;
+const fifth=process.argv.includes("--r5")||/[\\/](?:E(?:069|07\d)|r5-[^\\/]+)\.ts$/.test(process.argv[1]);
+const batch=fifth?"R5":fourth?"R4":round;
 // R4 source review can overlap the K-only listing pass. One writer per file,
 // disjoint hosts and caps. Keep the original start times for rate limiting.
-const extra=fourth&&process.argv.includes("--sources");
-const record=join(out,batch+(extra?"-sources":"")+"-http.jsonl");
+const extra=!fifth&&fourth&&process.argv.includes("--sources");
+const metal=fifth&&process.argv.includes("--metal");
+const events2=fifth&&process.argv.includes("--events2");
+const quakes=fifth&&process.argv.includes("--usgs");
+const record=join(out,batch+(metal?"-metal":events2?"-events":quakes?"-usgs":extra?"-sources":"")+"-http.jsonl");
 const other=join(out,"R4"+(extra?"":"-sources")+"-http.jsonl");
-const additional=()=>fourth&&existsSync(other)?readFileSync(other,"utf8").split("\n").filter(Boolean).map(s=>JSON.parse(s)).filter(x=>x.url):[];
+const additional=()=>!fifth&&fourth&&existsSync(other)?readFileSync(other,"utf8").split("\n").filter(Boolean).map(s=>JSON.parse(s)).filter(x=>x.url):[];
 const log=fileURLToPath(new URL("../../../.holding/codex-edge-search-progress.log",import.meta.url));
 const records=existsSync(record)?readFileSync(record,"utf8").split("\n").filter(Boolean).map(s=>JSON.parse(s)).filter(x=>x.url):[];
 export function progress(step:string){
- const line=new Date().toTimeString().slice(0,8)+" "+batch+" "+step+" HTTP "+(records.length+additional().length);
+ const channel=fifth?(events2?" V":metal?" M":quakes?" U":" K"):"";
+ const line=new Date().toTimeString().slice(0,8)+" "+batch+channel+" "+step+" HTTP "+(records.length+additional().length);
  appendFileSync(log,line+"\n");
  console.log(line);
 }
@@ -42,13 +47,19 @@ const fourthHosts=[
 // Exactly one writer. Count unsuccessful requests too, including robots and redirects.
 export async function get(url:string){
  const u=new URL(url);
- if(u.protocol!=="https:"||u.username||u.password||!(fourth?fourthHosts:round==="R3"?third:allowed).includes(u.host))throw Error("bad URL");
+ const usgs=["earthquake.usgs.gov","www.usgs.gov"];
+ const hosts=fifth?(quakes?usgs:["api.elections.kalshi.com","external-api.kalshi.com","docs.kalshi.com"]):fourth?fourthHosts:round==="R3"?third:allowed;
+ if(fifth&&/KXNHL|MVE.*CROSSCATEGORY/i.test(url))throw Error("outside R5");
+ if(fifth&&u.pathname!=="/robots.txt"&&(metal||events2)!==(u.host==="external-api.kalshi.com"))throw Error("separate host writer");
+ if(u.protocol!=="https:"||u.username||u.password||!hosts.includes(u.host))throw Error("bad URL");
  if(extra&&u.host==="api.elections.kalshi.com")throw Error("separate writer");
  const prev=[...records,...additional()].filter(x=>x.host===u.host).sort((a,b)=>b.start.localeCompare(a.start))[0];
  const delay=fourth&&u.host==="www.businesswire.com"?10500:u.host==="mesonet.agron.iastate.edu"?16000:fourth?1400:round==="R3"?1360:1450;
  if(prev)await pause(Math.max(0,delay+Date.parse(prev.start)-Date.now()));
  const id=records.length+1;
- if(id>(fourth?(extra?800:5200):6000))throw Error("HTTP cap");
+ // R5 word archive, metals and other events have independent budgets. The
+ // latter starts after all metal collection finishes on external-api.
+ if(id>(fifth?(metal?250:events2?2650:quakes?100:3000):fourth?(extra?800:5200):6000))throw Error("HTTP cap");
  const rec={id,host:u.host,url,...check(),start:new Date().toISOString()};
  records.push(rec);
  appendFileSync(record,JSON.stringify(rec)+"\n");
@@ -72,7 +83,7 @@ export function clear(id:string){
  if(!/^E\d\d\d$/.test(id))throw Error("bad id");
  for(const f of readdirSync(out))if(f.startsWith(batch+"-"+id+"-")&&f.endsWith(".tmp"))unlinkSync(join(out,f));
 }
-export async function k(route:string){return JSON.parse(await get(api+route))}
+export async function k(route:string){return JSON.parse(await get((events2?"https://external-api.kalshi.com/trade-api/v2":api)+route))}
 if(process.argv.includes("--robots")){
  for(const host of allowed)try{console.log(host,(await get("https://"+host+"/robots.txt")).slice(0,2000))}catch(e){console.log(host,String(e))}
  progress("source robots checked");

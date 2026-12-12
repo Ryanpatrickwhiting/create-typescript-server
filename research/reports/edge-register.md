@@ -2,9 +2,11 @@
 
 Round 1 opened December 11, 2026. **Exploratory only.** This is the memory for later rounds. A screen is a dated historical filter under the owner's round instructions. Only the main agent can commit a separate declaration before collecting deciding evidence. No screen can change a ledger verdict.
 
+**Round 5 closed. Current historical queue exhausted.** 79 IDs, 52 looks, zero survivors. E069–079 are complete. Do not rescore or reverse them on these dates. E071 had a small positive average (t .04). E075 lost materially before costs. The fresh E075 proposal was declared by the main agent on 2026-12-12 UTC as E080 (KXINX15M opening 2027-01-04 to 2027-06-30, score once after 2027-06-30; full text in [the ledger](TEST-LEDGER.md#not-yet-tested)). No E080 data before then. E056 remains reserved, score only after April 10, 2027. E058 and E060 proposals were declined. E052, E064, E065 and E067 are parked. The connector cannot supply the earlier requested inputs. The older round headers and queues below are historical.
+
 **Round 4 closed.** 68 IDs including the main agent's E056. Ten new screens, eight with later entries. 41 looks total, zero survivors. Do not repeat E052–053, E057–063 or E068. No E056 data collection before scoring once after April 10, 2027. Keep E043 closed. No reverse variants on observed samples. E052 reached only two later calls at one issuer. A larger test requires verified first-publication and quote times. See the [report and recorder proposals](edge-search-codex.md#round-4-requests). E060 and E068 gave small Brier gains below 1.1 date-clustered SE and lost as takers. E058 lost substantially even at mid. Its optional untouched confirmation is undeclared.
 
-**Next round.** Remaining ideas by prior rank are E033, E037, E038, E040 and E066. First check listings and the time of each input. For E033 in particular, require dated preview totals and theater counts. Add new mechanisms with higher independent frequency. Prefer high coverage of executable prices to raw listing counts. E054 and E055 are blocked. The connector cannot supply E010, E031, E052 or E055. E064, E065 and E067 need verified original posting times or access. Use separate next-round request counts and temporary prefix, and use only offline checks for closed screens.
+**R4 handoff, superseded.** Remaining ideas by prior rank are E033, E037, E038, E040 and E066. First check listings and the time of each input. For E033 in particular, require dated preview totals and theater counts. Add new mechanisms with higher independent frequency. Prefer high coverage of executable prices to raw listing counts. E054 and E055 are blocked. The connector cannot supply E010, E031, E052 or E055. E064, E065 and E067 need verified original posting times or access. Use separate next-round request counts and temporary prefix, and use only offline checks for closed screens.
 
 **Round 3 closed.** 55 ideas, 31 screens total, zero survivors. Eleven R3 screens including the single declared E043 with two separate asset decisions and E051 which stopped at training. Ten had later entries. Do not repeat E014, E030 or E043–051. E043 is closed as chance on each coin. E046 and E047 have small positive Brier changes, both below one paired standard error. Both lost under the taker and resting rules. The main agent later declared E056 to check E030 on untouched games. No reverse rule on seen data.
 
@@ -54,14 +56,14 @@ The default is Kalshi event contracts with public data and no second trading acc
 |E030|d|First-period tie and game totals → regulation draw probability in K NHL markets|240|2|3%|480 × .03 = 14.4|5|screened dead · ΔBrier −.000521, 91, −11.644, 3.445, −3.38. Earlier raw gate failed|Extra time and regulation differ. Kill on no concurrent regulation leg.|
 |E031|b|Quarterly basket dividends and ex-date concentrations → KXINXU next open|90|3|5%|270 × .05 = 13.5|4|blocked · no dated dividend and index histories, connector unavailable|Cash vs total return distinction. Kill if dividends smaller than quote uncertainty.|
 |E032|c|Repeat aircraft ground stops by cause and upstream congestion → K flight delay lines|150|2|4%|300 × .04 = 12|8|blocked · three airports ceased November 2025|Advisory cancellations require matching serial numbers. Kill if no recurring airport contract.|
-|E033|a|Week-to-date box office, theater count change and post-preview decay → K movie opening weekend|75|3|5%|225 × .05 = 11.25|9|idea|Previews are sometimes included twice. Kill on overlapping release dates or no dated theater counts.|
+|E033|a|Week-to-date box office, theater count change and post-preview decay → K movie opening weekend|75|3|5%|225 × .05 = 11.25|9|blocked · no permitted timestamped preview panel|Previews are sometimes included twice. Kill on overlapping release dates or no dated theater counts.|
 |E034|e|Gas storage surprise implied by calendar spreads and heating demand → K gas storage release|48|4|5.5%|192 × .055 = 10.56|7|blocked · no weekly storage release series in K catalog|Injection and withdrawal seasons reverse the economics. Kill on no executable release history.|
 |E035|f|Power balancing regions, heat alerts and generating-unit outages → K peak-load lines|80|3|4%|240 × .04 = 9.6|7|blocked · no first-seen outage and curtailment archive. E051 measures weather separately|Grid zones differ from weather zones. Kill if customer-load settlement is not available.|
 |E036|c|House calendar placement and suspension threshold → Kalshi bill passage by deadline|60|3|5%|180 × .05 = 9|10|blocked · 0 KXHOUSEBILL and 1 aggregate KXHOUSEBILLS|Separate bills can share a vehicle. Kill if most listed names lack a fixed bill id.|
-|E037|a|Hotel and transport components in monthly industry releases → K services inflation|12|7|9%|84 × .09 = 7.56|6|idea|Industry weights and index definitions drift. Kill if the component scale cannot move a rounding cell.|
-|E038|d|Central bank decision and subsequent target-level ladders constrained by calendar → K policy path|12|7|8%|84 × .08 = 6.72|5|idea|Rare intermeeting moves break nesting. Kill on no inconsistency after stress.|
+|E037|a|Hotel and transport components in monthly industry releases → K services inflation|12|7|9%|84 × .09 = 7.56|6|blocked · dropped for monthly frequency|Industry weights and index definitions drift. Kill if the component scale cannot move a rounding cell.|
+|E038|d|Central bank decision and subsequent target-level ladders constrained by calendar → K policy path|12|7|8%|84 × .08 = 6.72|5|blocked · dropped for meeting frequency|Rare intermeeting moves break nesting. Kill on no inconsistency after stress.|
 |E039|c|Agency comment periods and OIRA process duration → K named final rule deadlines|35|4|4%|140 × .04 = 5.6|10|blocked · single explicit OIRA series, zero settled|Rule identifiers change between stages. Kill if target date concerns a different stage.|
-|E040|f|Play-money question revisions after local public agency reports → K local ballot settlements|40|3|4%|120 × .04 = 4.8|10|idea|Local question trees need manual matching. Kill on post-close or unmatched revisions.|
+|E040|f|Play-money question revisions after local public agency reports → K local ballot settlements|40|3|4%|120 × .04 = 4.8|10|blocked · shared election dates and source limits|Local question trees need manual matching. Kill on post-close or unmatched revisions.|
 |E041|d|KX10YRRATEH adjacent strikes → implied chance at central yield|450|1.5|3%|675 × .03 = 20.25|6|screened inconclusive · ΔBrier −.000032, 12, −6.947, 12.295, −0.57|Round levels can attract separate flow in a continuous yield ladder. Kill on no incremental accuracy.|
 |E042|i|US spot volume concentration and close location → KXBTC15M pressure after a burst|160|2|4%|320 × .04 = 12.8|2|screened dead · ΔBrier −.004548, 65, −20.466, 5.626, −3.64|Full-minute volume and trading ranges take time to align. Kill if an extreme close adds no continuation.|
 |E043|i|Main agent · opposite burst direction on unused BTC and ETH half-hours, separately|400|2|4%|800 × .04 = 32|2|screened dead · chance, closed. BTC 247, −1.164, 2.838, −0.41. ETH 276, +.960, 2.658, .36. Pooled daily t −.82 / −.25|Burst buyers might overpay after a transient shock. Both early periods negative.|
@@ -87,9 +89,21 @@ The default is Kalshi event contracts with public data and no second trading acc
 |E063|h|ATP match odds inverted into set strength → KXATPSETWINNER opener|380|2|3%|760 × .03 = 22.8|6|screened inconclusive · ΔBrier 0 on 148. 28, −7.810, 8.452, −.92. No predictive gain|Retirements and varying competitiveness across sets. Kill on no earlier positive score improvement.|
 |E064|f|Prepared witness PDFs attached to hearing calendars → KXHEARINGMENTION|60|4|6%|240 × .06 = 14.4|10|blocked · no first-posted document clock|Committees post on separate sites. Kill if upload follows the opening statement.|
 |E065|c|Issuer earnings schedule plus prior filing lag → KX…10QK filing date|48|4|5%|192 × .05 = 9.6|10|blocked · SEC access and dated calendars unavailable|Issuer-specific same-day practice. Kill if listings cease or after-hours acceptance changes payoff date.|
-|E066|b|First and second payroll estimates and prior benchmark publication → KXPAYROLLSREV|12|5|6%|60 × .06 = 3.6|10|idea · low frequency|Survey response lag by reference week. Kill if only an annual revision market trades.|
+|E066|b|First and second payroll estimates and prior benchmark publication → KXPAYROLLSREV|12|5|6%|60 × .06 = 3.6|10|blocked · only one settled event, R5 request 25|Survey response lag by reference week. Kill if only an annual revision market trades.|
 |E067|f|Advance official guest itinerary plus newsroom pool notice → KXSECPRESSMENTION|45|4|5%|180 × .05 = 9|10|blocked · no as-issued pool and speaker times|Guest references migrate to briefings. Kill if schedules cannot precede actual briefing.|
 |E068|d|Coin race ranking constrained by simultaneous dollar returns and index windows → KXCRYPTOLEAD15M|450|2|2%|900 × .02 = 18|6|informative, not payable as a taker · ΔBrier +.000162. 233, −2.880, 2.479, −1.16. Resting +.197¢ intended, t .40|Ranking correlated returns is harder than single-coin direction. Kill if the listed race changes its comparison set.|
+|E069|g|Kalshi all-word price calibration at a fixed hour across issuers, officials and announcers|420|3|5%|1260 × .05 = 63|9|screened dead · event ΔBrier −.002234 on 2,402 words / 187 events. 182, −4.633, 2.118, −2.19|Salient words can attract disproportionate YES flow across speakers. Kill if early signed band residuals do not transfer.|
+|E070|d|NBA single-game winner × total, correcting dependence from earlier joint residuals against the listed combo|300|3|4%|900 × .04 = 36|10|screened inconclusive · 28 leg quotes for 14 games, 0 combo quotes, 0 entries|RFQ demand for the home team and over together. Kill on no standing combo book or synchronized legs.|
+|E071|h|NBA points after last game's 30+ performance, conditional on the current 30+ price|490|2|4%|980 × .04 = 39.2|6|screened inconclusive · ΔBrier +.000499 on 314. 156, +.142, 3.300, .04. Rest +.007¢ intended|Fans chase a recent big scorer. Kill on no negative residual after such a game.|
+|E072|g|Daily lows, attention to the bin containing a multiple of 10°F|260|3|4%|780 × .04 = 31.2|8|screened dead · ΔBrier 0 on 312 city quotes. 104, −7.768, 3.885, −2.00|A memorable forecast number may be easier to back than to sell. Kill if round bins do not fall short of mid.|
+|E073|g|Coin race odds after recent unexpected bitcoin wins in races|600|2|2%|1200 × .02 = 24|6|screened dead · ΔBrier 0 on 623. 446, −6.446, 1.743, −3.70|Recent leaderboard wins make the recognizable name salient. Kill if crowd price does not overshoot.|
+|E074|g|Silver dollar-strike hourly digitals, US downside insurance versus outside-hours residual|500|2|2%|1000 × .02 = 20|6|screened dead · ΔBrier 0 on 394. 135, −3.042, 3.994, −.76|Downside hedges could be concentrated in the US day. Kill if conditional YES residual does not increase.|
+|E075|g|First and last hour versus interior S&P quarter-hours after a down opening impulse|500|2|3%|1000 × .03 = 30|4|screened inconclusive · ΔBrier 0 on 198. 48, −16.032, 6.164, −2.60. Adverse even at mid|Urgent hedges at session boundaries can attract a premium. Kill on no extra YES residual after an early fall.|
+|E076|j|End of funding interval → reversal in gold when a crowded side just paid|200|$1.50|5%|300 × .05 = 15|1.34 bp|screened inconclusive · slope −.611 on 25. 25, −$1.595, $1.299, −1.23|Temporary demand to collect a payment can unwind. Kill on no response after actual payment.|
+|E077|j|Platinum versus palladium relative shock after removing common precious-metal exposure|480|$1.50|4%|720 × .04 = 28.8|2.26 + 7.56 bp|screened dead · slope −.0153 on 403. 151, −$2.968, $.363, −8.17|Thin industrial-metal order flow may move a relative price temporarily. Kill on no spread compression after the delay.|
+|E078|j|Gold acceleration when spreads compress after a liquidity interruption|380|$1.50|4%|570 × .04 = 22.8|1.34 bp|informative, not payable as a taker · slope +.0448 on 162. 76, −$.784, $.408, −1.92|Dealers resume quoting before directional inventory clears. Kill if the move stops when liquidity returns.|
+|E079|a|USGS remaining-hours maximum distribution → KXBIGGESTQUAKE daily upper tails|220|3|4%|660 × .04 = 26.4|9|screened inconclusive · ΔBrier 0 on 385. No later entries|Thin global disaster odds may over-discount a quiet morning. Kill if chance in remaining hours stays below price.|
+|E080|g|Main agent · E075 reversed on KXINX15M opening 2027-01-04 to 2027-06-30. Nothing fitted|500|2|3%|1000 × .03 = 30|4|forward test declared, score after 2027-06-30|Same E075 planning assumptions. Stop on either half or the daily criterion failing.|
 
 ## Sources and costs
 
@@ -504,3 +518,123 @@ K3189–3421. Opposing prints reached 140 of 233 bids, 60.09%. Just 1,194 of 23,
 ### Round 4 close
 
 3,889 HTTP attempts. 352 tests passed, type checks and replay checks clean. All 10 screen tables retained, no raw staging left. Five untested ideas remain, see the top of this file and the report. E056 remains reserved.
+
+## Round 5 · December 11, 2026 ET
+
+### R5 common rule
+
+Exploratory after 41 looks. Private own-account feasibility on K. [Kalshi events](https://api.elections.kalshi.com/trade-api/v2/events), [public markets](https://api.elections.kalshi.com/trade-api/v2/markets), archive, candles and fee sources above. Each event screen joins an observed two-sided book to a dated settlement history or a second listed leg. R5-http.jsonl 7–9 and R5-metadata.json give the archive boundary, no event overrides and current fee scenario. R2 information and economic conventions unless specified. One 100-lot per shock, quadratic multiplier one, zero maker unless specified, spread from the actual close plus 1¢ and cash. At 50¢ paid planning friction in cents is W/2 + 1 + 1.75 plus carry. Same account and annual/monthly planning convention as the table. Depth, queue, taxes, time and subscription costs unverified. From first available listings through Dec 10 2026 inclusive. UTC split by decision date and training payments strictly before split. Include shadow economics when fit fails. Require positive held-out Brier improvement, positive net t ≥2 and at least 50 independent outcomes, plus date-level check on shared risks. Resting for improvements per R2, opposing taker, no assumed fill on missing tape.
+
+### E069
+
+Rule before collection. Pool KXEARNINGSMENTION* (issuers with events in R4-calls), KXFEDMENTION, KXHEARINGMENTION, KXSECPRESSMENTION, KXTRUMPMENTION, KXNBAMENTION and KXNFLMENTION. Confirmed by R4-calls and R5 requests 10–15. Use explicit schedule in subtitle (including “originally scheduled for”), else dated event suffix for hearings, speeches and broadcasts. Exclude “before” deadlines and unresolved schedules. At 00 UTC on scheduled day (evening before ET) exact hourly close. Split 2026-04-01. Every open word on a sampled event, including counts and variants. All nonarchived events. For single-line archive sort whole events by ascending SHA256(event ticker) separately each side of split and keep complete events up to 700 eligible lines per side. Prior E012/E058 exposure to a subset. No transcript, topic or peer input.
+
+In each of five 20¢ YES-mid bands average y−mid within event and band, sum over earlier events and divide by event count +10, zero if <10 events. Freeze signed adjustments x, clip predictions to [0,1]. Information first on full panel (average squared loss difference within event, then across events, show by band). For money choose highest |x| per event, ties by narrower spread then ticker. R2 fitted shrinkage as second information diagnostic on these selections, trade |x|≥.02 using its sign. Require both gains positive. One per event, cluster dates too. Test S screened maker P&L by series and aggressor trade price on 40 series, weighted by quantity. None of these are S series. This estimates class calibration across events. No E058 reversal.
+
+### R5 order and scope
+
+Planning rank E069, E071, E070, E072, E075, E077, E073, E078, E074, E076. Stage the priority word panel first. Work on the other venue API (linear metals only) and previously retained quote panels while the word archive loads. R5 requests 10–50 verify event availability and 51–53 check combination metadata only. R5 51 returned 100 single-game combos. R5 52–53 returned none for extended NBA and one mention collection. Test P sold all traded combinations. The earlier Gemini work checked Fréchet bounds on other open combos and audited settled last prices. R5 uses neither trade direction as an entry nor those bounds. For E071–075 none of the target tickers is in Test S's 40, Gemini's 12 or Test P as the traded contract. Earlier E047/E060 and E068 do share quotes with E074 and E073 respectively, so these are new exploratory predictors with no claim of fresh labels. All sports input effects have to improve earlier and later accuracy. Where there is a control group, also require the indicated conditional residual difference.
+
+### E070
+
+[K single-game combinations](https://api.elections.kalshi.com/trade-api/v2/markets?status=settled&series_ticker=KXMVENBASINGLEGAME&limit=100&mve_filter=only). Two standard legs only, game winner and game total, same game. Select both YES (home code is last three letters of game id). For a feasibility check page up to ten 1,000-row recent pages and two in the archive if supported. Use scheduled date 22 UTC, before expected tip by ≥60 min (leg expected end minus three hours), require combo and both legs open. First 100 games on either side of July 1 2026 by SHA256 of game id, one eligible combination per game earliest opening then ticker. Exact hourly closes. With A,B binary leg outcomes, a,b their mids, add sum of earlier (A−a)(B−b) divided by n+20 to ab, clamp to the Fréchet interval, x = result minus combo mid. Standard rules. No RFQ fills assumed. If dated eligible combos absent or no two-sided quotes, stop at coverage and record access limits. No unrestricted cross-category fetches.
+
+### E071
+
+[K points](https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXNBAPTS) only. At 22 UTC game day, scheduled tip (expected expiration minus 3h) ≥1 hour away. Match player id and team on the strict 29.5 points (30+) line to latest same line with known binary payment in preceding 14 days. Select one player per game, prior YES first then ticker. Archived budget one game per date in ticker order, all batch-era games. Split Oct 1 2026. Compare average y−mid after a 30+ game to the remaining games. x = −.04 after prior hit, zero otherwise. R2 economic rule and earlier raw Brier gate. Usual hourly close. This is a demand test conditioned on the player's own published prior result. No use of total volume, future roster, spread or double-double odds.
+
+### E072
+
+[KXLOWTNYC](https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXLOWTNYC), KXLOWTCHI, KXLOWTDEN and KXLOWTSEA. At 00 UTC on ticker date, use open interior bounded bins on the night's low. One selected per city, closest to the middle of listed interior centers among bins containing an integer multiple of ten, otherwise closest nonsalient control, ties by ticker. For archived history one city per date, cycle alphabetically by UTC epoch day mod number eligible. All batch-era city-days. Split July 1 2026. Learn nothing from the prior high-temperature or NBP signals. x = −.04 for salient, 0 otherwise, conditional difference in residual and R2 fitted accuracy. Exact hourly close. One bet per date by |x|, narrowest spread, ticker. Panel information separately. The unit is the date even if more cities are quoted.
+
+### E073
+
+E068-signals.ndjson supplies all usable [K races](https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXCRYPTOLEAD15M) on that existing two-hour grid at open +6 minutes. Through Dec 8, split Oct 10 2026. No covariance, asset returns or model forecasts. Compute mean of y−mid over prior 24 hours of other races on the grid already paid at decision, require ≥6. x = −.5 × that residual, capped at ±.08. A recent run of surprise wins may invite demand for BTC even after prices incorporate today's spot moves. One per race. Score R2 and daily sums.
+
+### E074
+
+E047-signals.ndjson as fixed quote cohort, [KXSILVERH](https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXSILVERH) only. Ten minutes to expiry, same nearest-to-quarter-opening-target line as E047. Split Oct 1 2026. Test whether traders seeking downside protection raise the price of NO in US business hours. Require YES mid from .5 to .85 inclusive so NO protects a drop. Weekdays 13–19 UTC hours inclusive x = +.04, all other eligible quotes x = 0. Compare YES residuals and use R2. No quarter-hour quote comparison or gold input. This and E073 use all available original paired observations, conditional on that earlier coverage.
+
+### E075
+
+[KXINX15M](https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXINX15M). All fixed 15-minute US session quarters with exact opening +3 minute quote, weekday NY starts 09:30 to 15:45. Eligibility .20 to .45 inclusive midpoint. x = +.04 if open before 10:30 or at/after 15:00 NY, 0 otherwise. A price below half is a proxy for an adverse initial move. Contrast YES residual to interior-session controls. Split Nov 10 2026. Deterministic archive sample smallest 250 SHA256(ticker) from all dates with archival history, all recent listings. One per quarter, cluster days. Exclude nonregular windows. No external index level or inferred market-on-close data.
+
+### R5 linear conventions
+
+[Metal books](https://external-api.kalshi.com/trade-api/v2/margin/markets/KXGOLDPERP/candlesticks) substituting the symbols named below. [Funding](kalshi-perps-carry.md) via kalshi-perps/kalshi-funding.json and market multipliers via markets.json. Use from first funding history (include the preceding day for inputs) through Dec 9 2026 UTC, split Oct 20. No K3 window. Use completed minute bid and ask closes, positive uncrossed only. E044 per-side outward 1 bp padding and [0.72 bp Tier 0 metals fee](kalshi-perps-execution-gemini.md) rounded up per leg, 5% ACT/365 on entry exposure for elapsed time, no leverage, keep total exposure ≤$8k, no crossing published funding times. Exit at opposite padded side. Record missing exits separately. No inferred book sizes. Incremental exchange fee unknown. Planning W from snapshot in kalshi-perps/markets.json, 10,000 × width/mid, gold from E044. P in table applies to dollar profit per indicated position × annual N. Require Kalshi perpetual access. Information = OLS slope of later unpadded mid return (bp) on stated signed x with intercept, clustered by date. Require positive slope and net t≥2 both per position and on daily sums with ≥50 dates. No resting assumption. No selection by earlier performance.
+
+### E076
+
+KXGOLDPERP. At each daily payment time F record current signed funding rate and prior 30-minute mid return to F. Short-lived demand to collect the rate may depress price on positive rates as temporary shorts enter. Signal x = rate × 10,000, buy if positive, sell if negative for |x|≥.5 bp. Require prior 30-minute price move opposite rate for entry, same condition for regression. Wait to F+10 minutes for publication, hold 30 minutes. 500 contracts, entry width ≤10 bp. A historical funding time is not proof of immediate publication.
+
+### E077
+
+KXPLATINUMPERP and KXPALLADIUMPERP. On UTC even hours H, log midpoint ratio platinum/palladium. x = minus its change in bp over previous 30 minutes. Equal dollar weights remove a common unit-beta move. Wait until H+5, buy ratio if x≥20 bp, short it if x≤−20. Exit H+35. Integer quantities floor($1,500 / each entry mid), width ≤15 bp each on entry. Information outcome = log-ratio change during holding period in bp. Includes synchronous trading risk. No hedge transfer assumed.
+
+### E078
+
+KXGOLDPERP. UTC odd hours H. Compute pre-move normal spread from median of 30 one-minute widths in bp ending H−10. During ten minutes ending H require a peak ≥1.5 times this baseline and the width at H+2 back at or below 1.2 times baseline. Test whether the ten-minute price move persists after quotes normalize. x = log return in bp from H−10 through H. For |x|≥5 bp take same direction for 500 contracts at H+2, maximum width 10 bp, exit H+17. Require complete baseline and peak windows. No trading pause inferred from missing bars.
+
+### E073 result
+
+E068 quote cohort 1,132 → 1,121 with known race history. Earlier 498 observations set weight to zero. Later Brier unchanged .135972. Without shrinkage the correction worsened Brier by .003884. Earlier 344 bets −8.722¢. Later over 60 dates, day sums t −3.32, cost 5.231¢, including width 6.545¢ paid at half. No evidence of the proposed reversal.
+
+### E074 result
+
+E047 cohort 1,796 → 758 on the insurance side. Weight zero on 364. Later Brier unchanged .229287. US hours versus other YES residual −8.831¢ earlier and +10.108¢ later, unstable. Earlier 128 bets −14.448¢. Later 49 dates, day sums t −.84, +3.011¢ before costs and 6.054¢ drag. No earned forward test.
+
+### E077 result
+
+601 complete windows including 403 later over 37 days. Slope −.0153 (date SE .0566). Five missing exits including two above threshold across both periods. Earlier n=35 −$2.699. Later −$0.189 at mid, $2.779 drag, daily t −7.51. The two spreads and fees explain most of the loss. Quoted capacity unknown. No evidence of reversion or a direction worth reversing.
+
+### E076 result
+
+91 payment clocks. 40 eligible windows and one missing active exit. Slope SE 1.746. Earlier 14 at −$1.570. Later midpoint −$0.671, drag $0.924, 25 dates. No positive slope. The payment time is a lower bound on observable funding publication.
+
+### E078 result
+
+388 complete windows, one missing exit below threshold. Later slope +.0448 (SE .1850, 46 dates), indistinguishable from noise. Earlier 103 at −$0.602. Later midpoint +$0.117 and drag $0.901. Only 35 dates with trades, daily t −1.99. Holds 15 minutes. No slow signal or maker claim.
+
+### E071 result
+
+V4–233. 4,480 strict 29.5 lines from Nov 2025, 1,255 games with history. Of 514 selected 466 had quotes, 450 contributed binary observations. Brier improved .001262 earlier on 136 and .160708 → .160208 later (gain SE .001308, by date .001236). YES residual after last hit minus controls −4.654¢ then −4.079¢. Direction consistent, magnitude uncertain. Earlier 67 entries +.956¢. Later 156 on 44 dates, +3.256¢ before costs and 3.115¢ drag. Daily sums t .05. No survival. Do not call this evidence of fan demand from trades.
+
+### E070 result
+
+V234–303. Current page (569) and two archive pages (2,000) overlap. Do not add as unique. 37 distinct compatible open combinations on 14 games. Both single legs priced every time. No valid two-sided combo at decision in either period, so dependence fit and both scores are undefined. E070-coverage.ndjson records all three attempted tickers and available quotes. Publicly visible selections alone do not establish a trade. No RFQ quotes inferred.
+
+### E071 resting result
+
+V304–459. One public trade request per eligible later game. 85/156 (54.49%) opposing prints reached the bid, 2,490/15,600 units (15.96%). Filled-game mean +5.674¢ (SE 4.588, t 1.24). Per intended contract including missed and partial fills +.0069¢ (SE 1.126, t .006), daily t .006 and +$1.07 total. Size matters. No evidence of a resting advantage.
+
+### E079
+
+Added after explicit listing check V461, before data or odds. V461 gives 101 daily event titles starting Sep 2 2026 plus one annual. [USGS earthquake catalogue](https://earthquake.usgs.gov/fdsnws/event/1/) permits historical time-range queries. Use only the older baseline to avoid treating current revised magnitudes as known on past market days. [K daily](https://external-api.kalshi.com/trade-api/v2/markets?series_ticker=KXBIGGESTQUAKE) first daily listing through Dec 10 2026, split Oct 15 2026. All directly quoted unbounded upper-tail lines, not a sum of interval prices. Require explicit compatible USGS terms, verify settlement day and threshold. Fixed exact 12 UTC hourly close on dated day. Use the next whole hours from noon to scheduled end less a one-hour reporting buffer (at most through 00 UTC following day). This is a subset of a UTC or Eastern day. If the terms specify some other end, require all included hours to be inside its measurement period. Exclude deadlines with no hours left.
+
+Use worldwide earthquake events ≥4.5 from 2015–24 UTC, with recorded update before 2026-01-01. Calculate each day's maximum in those hours only, counting empty days in denominator. Ignore any threshold below 4.5. Map to the line's strict or inclusive rule. The chance of crossing in the remaining interval estimates a statistical floor on the full-day probability. Earlier hits can help YES. Use unconditioned empirical tail with one hit and miss added. No claim that urgency, seismic clustering, agency revisions or Kalshi's vintage are independent. x = max(0, estimate − mid), R2 weight and threshold on held-out quotes. Report all-quote Brier and one economic pick per date, largest x, narrowest spread then ticker. If no compatible upper-tail lines, stop on coverage. Standard fee, carry and print rule. This is an estimation hypothesis. The quoted lower bound is not a guaranteed payoff. Dollars in the planning row assume annual continuation of a new series.
+
+### E072 result
+
+V477–797. 8,046 lines in four cities. 546 sampled of 1,341 city-days. 480 quoted. Early b = 0 on 167. Later panel Brier .149036 and selected-date .135154, both unchanged. Earlier 131 bets −3.470¢. Later 150 dates. Of 128 selected round bins, 104 had room for the NO ask plus 1¢. Midpoint −3.418¢, drag 4.350¢. No evidence the salience correction improves the price.
+
+### E075 result
+
+V798–824. KXINX15M first closed Nov 5 2026. 599 in-window quarters out of 624 and 587 exact quotes. Only 19 in training set b = 0. Brier unchanged .209998. Earlier 5 entries −38.371¢. Later 48 over 22 dates. YES residual −12.802¢ versus −.087¢ on 150 interior controls. Cost 3.230¢. Day sums t −2.77. A large adverse observation on a very short history. No reverse result scored. Undeclared proposal in report.
+
+### R5 feasibility and queue
+
+R5-hypothesis ids end at E079 for this batch. E079 ranks between E077 and E073 on the same dollar convention. R5 added it after V460–476 (R5-events-http.jsonl) checked 17 series by name for recurring listings. E079 was the live daily path. No settled events on NBA total games, gold against silver daily, USDCNY or USDCNH quarters, app second place or daily interviews in those responses. Paired city highs ended March 2025, app ranks November 2025, LA pollution September 2021, the Bitcoin purchasing-power series June 2026. Neither Netflix daily series and no daily model-token series had more than one settlement. The two press “lid” listings had three and one events, the golf series nine. No outcomes scored from these metadata checks.
+
+Retire the five pre-R5 leftovers. E033 lacks a permitted contemporaneous preview and theater-count feed under the current source limits. E037 and E038 at 12 shocks per year in the planning table are too infrequent for this search, and a truly independent meeting count can be lower. E040 collapses many local questions onto the same election day, and the play-market source is outside the allowed document list. E066 has one dated event (K25). No experiments attached to those decisions. E052, E064, E065 and E067 remain parked. The electronic filings contact condition remains unresolved.
+
+### E079 result
+
+U6–10, V825–1168. Of 72,956 global events in 2015–24, 290 excluded by update time. 34,570 eligible noon-to-23 UTC events across 3,653 baseline days including days without exceedances. 1,001 K lines, 792 eligible at noon, 699 quotes. Both panel and selected fits set b = 0. Later 385 quotes, 55 dates, Brier .112567 and .073473 respectively unchanged. One early bet −12.748¢, SE and t undefined. No later quote cleared the 2¢ threshold. Pricing uncertainty includes short-lived preliminary magnitudes, early resolutions and clustering.
+
+### E069 result
+
+K54–1844. 24,633 dated lines, 18,638 open across 1,033 events, 4,030 sampled, 2,950 exact quotes. 41 earlier events set the five adjustments. Later events .164084 → .166318 (SE .000755), one choice per event .081089 → .089112 (SE .003061). Earlier 40 entries +10.622¢ in sample. Later 182 on 68 dates, daily t −2.20, width 3.038¢, all-in drag 3.306¢. The earlier low band paid 10.56¢ above midpoint and subsequently 1.34¢ below. Neither information gate held. Table in report, no additional band testing.
+
+### Round 5 close
+
+11 additional exploratory screens. Nine with later entries. No survivors. 52 looks across 79 IDs including the separately reserved E056 declaration. All eight requested families and two additional families have been covered. No outstanding high-priority historical screen remains with the currently permitted sources. E075 is an undeclared future proposal, not a request to score the adverse direction now. The queue can reopen when availability changes. E056 remains untouched. See [R5 results and reproducibility](edge-search-codex.md#round-5--december-11-2026) and [access requirements](edge-search-codex.md#round-5-requests). 3,271 HTTP attempts, 367 tests passed. No new recorder.

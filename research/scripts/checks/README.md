@@ -28,6 +28,7 @@ and call public endpoints only.
 | `edge-search-info-check.py` | recomputes each screen's information measure (weight fitted on earlier rows, later Brier gain with its paired standard error) and counts fit rows paid after the split |
 | `e043-check.py` | rebuilds the declared E043 test (the opposite side of the volume-burst screen) from the raw one-minute candles: signal, eligibility, side, costs, halves and the t on daily sums |
 | `edge-search-r4-check.py` | rebuilds the round-4 signals from the inputs stored beside them (E052, E058, E060, E062, E063, a seeded sample of E068) and the resting-order summaries |
+| `edge-search-r5-check.py` | rebuilds round 5: the word-contract price-band table (E069), the group residuals (E071), the session-edge flags and residuals (E075) and the three metals position tables with their prices, fees and cash charge (E076 to E078) |
 
 Checks for Test C and Test N live beside their tests: `scripts/funding-carry/check-main.mjs`,
 `scripts/novig-kalshi/check-main.mjs`, `complement-spotcheck.mjs`, `diagnostic-both-tickers.mjs`.
