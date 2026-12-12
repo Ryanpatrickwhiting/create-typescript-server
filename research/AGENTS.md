@@ -24,6 +24,11 @@ reward programs are still recording (see "Open items").
    On 2026-12-11 keys were requested from the Energy Information Administration and api.data.gov (which covers
    congress.gov). Keys are never written into the repository; scripts read them from the environment variables
    `EIA_API_KEY` and `DATA_GOV_API_KEY` and must run without them. A subagent never registers for anything.
+   Second exception, also for the main agent only: sec.gov. The SEC asks automated readers to name a contact in the User-Agent, and on
+   2026-12-12 the owner approved sending theirs. `scripts/edgar/fetch-earnings.py` reads it from the user environment variable
+   `SEC_CONTACT_EMAIL`, which the owner sets by hand, sends it only to www.sec.gov and data.sec.gov, and never prints, logs or stores it.
+   Subagents do not request sec.gov and are never given the address; they read what the fetcher saved under
+   `research-ideas-data\edge-search\inputs\edgar\`.
 2. Never fabricate or simulate data. If a source fails, say so and skip it.
 3. No secrets in files or commits. The GitHub repository is public.
 4. Work on branch `claude/kalshi-arbitrage-prediction-8tdl52`. No pull request unless the owner asks.
@@ -150,11 +155,13 @@ logger of Coinbase's published funding (`scripts/funding-carry/log-published.ts`
   (`scripts/checks/edge-search-r4-check.py` is the pattern), commits, and starts the next round until the register says the search is exhausted.
   After round 4 (2026-12-12 UTC): 68 ids, 41 screened, no survivor. The idea ranked highest (E052, earnings release text against the word contracts on
   the call) could be scored on two later calls only: it needs release text with a first-publication time, which most issuer and wire sites do not
-  allow scripts to collect. The SEC's site allows it but asks for a contact address in each request; the owner has been asked and has not answered,
-  so no script requests sec.gov.
+  allow scripts to collect. The SEC's site allows it but asks for a contact address in each request; the owner approved that on 2026-12-12 (rule 1).
   After round 5 (2026-12-12 UTC): 79 ids, 52 screened, no survivor, and Codex's progress log ends "ROUND DONE, EXHAUSTED": what is left needs filings
   (sec.gov), first-seen histories that only a recorder can build, or paid data. `scripts/checks/edge-search-r5-check.py` is the main agent's rebuild of
   round 5. Do not start a sixth round on the same brief; it needs new mechanisms or new access first.
+  Next step (2026-12-12): once the owner has set `SEC_CONTACT_EMAIL`, the main agent runs `scripts/edgar/fetch-earnings.py` (544 dated calls of
+  171 issuers; it saves each filing's EDGAR acceptance time and the text of its EX-99 exhibits), spot-checks the result against EDGAR's pages,
+  and then gives Codex a sixth round whose one job is the earnings-release screen (E052) on those inputs.
 - **FP3** (odd-lot priority in issuer tender offers): review and declare before January 4, 2027, or drop it.
 - **Kalshi perpetuals** have a public, unauthenticated API (`/trade-api/v2/margin/...`): markets, funding
   history, order books, candles. See `reports/kalshi-perps-carry.md`.
